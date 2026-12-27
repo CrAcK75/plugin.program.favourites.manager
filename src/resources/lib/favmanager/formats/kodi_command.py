@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
-from urllib.parse import unquote_plus
+import re
+from urllib.parse import unquote_plus, urlsplit
 
 FAVOURITES_PROTOCOL = "favourites://"
+PLUGIN_PROTOCOL = "plugin://"
+ADDON_ID_PATTERN = re.compile(r"[a-z0-9_-]+(?:\.[a-z0-9_-]+)+", re.IGNORECASE)
 # Position of the parameter with the path opened by the command; every other command has it first.
 TARGET_INDEXES = {"activatewindow": 1, "replacewindow": 1}
 
@@ -95,6 +98,20 @@ def command_target(command: str) -> str:
     name, parameters = split_command(command)
     index = TARGET_INDEXES.get(name.lower(), 0)
     return parameters[index] if index < len(parameters) else ""
+
+
+def command_addon(command: str) -> str:
+    """Return the id of the addon whose page or media a command opens.
+
+    Args:
+        command: The built-in command.
+
+    Returns:
+        The id in the ``plugin://`` URL of the command, empty when it does not open one.
+    """
+    target = command_target(command)
+    addon_id = urlsplit(target).netloc if target.startswith(PLUGIN_PROTOCOL) else ""
+    return addon_id if ADDON_ID_PATTERN.fullmatch(addon_id) else ""
 
 
 def decode_favourites_url(url: str) -> str:

@@ -8,6 +8,7 @@ import pytest
 
 from conftest import FakeKodi
 from resources.lib.favmanager.features import kodi_page
+from resources.lib.favmanager.kodi import icons
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ROOT_ID
@@ -40,7 +41,7 @@ def test_list_shows_the_entries_with_their_menu(kodi: FakeKodi, favourites: None
 
     entry = kodi.entries[0]
     assert (entry.item.label, entry.is_folder) == ("Film", False)
-    assert entry.item.art["icon"] == "DefaultFavourites.png"
+    assert entry.item.art["icon"] == icons.FAVOURITE
     assert [label for label, _ in entry.item.menu] == ["Copy to Favourites Manager...", "Move to Favourites Manager..."]
     for url in [entry.url, *(command[len("RunPlugin(") : -1] for _, command in entry.item.menu)]:
         assert dict(parse_qsl(urlsplit(url).query)) == {"command": COMMAND}

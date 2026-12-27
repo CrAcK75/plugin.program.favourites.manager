@@ -56,6 +56,15 @@ def show_commands() -> bool:
     return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("show_commands")
 
 
+def installed_addon(addon_id: str) -> tuple[str, str] | None:
+    """Return the name and the path of the icon of an addon, None when it is not installed or is disabled."""
+    try:
+        found = xbmcaddon.Addon(addon_id)
+    except RuntimeError:
+        return None
+    return found.getAddonInfo("name") or addon_id, found.getAddonInfo("icon")
+
+
 def device_name() -> str:
     """Return the name that the user gave to this device in Kodi."""
     return xbmc.getInfoLabel("System.FriendlyName")

@@ -42,3 +42,20 @@ def test_decode_favourites_url_returns_the_command():
     url = "favourites://PlayMedia(%22a%20b%2bc%22)/"
 
     assert kodi_command.decode_favourites_url(url) == 'PlayMedia("a b+c")'
+
+
+@pytest.mark.parametrize(
+    ("command", "addon_id"),
+    [
+        ('ActivateWindow(10025,"plugin://plugin.video.x/a/?b=c",return)', "plugin.video.x"),
+        ('PlayMedia("plugin://plugin.audio.y?z=1")', "plugin.audio.y"),
+        ("RunPlugin(plugin://plugin.program.z/)", "plugin.program.z"),
+        ('RunAddon("plugin.video.x")', ""),
+        ('PlayMedia("smb://a/plugin.mkv")', ""),
+        ("RunPlugin(plugin:///x)", ""),
+        ("ReloadSkin()", ""),
+    ],
+)
+def test_command_addon(command: str, addon_id: str) -> None:
+    """Only the plugin URLs have an addon."""
+    assert kodi_command.command_addon(command) == addon_id

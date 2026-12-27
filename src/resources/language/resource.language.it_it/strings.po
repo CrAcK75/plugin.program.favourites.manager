@@ -95,6 +95,10 @@ msgctxt "#30026"
 msgid "At the end"
 msgstr "Alla fine"
 
+msgctxt "#30027"
+msgid "Other folder..."
+msgstr "Altra cartella..."
+
 msgctxt "#30030"
 msgid "Icon"
 msgstr "Icona"
@@ -120,12 +124,12 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 msgctxt "#30040"
-msgid "Delete \"{}\"?"
-msgstr "Eliminare \"{}\"?"
+msgid "Move \"{}\" to the trash?"
+msgstr "Spostare \"{}\" nel cestino?"
 
 msgctxt "#30041"
-msgid "Delete the folder \"{}\" and everything inside it (items: {})?"
-msgstr "Eliminare la cartella \"{}\" e tutto il suo contenuto (elementi: {})?"
+msgid "Move the folder \"{}\" and everything inside it (items: {}) to the trash?"
+msgstr "Spostare nel cestino la cartella \"{}\" e tutto il suo contenuto (elementi: {})?"
 
 msgctxt "#30042"
 msgid "Added to \"{}\""
@@ -156,6 +160,68 @@ msgstr "Sposta in Favourites Manager..."
 msgctxt "#30052"
 msgid "Copied, but not removed from the Kodi favourites: remove it there"
 msgstr "Copiato, ma non tolto dai preferiti di Kodi: eliminalo da lì"
+
+# Hidden items and trash
+
+msgctxt "#30060"
+msgid "Choose what to show..."
+msgstr "Scegli cosa mostrare..."
+
+msgctxt "#30061"
+msgid "Hide"
+msgstr "Nascondi"
+
+msgctxt "#30062"
+msgid "This folder is empty"
+msgstr "Questa cartella è vuota"
+
+msgctxt "#30063"
+msgid "Trash"
+msgstr "Cestino"
+
+msgctxt "#30064"
+msgid "Delete several..."
+msgstr "Elimina più elementi..."
+
+msgctxt "#30065"
+msgid "Move the chosen items to the trash (items: {})?"
+msgstr "Spostare nel cestino gli elementi scelti (elementi: {})?"
+
+msgctxt "#30066"
+msgid "Restore"
+msgstr "Ripristina"
+
+msgctxt "#30067"
+msgid "Restore several..."
+msgstr "Ripristina più elementi..."
+
+msgctxt "#30068"
+msgid "Delete for good"
+msgstr "Elimina definitivamente"
+
+msgctxt "#30069"
+msgid "Empty the trash"
+msgstr "Svuota il cestino"
+
+msgctxt "#30070"
+msgid "Delete \"{}\" for good?"
+msgstr "Eliminare definitivamente \"{}\"?"
+
+msgctxt "#30071"
+msgid "Delete for good everything in the trash (items: {})?"
+msgstr "Eliminare definitivamente tutto il contenuto del cestino (elementi: {})?"
+
+msgctxt "#30072"
+msgid "Restored to \"{}\""
+msgstr "Ripristinato in \"{}\""
+
+msgctxt "#30073"
+msgid "Items restored: {}"
+msgstr "Elementi ripristinati: {}"
+
+msgctxt "#30074"
+msgid "Deleted on {}. It is removed for good after {} days."
+msgstr "Eliminato il {}. Dopo {} giorni viene rimosso definitivamente."
 
 # Settings
 

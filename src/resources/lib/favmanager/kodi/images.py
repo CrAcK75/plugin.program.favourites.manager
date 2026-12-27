@@ -25,6 +25,21 @@ def stored_image(path: str) -> str:
     """
     if path.lower().startswith(SHARED_PREFIXES) or not re.search(r"[/\\]", path):
         return path
+    return copied_image(path)
+
+
+def copied_image(path: str) -> str:
+    """Copy an image into the image store.
+
+    Args:
+        path: The Kodi path of the image.
+
+    Returns:
+        The reference of the copy.
+
+    Raises:
+        AddonError: ``IMAGE_UNREADABLE`` if the file cannot be used.
+    """
     with xbmcvfs.File(path) as stream:
         data = bytes(stream.readBytes())
     name = re.split(r"[/\\]", path)[-1]

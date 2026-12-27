@@ -9,7 +9,7 @@ from enum import Enum
 ROOT_ID = "root"
 # Key of the stamps for the pair (parent, position), which always changes as a whole.
 PLACE = "place"
-VALUE_FIELDS = ("name", "command", "icon", "fanart", "colour", "description", "sort")
+VALUE_FIELDS = ("name", "command", "icon", "fanart", "colour", "description", "sort", "hidden", "deleted")
 
 
 class Kind(Enum):
@@ -31,8 +31,9 @@ class Item:
     """A folder or a favourite.
 
     ``colour`` is empty or made of eight lowercase hexadecimal digits (ARGB). ``icon`` and ``fanart`` are Kodi paths or
-    references of the image store. ``stamps`` maps the names of ``VALUE_FIELDS`` and ``PLACE`` to the UTC milliseconds
-    of their last change: the synchronization uses them when two devices change the same field.
+    references of the image store. ``hidden`` and ``deleted`` (the item is in the trash) also apply to everything below
+    a folder, whose items keep their own values. ``stamps`` maps the names of ``VALUE_FIELDS`` and ``PLACE`` to the UTC
+    milliseconds of their last change: the synchronization uses them when two devices change the same field.
     """
 
     id: str
@@ -46,6 +47,8 @@ class Item:
     colour: str = ""
     description: str = ""
     sort: SortMode = SortMode.MANUAL
+    hidden: bool = False
+    deleted: bool = False
     stamps: Mapping[str, int] = field(default_factory=dict)
 
     @property

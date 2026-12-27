@@ -111,12 +111,15 @@ class FakeKodi:
     log: list[str] = field(default_factory=list)
     shown_choices: list[list[str]] = field(default_factory=list)
     choices: list[int] = field(default_factory=list)
+    preselected: list[list[int]] = field(default_factory=list)
+    multiple_choices: list[list[int] | None] = field(default_factory=list)
     texts: list[str] = field(default_factory=list)
     confirms: list[bool] = field(default_factory=list)
     paths: list[str] = field(default_factory=list)
     colours: list[str] = field(default_factory=list)
     true_conditions: set[str] = field(default_factory=set)
     show_commands: bool = True
+    addons: dict[str, tuple[str, str]] = field(default_factory=dict)
     working: list[str] = field(default_factory=list)
     remote: RemoteSettings = field(default_factory=lambda: RemoteSettings(RemoteKind.FOLDER, "", FtpServer("")))
 
@@ -139,6 +142,11 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
         fake.shown_choices.append(list(labels))
         return fake.choices.pop(0)
 
+    def choose_many(heading: str, labels: Any, selected: Any = ()) -> list[int] | None:
+        fake.shown_choices.append(list(labels))
+        fake.preselected.append(list(selected))
+        return fake.multiple_choices.pop(0)
+
     def confirm(text: str) -> bool:
         fake.questions.append(text)
         return fake.confirms.pop(0)
@@ -155,6 +163,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(addon, "get_string", lambda number: strings[number].replace('\\"', '"'))
     monkeypatch.setattr(addon, "translate_path", translate_path)
     monkeypatch.setattr(addon, "show_commands", lambda: fake.show_commands)
+    monkeypatch.setattr(addon, "installed_addon", lambda key: fake.addons.get(key))  # noqa: PLW0108 - a test can replace it
     monkeypatch.setattr(addon, "device_name", lambda: "Living room")
     monkeypatch.setattr(addon, "remote_settings", lambda: fake.remote)
     monkeypatch.setattr(
@@ -165,6 +174,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(dialogs, "notify", lambda text, error=False: fake.notifications.append(text))
     monkeypatch.setattr(dialogs, "confirm", confirm)
     monkeypatch.setattr(dialogs, "choose", choose)
+    monkeypatch.setattr(dialogs, "choose_many", choose_many)
     monkeypatch.setattr(dialogs, "ask_text", lambda heading, current="": fake.texts.pop(0))
     monkeypatch.setattr(dialogs, "choose_image", lambda heading: fake.paths.pop(0))
     monkeypatch.setattr(dialogs, "choose_colour", lambda heading, current="": fake.colours.pop(0))

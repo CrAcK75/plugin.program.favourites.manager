@@ -18,6 +18,9 @@ from resources.lib.favmanager.features import (
     manage,
     open_item,
     restore,
+    sections,
+    trash,
+    visibility,
 )
 from resources.lib.favmanager.features.add_item import add_from_context
 from resources.lib.favmanager.kodi import addon, dialogs
@@ -33,6 +36,7 @@ def build_router() -> Router:
     router.add("/", browse.show_root)
     router.add("/folder/<item_id>", browse.show_folder)
     router.add("/open/<item_id>", open_item.open_favourite)
+    router.add("/addon/<addon_id>", sections.show_section)
     router.add("/settings", browse.show_settings)
     router.add("/new/<item_id>", manage.new_folder)
     router.add("/rename/<item_id>", manage.rename)
@@ -42,7 +46,16 @@ def build_router() -> Router:
     router.add("/down/<item_id>", manage.move_down)
     router.add("/position/<item_id>", manage.change_position)
     router.add("/sort/<item_id>", manage.change_sort)
+    router.add("/hide/<item_id>", visibility.hide)
+    router.add("/choose/<item_id>", visibility.choose_shown)
     router.add("/delete/<item_id>", manage.delete)
+    router.add("/delete-many/<item_id>", manage.delete_many)
+    router.add("/trash", trash.show_trash)
+    router.add("/trash/open/<item_id>", trash.open_trashed)
+    router.add("/trash/restore", trash.restore_many)
+    router.add("/trash/restore/<item_id>", trash.restore)
+    router.add("/trash/purge/<item_id>", trash.purge)
+    router.add("/trash/empty", trash.empty)
     router.add("/appearance/<item_id>", appearance.change_appearance)
     router.add("/kodi", kodi_page.show_kodi_favourites)
     router.add("/kodi/open", kodi_page.open_kodi_favourite)
@@ -103,6 +116,7 @@ def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
 
 
 def run_service() -> None:
-    """Make the daily backup when Kodi starts, once the network had time to connect."""
+    """Clean the trash and make the daily backup when Kodi starts, once the network had time to connect."""
     if not xbmc.Monitor().waitForAbort(SERVICE_DELAY_SECONDS):
+        trash.purge_expired()
         backup.start_daily_backup()

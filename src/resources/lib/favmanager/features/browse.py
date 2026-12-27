@@ -3,14 +3,12 @@
 from __future__ import annotations
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.kodi import addon, listing, strings
+from resources.lib.favmanager.kodi import addon, icons, listing, strings
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.listing import ListEntry, menu_command
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.model.item import ROOT_ID, Item, SortMode
-
-FOLDER_ICON = "DefaultFolder.png"
-FAVOURITE_ICON = "DefaultFavourites.png"
+from resources.lib.favmanager.model.library import Library
 
 
 def show_root(request: Request) -> None:
@@ -38,15 +36,15 @@ def show_folder(request: Request, item_id: str) -> None:
             label=item_label(item),
             url=url_for(f"/{'folder' if item.is_folder else 'open'}/{item.id}"),
             is_folder=item.is_folder,
-            icon=images.resolve(item.icon) or (FOLDER_ICON if item.is_folder else FAVOURITE_ICON),
+            icon=images.resolve(item.icon) or (icons.FOLDER if item.is_folder else icons.FAVOURITE),
             fanart=images.resolve(item.fanart),
             description=item.description,
             menu=item_menu(item, folder),
         )
-        for item in library.children(item_id)
+        for item in library.shown_children(item_id)
     ]
     if addon.show_commands() and not listing.is_widget():
-        entries.extend(commands(folder))
+        entries.extend(commands(library, folder))
     title = addon.ADDON_NAME if item_id == ROOT_ID else folder.name
     listing.show(request.handle, title, entries)
 
@@ -71,29 +69,39 @@ def item_menu(item: Item, folder: Item) -> list[tuple[str, str]]:
         actions += [(strings.MOVE_UP, "up"), (strings.MOVE_DOWN, "down"), (strings.CHANGE_POSITION, "position")]
     actions.append((strings.CHANGE_APPEARANCE, "appearance"))
     if item.is_folder:
-        actions.append((strings.CHANGE_SORT, "sort"))
-    actions.append((strings.DELETE, "delete"))
-    return [_menu_entry(label, f"/{route}/{item.id}") for label, route in actions]
+        actions += [(strings.CHANGE_SORT, "sort"), (strings.CHOOSE_SHOWN, "choose")]
+    actions += [(strings.HIDE, "hide"), (strings.DELETE, "delete")]
+    menu = [_menu_entry(label, f"/{route}/{item.id}") for label, route in actions]
+    return [*menu, _menu_entry(strings.DELETE_MANY, f"/delete-many/{folder.id}")]
 
 
-def commands(folder: Item) -> list[ListEntry]:
-    """Return the command entries shown after the content of a folder."""
+def commands(library: Library, folder: Item) -> list[ListEntry]:
+    """Return the command entries shown after the content of a folder.
+
+    Args:
+        library: The library.
+        folder: The folder.
+    """
     result = [
         ListEntry(
             label=addon.get_string(strings.NEW_FOLDER),
             url=url_for(f"/new/{folder.id}"),
             is_folder=False,
-            icon="DefaultAddSource.png",
+            icon=icons.NEW_FOLDER,
             menu=[_menu_entry(strings.CHANGE_SORT, f"/sort/{folder.id}")],
         )
     ]
+    if library.children(folder.id):
+        result.append(
+            ListEntry(addon.get_string(strings.CHOOSE_SHOWN), url_for(f"/choose/{folder.id}"), False, icons.CHOOSE)
+        )
     if folder.id == ROOT_ID:
         result.append(
-            ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, "DefaultFavourites.png")
+            ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, icons.KODI_FAVOURITES)
         )
-        result.append(
-            ListEntry(addon.get_string(strings.SETTINGS), url_for("/settings"), False, "DefaultAddonProgram.png")
-        )
+        if library.trash():
+            result.append(ListEntry(addon.get_string(strings.TRASH), url_for("/trash"), True, icons.TRASH))
+        result.append(ListEntry(addon.get_string(strings.SETTINGS), url_for("/settings"), False, icons.SETTINGS))
     return result
 
 

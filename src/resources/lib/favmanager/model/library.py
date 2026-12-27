@@ -1,4 +1,8 @@
-"""The library: a flat set of folders and favourites linked by their ``parent``."""
+"""The library: a flat set of folders and favourites linked by their ``parent``.
+
+An item is in the trash when it, or a folder above it, is ``deleted``; it is shown when neither it nor a folder above it
+is ``deleted`` or ``hidden``. Except where stated, the methods ignore the trash: an item inside it is not found.
+"""
 
 from __future__ import annotations
 
@@ -39,6 +43,11 @@ def name_key(name: str) -> str:
     """
     decomposed = unicodedata.normalize("NFKD", _TAGS.sub("", name))
     return "".join(char for char in decomposed if not unicodedata.combining(char)).casefold().strip()
+
+
+def deleted_at(item: Item) -> int:
+    """Return when an item went into the trash, in UTC milliseconds; 0 when it is not known."""
+    return item.stamps.get("deleted", 0)
 
 
 def _manual_key(item: Item) -> tuple[str, str]:
@@ -88,11 +97,11 @@ class Library:
         self._repair()
 
     def items(self) -> list[Item]:
-        """Return every item, root included, ordered by id."""
+        """Return every item, root and trash included, ordered by id."""
         return [self._items[item_id] for item_id in sorted(self._items)]
 
     def contains(self, item_id: str) -> bool:
-        """Tell whether an item exists."""
+        """Tell whether an item exists, even in the trash."""
         return item_id in self._items
 
     def get(self, item_id: str) -> Item:
@@ -105,12 +114,19 @@ class Library:
             The item.
 
         Raises:
-            AddonError: ``ITEM_NOT_FOUND`` if the id is unknown.
+            AddonError: ``ITEM_NOT_FOUND`` if the id is unknown or in the trash.
         """
-        try:
-            return self._items[item_id]
-        except KeyError:
-            raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id) from None
+        if self.is_trashed(item_id):
+            raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
+        return self._items[item_id]
+
+    def is_trashed(self, item_id: str) -> bool:
+        """Tell whether an item is in the trash, raising ``ITEM_NOT_FOUND`` for an unknown id."""
+        return any(item.deleted for item in self._chain(item_id))
+
+    def is_shown(self, item_id: str) -> bool:
+        """Tell whether an item is neither hidden nor in the trash, raising ``ITEM_NOT_FOUND`` for an unknown id."""
+        return not any(item.deleted or item.hidden for item in self._chain(item_id))
 
     def children(self, folder_id: str) -> list[Item]:
         """Return the content of a folder in its sort order.
@@ -119,16 +135,21 @@ class Library:
             folder_id: Id of the folder.
 
         Returns:
-            The direct children.
+            The direct children, hidden ones included.
         """
         folder = self._folder(folder_id)
-        children = self._members(folder_id)
+        children = [item for item in self._members(folder_id) if not item.deleted]
         if folder.sort is SortMode.NAME:
             return sorted(children, key=lambda item: (not item.is_folder, name_key(item.name), item.id))
         return sorted(children, key=_manual_key)
 
+    def shown_children(self, folder_id: str) -> list[Item]:
+        """Return the children to show, in the sort order of the folder: none when the folder itself is not shown."""
+        children = self.children(folder_id)
+        return [item for item in children if not item.hidden] if self.is_shown(folder_id) else []
+
     def descendants(self, item_id: str) -> list[Item]:
-        """Return everything below an item, every folder before its content.
+        """Return everything below an item, hidden items included, every folder before its content.
 
         Args:
             item_id: Id of the item, not included in the result.
@@ -155,8 +176,8 @@ class Library:
         return result
 
     def folders(self) -> list[Item]:
-        """Return every folder but the root, depth first in the order of the folders."""
-        return [item for item in self.descendants(ROOT_ID) if item.is_folder]
+        """Return every shown folder but the root, depth first in the order of the folders."""
+        return [item for item in self.descendants(ROOT_ID) if item.is_folder and self.is_shown(item.id)]
 
     def find_command(self, folder_id: str, command: str) -> Item | None:
         """Return the first favourite of a folder with a command, or None."""
@@ -205,6 +226,31 @@ class Library:
             fanart=fanart,
         )
         return self.add(item)
+
+    def ensure_section(self, item_id: str, name: str, icon: str) -> Item:
+        """Return the section of an addon ready to receive a favourite: created if missing, and shown.
+
+        A section that comes back from the trash is empty: its content stays there. A section inside a folder that is
+        hidden or in the trash moves to the root.
+
+        Args:
+            item_id: Id of the section.
+            name: Name of a new section.
+            icon: Icon of a new section.
+
+        Returns:
+            The stored section.
+        """
+        if not self.contains(item_id):
+            return self.add(Item(item_id, Kind.FOLDER, name=name, icon=icon))
+        if self.is_trashed(item_id):
+            now = self._clock()
+            for member in self._members(item_id):
+                if not member.deleted:
+                    self._store(member, {"deleted": True}, now, "deleted")
+            self.restore(item_id)
+        self.update(item_id, hidden=False)
+        return self.get(item_id) if self.is_shown(item_id) else self.move(item_id, ROOT_ID)
 
     def update(self, item_id: str, **changes: object) -> Item:
         """Change the values of an item, stamping only the fields that really change.
@@ -306,7 +352,7 @@ class Library:
         return self._store(item, {"position": key_between(low, high)}, now, PLACE)
 
     def step(self, item_id: str, offset: int) -> bool:
-        """Move an item by one place in the manual order.
+        """Move an item by one place among the shown items, in the manual order.
 
         Args:
             item_id: Id of the item.
@@ -315,7 +361,8 @@ class Library:
         Returns:
             False if the item is already at that edge.
         """
-        ids = [item.id for item in self._manual_order(self.get(item_id).parent)]
+        siblings = self._manual_order(self.get(item_id).parent)
+        ids = [item.id for item in siblings if item.id == item_id or not (item.hidden or item.deleted)]
         index = ids.index(item_id)
         if not 0 <= index + offset < len(ids):
             return False
@@ -324,24 +371,55 @@ class Library:
         return True
 
     def delete(self, item_id: str) -> int:
-        """Delete an item and all its content.
+        """Put an item, with all its content, into the trash.
 
         Args:
             item_id: Id of the item.
 
         Returns:
-            How many items were deleted.
+            How many items are no longer in the folders.
 
         Raises:
             AddonError: ``INVALID_MOVE`` for the root.
         """
-        self.get(item_id)
+        count = 1 + len(self.descendants(item_id))
         if item_id == ROOT_ID:
             raise AddonError(ErrorCode.INVALID_MOVE, item_id)
-        doomed = [item_id, *(item.id for item in self.descendants(item_id))]
-        for doomed_id in doomed:
-            del self._items[doomed_id]
-        return len(doomed)
+        self.update(item_id, deleted=True)
+        return count
+
+    def trash(self) -> list[Item]:
+        """Return the items deleted by the user, the last ones first. The content of a deleted folder is not listed."""
+        deleted = [item for item in self._items.values() if item.deleted]
+        return sorted(deleted, key=lambda item: (-deleted_at(item), name_key(item.name), item.id))
+
+    def restore(self, item_id: str) -> Item:
+        """Take an item out of the trash, with its content.
+
+        Args:
+            item_id: Id of the item. If its folder is still in the trash, the item goes to the end of the root.
+
+        Returns:
+            The stored item.
+
+        Raises:
+            AddonError: ``ITEM_NOT_FOUND`` if the id is unknown.
+        """
+        now = self._clock()
+        item = self._chain(item_id)[0]
+        if item.deleted:
+            item = self._store(item, {"deleted": False}, now, "deleted")
+        if self.is_trashed(item_id):
+            item = self._store(item, {"parent": ROOT_ID, "position": self._end_position(ROOT_ID)}, now, PLACE)
+        return item
+
+    def purge(self, item_ids: Iterable[str]) -> None:
+        """Remove for good some items of the trash with everything below them. The other ids are ignored."""
+        doomed = [item_id for item_id in item_ids if self.contains(item_id) and self.is_trashed(item_id)]
+        while doomed:
+            item_id = doomed.pop()
+            doomed.extend(item.id for item in self._members(item_id))
+            self._items.pop(item_id, None)
 
     def replace_all(self, items: Iterable[Item]) -> None:
         """Make the content equal to other items, stamping now only the fields that really change.
@@ -354,18 +432,32 @@ class Library:
         self._items = {item.id: _restamped(current.get(item.id), item, now) for item in Library(items).items()}
 
     def add_missing(self, items: Iterable[Item]) -> int:
-        """Add the items whose id is not present, leaving the others as they are.
+        """Add the items that are not present and take out of the trash those that are there; the others do not change.
 
         Args:
-            items: The items. The ones that cannot be reached from the root are added under it.
+            items: The items; those in their own trash are ignored. The ones that cannot be reached from the root are
+                added under it.
 
         Returns:
-            How many items were added.
+            How many items were added or restored.
         """
-        missing = [item for item in Library(items).descendants(ROOT_ID) if not self.contains(item.id)]
+        wanted = Library(items).descendants(ROOT_ID)
+        missing = [item for item in wanted if not self.contains(item.id) or self.is_trashed(item.id)]
         for item in missing:
-            self.add(replace(item, stamps={}))
+            if not self.contains(item.id):
+                self.add(replace(item, stamps={}))
+            elif self.is_trashed(item.id):
+                self.restore(item.id)
         return len(missing)
+
+    def _chain(self, item_id: str) -> list[Item]:
+        """Return an item and the folders above it, root included, raising ``ITEM_NOT_FOUND`` for an unknown id."""
+        if item_id not in self._items:
+            raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
+        result = [self._items[item_id]]
+        while result[-1].id != ROOT_ID:
+            result.append(self._items[result[-1].parent])
+        return result
 
     def _folder(self, folder_id: str) -> Item:
         """Return a folder, raising ``ITEM_NOT_FOUND`` for unknown ids and favourites."""
@@ -375,11 +467,11 @@ class Library:
         return folder
 
     def _members(self, folder_id: str) -> list[Item]:
-        """Return the direct children of a folder, unordered."""
+        """Return the direct children of a folder, hidden and deleted ones included, unordered."""
         return [item for item in self._items.values() if item.parent == folder_id]
 
     def _manual_order(self, folder_id: str) -> list[Item]:
-        """Return the content of a folder in the manual order, whatever its sort mode."""
+        """Return the members of a folder in the manual order, whatever its sort mode."""
         self._folder(folder_id)
         return sorted(self._members(folder_id), key=_manual_key)
 
@@ -408,7 +500,11 @@ class Library:
                 self._store(item, {"position": position}, now, PLACE)
 
     def _repair(self) -> None:
-        """Move under the root the items that cannot be reached from it, without touching the stamps."""
+        """Move under the root the items that cannot be reached from it, without touching the stamps.
+
+        The root is always shown.
+        """
+        self._items[ROOT_ID] = replace(self._items[ROOT_ID], hidden=False, deleted=False)
         for item in list(self._items.values()):
             if item.id == ROOT_ID:
                 continue

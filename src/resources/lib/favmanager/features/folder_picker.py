@@ -37,6 +37,31 @@ def choose_folder(store: LibraryStore, excluded: Collection[str] = ()) -> str:
         return edited.add_folder(ids[parent], name).id
 
 
+def choose_in_section(store: LibraryStore, section_id: str) -> str:
+    """Return the folder that receives a favourite of an addon, asking only when there is a choice.
+
+    Args:
+        store: The store of the library.
+        section_id: Id of the section of the addon, which may not exist.
+
+    Returns:
+        The id of the section, of one of its subfolders or of any other folder chosen by the user; empty when cancelled.
+    """
+    library = store.load()
+    if not library.contains(section_id) or not library.is_shown(section_id):
+        return section_id
+    folders = [item for item in library.descendants(section_id) if item.is_folder and library.is_shown(item.id)]
+    if not folders:
+        return section_id
+    depth = len(library.path(section_id)) - 1
+    choices = [library.get(section_id), *folders]
+    labels = [" / ".join(item.name for item in library.path(folder.id)[depth:]) for folder in choices]
+    index = dialogs.choose(addon.get_string(strings.CHOOSE_FOLDER), [*labels, addon.get_string(strings.OTHER_FOLDER)])
+    if index < 0:
+        return ""
+    return choices[index].id if index < len(choices) else choose_folder(store)
+
+
 def _folders(library: Library, excluded: Collection[str]) -> tuple[list[str], list[str]]:
     """Return the ids and the labels of the folders that can be chosen, the root first."""
     ids = [ROOT_ID]

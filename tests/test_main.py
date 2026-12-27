@@ -10,7 +10,7 @@ import pytest
 
 from conftest import SOURCE_DIR, FakeKodi
 from resources.lib.favmanager import main
-from resources.lib.favmanager.features import browse, kodi_page
+from resources.lib.favmanager.features import browse, kodi_page, trash
 from resources.lib.favmanager.kodi import addon
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
@@ -57,7 +57,7 @@ def test_build_router_dispatches_every_route(kodi: FakeKodi, monkeypatch: pytest
     monkeypatch.setattr(addon, "open_settings", lambda: opened.append(True))
     router = main.build_router()
 
-    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/settings"):
+    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/addon/plugin.video.x", "/settings"):
         assert router.dispatch(Request(path, 1))
 
     assert opened == [True]
@@ -68,14 +68,17 @@ def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
     with library_store().edit() as library:
         folder = library.add_folder(ROOT_ID, "f")
         favourite = library.add_favourite(ROOT_ID, "a", "cmd")
+        library.delete(library.add_favourite(ROOT_ID, "deleted", "cmd").id)
     (kodi.profile / "favourites.xml").write_text(
         '<favourites><favourite name="x">PlayMedia(y)</favourite></favourites>', encoding="utf-8"
     )
-    root = library_store().load().get(ROOT_ID)
+    library = library_store().load()
+    root = library.get(ROOT_ID)
+    trash.show_trash(Request("/trash", 1))
     kodi_page.show_kodi_favourites(Request("/kodi", 1))
     commands = [command for item in (folder, favourite) for _, command in browse.item_menu(item, root)]
     urls = [entry.url for entry in kodi.entries]
-    for entry in browse.commands(root):
+    for entry in browse.commands(library, root):
         urls.append(entry.url)
         commands += [command for _, command in entry.menu]
     for entry in kodi.entries:

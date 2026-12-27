@@ -30,8 +30,8 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 9. Every text shown to the user is a localized string: add the id to `kodi/strings.py` and the text to both `strings.po` files.
 10. Use the Kodi dialogs only through `kodi/dialogs.py`; read the settings and the addon data folder only through `kodi/addon.py`.
 11. Never keep `LibraryStore.edit()` open while a dialog waits for the user: ask first, then open the library, change it and close it.
-12. The routes of `main.py` are written in the skins of the users as widgets: never rename `/`, `/folder/<item_id>` and `/open/<item_id>`.
-13. The library file is written only by `LibraryStore`. A change of the format needs a new `SCHEMA_VERSION`; a file with a newer version is never overwritten.
+12. The routes `/`, `/folder/<item_id>`, `/open/<item_id>` and `/addon/<addon_id>` are a public API: the users keep them in the widgets of the skins and other addons open them. Never rename them.
+13. The library file is written only by `LibraryStore`. A change of the format needs a new `SCHEMA_VERSION`; a file with a newer version is never overwritten. Every version keeps reading the older schemas.
 14. Every change of an item goes through `Library`, which records when each field changed: the synchronization between devices needs it.
 15. Never write `favourites.xml` of Kodi: Kodi keeps the favourites in memory and overwrites the file. Remove an entry only with `kodi/kodi_favourites.py`.
 16. Do not set the video information tag on favourites listed in a widget: Kodi would treat them as videos.
@@ -42,6 +42,10 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 21. Write a remote file only with `write_safely`.
 22. A backup never contains settings or credentials, and a device deletes only its own backups.
 23. A restore checks the whole zip before the library is changed, and saves a safety copy first.
+24. An item is deleted only by `Library.delete`, which moves it to the trash; only `Library.purge` removes it for good. A page lists `Library.shown_children`, never the hidden items.
+25. The id of the section of an addon comes from `model/section.py` and is the same on every device: never change its namespace nor use a random id, and find a section by its id, never by its name.
+26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL.
+27. Take the icons of the addon only from `kodi/icons.py`; an image chosen by the user always wins.
 
 ## Commands
 

@@ -7,11 +7,13 @@ from urllib.parse import unquote
 
 import xbmcgui
 
-from resources.lib.favmanager.features.folder_picker import choose_folder
+from resources.lib.favmanager.features.folder_picker import choose_folder, choose_in_section
+from resources.lib.favmanager.features.sections import section_look
 from resources.lib.favmanager.formats import kodi_command
 from resources.lib.favmanager.kodi import addon, dialogs, strings
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.model.item import ROOT_ID
+from resources.lib.favmanager.model.section import section_id
 
 PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff")
 MEDIA_WINDOWS = frozenset({10001, 10002, 10025, 10040, 10502, 10821, *range(10700, 10712)})
@@ -48,7 +50,7 @@ def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | N
 
 
 def add_candidate(candidate: Candidate) -> bool:
-    """Ask for a folder and add a candidate to it.
+    """Add a candidate to the section of its addon, or to a chosen folder when it does not come from an addon.
 
     Args:
         candidate: The favourite to add.
@@ -56,16 +58,23 @@ def add_candidate(candidate: Candidate) -> bool:
     Returns:
         False when cancelled, True when it is in the folder.
     """
-    folder_id = choose_folder(library_store())
+    store = library_store()
+    origin = kodi_command.command_addon(candidate.command)
+    section = section_id(origin) if origin and origin != addon.ADDON_ID else ""
+    folder_id = choose_in_section(store, section) if section else choose_folder(store)
     if not folder_id:
         return False
-    with library_store().edit() as library:
-        folder = library.get(folder_id)
-        present = library.find_command(folder_id, candidate.command) is not None
-        if not present:
+    is_new_section = folder_id == section and not store.load().contains(section)
+    name, icon = section_look(origin) if is_new_section else ("", "")
+    with store.edit() as library:
+        folder = library.ensure_section(section, name, icon) if folder_id == section else library.get(folder_id)
+        present = library.find_command(folder_id, candidate.command)
+        if present is None:
             library.add_favourite(folder_id, candidate.name, candidate.command, candidate.icon, candidate.fanart)
+        else:
+            library.update(present.id, hidden=False)
     name = addon.ADDON_NAME if folder_id == ROOT_ID else folder.name
-    message = strings.ALREADY_IN_FOLDER if present else strings.ADDED_TO
+    message = strings.ADDED_TO if present is None or present.hidden else strings.ALREADY_IN_FOLDER
     dialogs.notify(addon.get_string(message).format(name))
     return True
 

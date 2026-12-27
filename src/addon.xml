@@ -33,6 +33,9 @@
 v2.0.0~beta1
 - Folders and subfolders for the favourites, with icon, background, colour, description and sort order
 - "Add to Favourites Manager" in the context menu of Kodi
+- What you add from an add-on goes into the section of that add-on
+- Hide favourites and folders, or choose what to show
+- Deleted items stay in the trash for 30 days and can be restored
 - Copy or move the Kodi favourites into the folders
 - Backup and restore, on the device or on Samba, NFS, FTP and FTPS
     </news>

@@ -172,7 +172,10 @@ def test_service_starts_the_daily_backup(
     kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, closing: bool, expected: list[str]
 ) -> None:
     """Unless Kodi closes in the meantime."""
+    cleaned: list[bool] = []
     monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: closing)
+    monkeypatch.setattr(main.trash, "purge_expired", lambda: cleaned.append(True))
     main.run_service()
 
     assert kodi.builtins == expected
+    assert cleaned == ([] if closing else [True])

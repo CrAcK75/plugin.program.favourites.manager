@@ -8,7 +8,7 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 2 | Creazione di una cartella e di una sottocartella | Compaiono nell'elenco e si aprono | | |
 | 3 | Aggiunta dal menu contestuale di un video | Il preferito compare nella cartella scelta | | |
 | 4 | Aggiunta di un album | Il preferito compare nella cartella scelta | | |
-| 5 | Aggiunta di una cartella di un add-on | Il preferito compare nella cartella scelta | | |
+| 5 | Aggiunta di una cartella di un add-on | Il preferito compare nella sezione dell'add-on | | |
 | 6 | Aggiunta di un canale TV | Il preferito compare nella cartella scelta | | |
 | 7 | Aggiunta di uno script | Il preferito compare nella cartella scelta | | |
 | 8 | Aggiunta di una voce della finestra Preferiti | Il preferito compare nella cartella scelta | | |
@@ -18,7 +18,7 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 12 | Spostamento e copia in un'altra cartella | L'elemento è nella cartella scelta (e, per la copia, anche in quella di origine) | | |
 | 13 | Sposta su, sposta giù e cambia posizione | L'ordine cambia come richiesto | | |
 | 14 | Cambio di ordinamento | L'elenco è alfabetico o manuale secondo la scelta | | |
-| 15 | Eliminazione di un preferito e di una cartella piena | Viene chiesta conferma con il numero degli elementi e tutto sparisce | | |
+| 15 | Eliminazione di un preferito e di una cartella piena | Viene chiesta conferma con il numero degli elementi e tutto passa nel cestino | | |
 | 16 | Icona da disco e da un add-on | L'icona compare | | |
 | 17 | Sfondo, colore e descrizione | Si vedono nella skin | | |
 | 18 | Copia da Preferiti di Kodi, poi riavvio | La voce è in entrambi i posti | | |
@@ -39,3 +39,16 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 33 | Ripristino con "Sostituisci tutto" | Preferiti e immagini come nel backup | | |
 | 34 | Ripristino con "Aggiungi solo ciò che manca" | Le modifiche successive al backup restano | | |
 | 35 | Ripristino della copia "Prima di un ripristino" con la destinazione spenta | Torna lo stato precedente | | |
+| 36 | Icona, sfondo e iconcine in elenchi e widget | Si vedono in ogni skin provata | | |
+| 37 | "Nascondi" su un preferito e su una cartella piena | Spariscono da pagine e widget | | |
+| 38 | "Scegli cosa mostrare..." | Le spunte indicano ciò che si vede; annullare non cambia nulla | | |
+| 39 | Ripristino dal cestino di un preferito e di una cartella piena | Tornano al loro posto con il contenuto | | |
+| 40 | Ripristino di un preferito la cui cartella è nel cestino | Compare nella cartella principale | | |
+| 41 | "Elimina più elementi..." | Una sola conferma con il numero totale | | |
+| 42 | "Svuota il cestino" ed eliminazione definitiva | Chiedono conferma; la voce Cestino sparisce quando è vuoto | | |
+| 43 | Aggiunta da due add-on diversi | Due sezioni con nome e icona degli add-on, senza domande | | |
+| 44 | Sezione rinominata e spostata, poi nuova aggiunta | L'elemento entra nella stessa sezione | | |
+| 45 | Sezione con sottocartelle | Si sceglie fra sezione, sottocartelle e "Altra cartella..." | | |
+| 46 | Sezione nascosta o nel cestino, poi nuova aggiunta | La sezione torna visibile | | |
+| 47 | Widget con `plugin://plugin.program.favourites.manager/addon/<id>` prima e dopo la prima aggiunta | Prima vuoto senza errori, poi con il contenuto | | |
+| 48 | Aggiornamento da una versione con i preferiti già salvati | Tutti i preferiti restano al loro posto | | |

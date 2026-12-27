@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from conftest import FakeKodi
 from resources.lib.favmanager.features import browse
+from resources.lib.favmanager.kodi import icons
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ROOT_ID, SortMode
@@ -34,10 +35,28 @@ def test_root_lists_items_in_order_with_urls_and_default_icons(kodi: FakeKodi) -
     folder, favourite = kodi.entries[:2]
     assert (folder.url, folder.is_folder) == (f"{BASE}/folder/{folder_id}", True)
     assert (favourite.url, favourite.is_folder) == (f"{BASE}/open/{favourite_id}", False)
-    assert folder.item.art["icon"] == browse.FOLDER_ICON
-    assert favourite.item.art["thumb"] == browse.FAVOURITE_ICON
-    assert kodi.labels() == ["Folder", "Film", "New folder...", "Kodi favourites", "Settings"]
-    assert [entry.url for entry in kodi.entries[2:]] == [f"{BASE}/new/root", f"{BASE}/kodi", f"{BASE}/settings"]
+    assert folder.item.art["icon"] == icons.FOLDER
+    assert favourite.item.art["thumb"] == icons.FAVOURITE
+    assert kodi.labels() == [
+        "Folder",
+        "Film",
+        "New folder...",
+        "Choose what to show...",
+        "Kodi favourites",
+        "Settings",
+    ]
+    assert [entry.url for entry in kodi.entries[2:]] == [
+        f"{BASE}/new/root",
+        f"{BASE}/choose/root",
+        f"{BASE}/kodi",
+        f"{BASE}/settings",
+    ]
+    assert [entry.item.art["icon"] for entry in kodi.entries[2:]] == [
+        icons.NEW_FOLDER,
+        icons.CHOOSE,
+        icons.KODI_FAVOURITES,
+        icons.SETTINGS,
+    ]
     assert kodi.ended == [(1, True)]
 
 
@@ -80,6 +99,15 @@ def test_commands_are_hidden_in_widgets_and_by_the_setting(kodi: FakeKodi) -> No
     assert kodi.labels() == ["Folder", "Film"]
 
 
+def test_delete_many_acts_on_the_folder_of_the_item(kodi: FakeKodi) -> None:
+    """The last entry of the menu lists the siblings."""
+    fill()
+
+    show()
+
+    assert kodi.entries[1].item.menu[-1] == ("Delete several...", f"RunPlugin({BASE}/delete-many/root)")
+
+
 def menu_routes(kodi: FakeKodi, index: int) -> list[str]:
     """Return the routes of the context menu of an entry."""
     return [command.split(BASE)[1].split("/")[1] for _, command in kodi.entries[index].item.menu]
@@ -100,16 +128,30 @@ def test_item_menus_follow_the_kind_and_the_sort_order(kodi: FakeKodi) -> None:
         "position",
         "appearance",
         "sort",
+        "choose",
+        "hide",
         "delete",
+        "delete-many",
     ]
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "up", "down", "position", "appearance", "delete"]
+    assert menu_routes(kodi, 1) == [
+        "rename",
+        "move",
+        "copy",
+        "up",
+        "down",
+        "position",
+        "appearance",
+        "hide",
+        "delete",
+        "delete-many",
+    ]
 
     with library_store().edit() as library:
         library.update(ROOT_ID, sort=SortMode.NAME)
     kodi.entries.clear()
     show()
 
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "delete"]
+    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "hide", "delete", "delete-many"]
     assert kodi.entries[0].item.menu[0][0] == "Rename..."
 
 
