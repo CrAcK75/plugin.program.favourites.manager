@@ -72,6 +72,7 @@
     <Compile Include="resources\lib\favmanager\remote\remote_folder.py" />
     <Compile Include="resources\lib\favmanager\remote\remote_settings.py" />
     <Compile Include="resources\lib\favmanager\remote\shared_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\synchronizer.py" />
     <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_archive.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_name.py" />
