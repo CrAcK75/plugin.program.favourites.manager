@@ -200,6 +200,21 @@ def test_automatic_sync_tells_a_failure_once(kodi: FakeKodi, share: FakeVfs) -> 
     assert len(kodi.notifications) == 3
 
 
+def test_automatic_sync_forgets_a_failure_followed_by_a_success(kodi: FakeKodi, share: FakeVfs) -> None:
+    """A failure that waited for the end of the playback is not told once a synchronization succeeded."""
+    kodi.true_conditions.add("Player.HasMedia")
+    share.online = False
+    automatic = AutomaticSync(0)
+    automatic.step(0, False)
+    share.online = True
+    automatic.step(INTERVAL_SECONDS, False)
+
+    kodi.true_conditions.clear()
+    automatic.step(INTERVAL_SECONDS + 5, False)
+
+    assert kodi.notifications == []
+
+
 def test_automatic_sync_does_not_disturb_the_one_of_the_user(kodi: FakeKodi, share: FakeVfs) -> None:
     """It neither waits nor tells anything."""
     with exclusive_lock(addon.profile_dir() / LOCK_FILE, 0):

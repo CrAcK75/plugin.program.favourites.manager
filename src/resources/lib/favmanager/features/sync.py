@@ -78,8 +78,10 @@ class AutomaticSync:
                 self._failed = True
                 self._message = error_text(error)
             return
+        # A failure that is still waiting for the end of the playback is no longer true.
+        pending = "" if self._failed else self._message
         self._failed = False
-        self._message = _losses_text(outcome) or self._message
+        self._message = _losses_text(outcome) or pending
         _refresh_own_page(outcome)
 
 
