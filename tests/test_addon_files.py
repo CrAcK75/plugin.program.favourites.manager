@@ -1,0 +1,80 @@
+"""Tests of the addon metadata, texts, settings and images."""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from resources.lib.favmanager.kodi import strings
+
+SOURCE_DIR = Path(__file__).resolve().parent.parent / "src"
+LANGUAGE_DIR = SOURCE_DIR / "resources" / "language"
+ENTRY = re.compile(r'msgctxt "#(\d+)"\nmsgid "(.*)"\nmsgstr "(.*)"\n')
+
+
+def read_po(language: str) -> list[tuple[int, str, str]]:
+    """Read the (id, msgid, msgstr) entries of a language file."""
+    text = (LANGUAGE_DIR / f"resource.language.{language}" / "strings.po").read_text(encoding="utf-8")
+    return [(int(number), source, translation) for number, source, translation in ENTRY.findall(text)]
+
+
+def string_ids() -> set[int]:
+    """Return the ids defined by the English language file."""
+    return {number for number, _, _ in read_po("en_gb")}
+
+
+def test_strings_have_the_same_ids_and_english_texts_in_every_language() -> None:
+    """The two files describe the same strings and no id repeats."""
+    english = read_po("en_gb")
+    italian = read_po("it_it")
+
+    assert english
+    assert [entry[:2] for entry in english] == [entry[:2] for entry in italian]
+    assert len({number for number, _, _ in english}) == len(english)
+
+
+def test_strings_module_names_every_id_once() -> None:
+    """Every id has exactly one name in strings.py."""
+    values = [value for name, value in vars(strings).items() if name.isupper() and isinstance(value, int)]
+
+    assert sorted(values) == sorted(string_ids())
+
+
+def test_italian_texts_are_complete_and_keep_the_placeholders() -> None:
+    """No Italian text is empty and the placeholders match the English ones."""
+    for number, source, translation in read_po("it_it"):
+        assert translation, number
+        assert translation.count("{}") == source.count("{}"), number
+
+
+def test_addon_xml_describes_the_addon() -> None:
+    """Identity, dependencies and license of the addon."""
+    addon = ET.parse(SOURCE_DIR / "addon.xml").getroot()
+
+    assert addon.get("id") == "plugin.program.favourites.manager"
+    assert addon.get("name") == "Favourites Manager"
+    assert addon.get("provider-name") == "CrAcK75"
+    imports = [(entry.get("addon"), entry.get("version")) for entry in addon.findall("requires/import")]
+    assert imports == [("xbmc.python", "3.0.1")]
+    assert addon.findtext("extension[@point='xbmc.addon.metadata']/license") == "GPL-3.0-or-later"
+
+
+def test_addon_xml_images_exist() -> None:
+    """The images declared as assets are in the addon."""
+    assets = list(ET.parse(SOURCE_DIR / "addon.xml").getroot().iterfind("extension/assets/*"))
+
+    assert assets
+    for asset in assets:
+        assert (SOURCE_DIR / (asset.text or "")).is_file(), asset.text
+
+
+def test_settings_labels_are_localized() -> None:
+    """Every label and help of the settings is a string id."""
+    root = ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot()
+    values = [element.get(name) for element in root.iter() for name in ("label", "help") if element.get(name)]
+
+    assert values
+    ids = string_ids()
+    for value in values:
+        assert value is not None and value.isdigit() and int(value) in ids, value
