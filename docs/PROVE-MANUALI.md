@@ -52,3 +52,6 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 46 | Sezione nascosta o nel cestino, poi nuova aggiunta | La sezione torna visibile | | |
 | 47 | Widget con `plugin://plugin.program.favourites.manager/addon/<id>` prima e dopo la prima aggiunta | Prima vuoto senza errori, poi con il contenuto | | |
 | 48 | Aggiornamento da una versione con i preferiti già salvati | Tutti i preferiti restano al loro posto | | |
+| 49 | Installazione dal repository beta di World Live TV | L'add-on è nell'elenco con icona, descrizione e novità, e si installa | | |
+| 50 | Pubblicazione di una beta successiva | Kodi propone l'aggiornamento e i preferiti restano | | |
+| 51 | Installazione di una versione di World Live TV 2 che richiede l'add-on | Kodi installa da solo Favourites Manager | | |

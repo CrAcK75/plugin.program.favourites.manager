@@ -4,7 +4,7 @@ Rules for AI assistants that modify this Kodi addon (Python). Developer document
 
 ## What this project is
 
-Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the build tool in `tools/`. The checks to run by hand in Kodi are in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md). It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
+Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the tools that build and publish it in `tools/`. The checks to run by hand in Kodi are in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md). It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
 
 Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
@@ -46,6 +46,8 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 25. The id of the section of an addon comes from `model/section.py` and is the same on every device: never change its namespace nor use a random id, and find a section by its id, never by its name.
 26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL.
 27. Take the icons of the addon only from `kodi/icons.py`; an image chosen by the user always wins.
+28. Publication (`tools/build.py publish`): run it on the real clone of the site only when the user asks for it, otherwise use a temporary copy. Never create tags, never commit nor push the site. A beta goes to `repo_dev/`, a stable version to `repo/` and `repo_dev/`: Kodi looks for a dependency only in the channel of the addon that requires it.
+29. The tools use only the standard library. Import the publishing tools of World Live TV 2 (`../plugin.video.wltv/tools`) only in `tools/wltv_tools.py`, never copy them, and never change that repository from here. The addon in `src/` never depends on it.
 
 ## Commands
 
@@ -62,4 +64,4 @@ py -3.8 -m venv .venv\py38
 .venv\Scripts\python tools\build.py --zip
 ```
 
-`tools\build.py --deploy` overwrites the addon in the Kodi folder: run it only on explicit request. Never push.
+`tools\build.py --deploy` overwrites the addon in the Kodi folder: run it only on explicit request. `tools\build.py publish --pages-dir <folder> [--dry-run]` follows rule 28. Never push.

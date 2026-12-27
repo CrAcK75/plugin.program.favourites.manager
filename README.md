@@ -156,9 +156,72 @@ Il pacchetto installabile si crea in `dist` con:
 .venv\Scripts\python tools\build.py --zip
 ```
 
+Lo stesso strumento pubblica le versioni nel sito di World Live TV (vedi [Pubblicazione](#pubblicazione)).
+
 Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: elenca tutti i file di `src/` e si apre dalla solution `WLTV.Kodi.slnx` della cartella superiore, che raccoglie gli add-on Kodi e non fa parte del repository. Il menu del progetto > Python > *Build addon zip* crea lo stesso pacchetto.
 
 `tools\build.py --deploy` sostituisce l'add-on nella cartella di Kodi: va eseguito solo quando serve. Le prove da fare in Kodi sono in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md).
+
+## Pubblicazione
+
+Favourites Manager si installa e si aggiorna in Kodi dai repository di World Live TV. Un comando prepara i file nel clone del sito `WorldLiveTV.github.io`; commit e push del sito si fanno a mano.
+
+| Versione in `src/addon.xml` | Tag | Cartelle del sito |
+|---|---|---|
+| `2.0.0~beta1` | `v2.0.0-beta1` | `repo_dev/` (canale beta) |
+| `2.0.0` | `v2.0.0` | `repo/` (canale ufficiale) e `repo_dev/` |
+
+Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza solo nel repository dell'add-on che la richiede: World Live TV 2 beta e WLTV Ext leggono `repo_dev/`. Se `repo_dev/` contiene già una versione più nuova, quel canale resta com'è.
+
+Servono, nella stessa cartella di questo repository, i repository `plugin.video.wltv` (il comando ne riusa gli strumenti di pubblicazione) e `WorldLiveTV.github.io`.
+
+1. Aggiornare versione e `<news>` in `src/addon.xml` e fare il commit in `develop`.
+2. Creare il tag sul commit corrente:
+
+   ```powershell
+   git tag v2.0.0-beta1
+   ```
+
+3. Aggiornare il clone del sito:
+
+   ```powershell
+   git -C ..\WorldLiveTV.github.io pull --ff-only
+   ```
+
+4. Vedere l'anteprima, che non scrive nulla nel sito:
+
+   ```powershell
+   .venv\Scripts\python tools\build.py publish --pages-dir ..\WorldLiveTV.github.io --dry-run
+   ```
+
+5. Pubblicare nel clone:
+
+   ```powershell
+   .venv\Scripts\python tools\build.py publish --pages-dir ..\WorldLiveTV.github.io
+   ```
+
+6. Controllare le modifiche del sito e farne commit e push:
+
+   ```powershell
+   git -C ..\WorldLiveTV.github.io add repo repo_dev
+   ```
+
+   ```powershell
+   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta1"
+   ```
+
+   ```powershell
+   git -C ..\WorldLiveTV.github.io push
+   ```
+
+Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca o non è sul commit corrente, se un file Python ha errori di sintassi, se il canale ha già una versione più nuova o se la stessa versione è già pubblicata con file diversi. Ripeterlo senza modifiche non cambia nulla. In ogni canale restano le ultime 3 versioni; le voci degli altri add-on in `addons.xml` non cambiano.
+
+**Ordine di uscita.** Prima Favourites Manager, poi la versione di World Live TV 2 che lo richiede: al contrario, World Live TV 2 non si installa.
+
+| Modulo | Contenuto |
+|---|---|
+| `tools/publish_addon.py` | controlli, canali e file da scrivere |
+| `tools/wltv_tools.py` | unico aggancio agli strumenti di pubblicazione di World Live TV 2 |
 
 ## Limiti noti
 
