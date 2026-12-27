@@ -18,6 +18,7 @@ from resources.lib.favmanager.features import (
     manage,
     open_item,
     restore,
+    trash,
     visibility,
 )
 from resources.lib.favmanager.features.add_item import add_from_context
@@ -46,6 +47,12 @@ def build_router() -> Router:
     router.add("/hide/<item_id>", visibility.hide)
     router.add("/choose/<item_id>", visibility.choose_shown)
     router.add("/delete/<item_id>", manage.delete)
+    router.add("/trash", trash.show_trash)
+    router.add("/trash/open/<item_id>", trash.open_trashed)
+    router.add("/trash/restore", trash.restore_many)
+    router.add("/trash/restore/<item_id>", trash.restore)
+    router.add("/trash/purge/<item_id>", trash.purge)
+    router.add("/trash/empty", trash.empty)
     router.add("/appearance/<item_id>", appearance.change_appearance)
     router.add("/kodi", kodi_page.show_kodi_favourites)
     router.add("/kodi/open", kodi_page.open_kodi_favourite)

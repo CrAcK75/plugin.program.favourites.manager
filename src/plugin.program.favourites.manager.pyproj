@@ -33,6 +33,7 @@
     <Content Include="resources\images\kodi-favourites.png" />
     <Content Include="resources\images\new-folder.png" />
     <Content Include="resources\images\settings.png" />
+    <Content Include="resources\images\trash.png" />
     <Content Include="resources\language\resource.language.en_gb\strings.po" />
     <Content Include="resources\language\resource.language.it_it\strings.po" />
     <Compile Include="resources\lib\favmanager\core\errors.py" />
@@ -46,6 +47,7 @@
     <Compile Include="resources\lib\favmanager\features\manage.py" />
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
     <Compile Include="resources\lib\favmanager\features\restore.py" />
+    <Compile Include="resources\lib\favmanager\features\trash.py" />
     <Compile Include="resources\lib\favmanager\features\visibility.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
