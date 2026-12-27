@@ -62,6 +62,15 @@ class ImageStore:
             write_bytes(path, data)
         return PREFIX + name
 
+    def add_checked(self, data: bytes, reference: str) -> bool:
+        """Save an image received from outside, only if its content is the one that its reference declares.
+
+        Raises:
+            AddonError: ``IMAGE_UNREADABLE`` for empty or too big content or an unsupported extension.
+        """
+        digest, _, extension = reference[len(PREFIX) :].partition(".")
+        return hashlib.sha256(data).hexdigest() == digest and self.add(data, extension) == reference
+
     def contains(self, reference: str) -> bool:
         """Tell whether the image of a reference is stored."""
         match = REFERENCE_PATTERN.fullmatch(reference)
