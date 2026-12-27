@@ -227,6 +227,31 @@ class Library:
         )
         return self.add(item)
 
+    def ensure_section(self, item_id: str, name: str, icon: str) -> Item:
+        """Return the section of an addon ready to receive a favourite: created if missing, and shown.
+
+        A section that comes back from the trash is empty: its content stays there. A section inside a folder that is
+        hidden or in the trash moves to the root.
+
+        Args:
+            item_id: Id of the section.
+            name: Name of a new section.
+            icon: Icon of a new section.
+
+        Returns:
+            The stored section.
+        """
+        if not self.contains(item_id):
+            return self.add(Item(item_id, Kind.FOLDER, name=name, icon=icon))
+        if self.is_trashed(item_id):
+            now = self._clock()
+            for member in self._members(item_id):
+                if not member.deleted:
+                    self._store(member, {"deleted": True}, now, "deleted")
+            self.restore(item_id)
+        self.update(item_id, hidden=False)
+        return self.get(item_id) if self.is_shown(item_id) else self.move(item_id, ROOT_ID)
+
     def update(self, item_id: str, **changes: object) -> Item:
         """Change the values of an item, stamping only the fields that really change.
 
