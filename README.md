@@ -135,7 +135,7 @@ L'id della cartella è `uuid5(<id della sezione>, id)`, quindi è la stessa su o
 | spostata in un'altra cartella visibile | si usa dov'è; la voce mostra il percorso |
 | nascosta | se viene scelta torna visibile, con il suo contenuto |
 | nel cestino | se viene scelta torna vuota; il vecchio contenuto resta nel cestino |
-| dentro una cartella nascosta o nel cestino | se viene scelta torna nella sezione |
+| dentro una cartella nascosta o nel cestino | se viene scelta torna nella sezione; vuota se quella cartella è nel cestino |
 | non visibile, ma la sezione ha una cartella con lo stesso nome | si usa quella cartella |
 
 Due cartelle con lo stesso nome nello stesso livello compaiono una volta sola nella scelta; quella proposta ha la precedenza.
