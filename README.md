@@ -8,11 +8,14 @@ Versione 2.0.0~beta1, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 
 - **Cartelle** e sottocartelle, ciascuna con icona, sfondo, colore, descrizione e ordinamento manuale o alfabetico.
 - **Preferiti** di ogni tipo: video, musica, immagini, cartelle di add-on, canali TV, script, app Android.
-- **Menu contestuale** di Kodi "Aggiungi a Favourites Manager", con scelta (o creazione) della cartella.
-- **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, elimina.
+- **Menu contestuale** di Kodi "Aggiungi a Favourites Manager", con scelta (o creazione) della cartella per ciò che non arriva da un add-on.
+- **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, nascondi, elimina, elimina più elementi.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
 - **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP e FTPS, a mano e una volta al giorno.
+- **Sezioni per add-on**: ciò che si aggiunge da un add-on entra nella sua cartella.
+- **Nascosti**: "Nascondi" e "Scegli cosa mostrare...".
+- **Cestino**: gli elementi eliminati restano 30 giorni e si possono ripristinare.
 
 ## Architettura
 
@@ -31,13 +34,14 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 
 ## Rotte
 
-Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime tre sono **stabili**: le skin degli utenti le salvano nei widget, quindi non vanno mai rinominate.
+Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quattro sono **stabili**: le skin degli utenti le salvano nei widget e gli altri add-on usano `/addon/<addon_id>`, quindi non vanno mai rinominate.
 
 | Rotta | Scopo |
 |---|---|
 | **`/`** | **cartella principale** |
 | **`/folder/<item_id>`** | **contenuto di una cartella** |
 | **`/open/<item_id>`** | **apre un preferito** |
+| **`/addon/<addon_id>`** | **sezione di un add-on; pagina vuota se non esiste, è nascosta o è nel cestino** |
 | `/settings` | apre le impostazioni |
 | `/new/<item_id>` | nuova cartella dentro la cartella |
 | `/rename/<item_id>` | rinomina |
@@ -46,7 +50,16 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime tre 
 | `/position/<item_id>` | sceglie la posizione |
 | `/sort/<item_id>` | ordinamento del contenuto di una cartella |
 | `/appearance/<item_id>` | icona, sfondo, colore, descrizione |
-| `/delete/<item_id>` | elimina, dopo conferma |
+| `/delete/<item_id>` | sposta nel cestino, dopo conferma |
+| `/delete-many/<item_id>` | elimina più elementi di una cartella |
+| `/hide/<item_id>` | nasconde |
+| `/choose/<item_id>` | scelta di ciò che si vede in una cartella |
+| `/trash` | cestino |
+| `/trash/open/<item_id>` | azioni su un elemento eliminato |
+| `/trash/restore` | ripristina più elementi |
+| `/trash/restore/<item_id>` | ripristina |
+| `/trash/purge/<item_id>` | elimina definitivamente |
+| `/trash/empty` | svuota il cestino |
 | `/kodi` | elenco dei preferiti di Kodi |
 | `/kodi/open`, `/kodi/copy`, `/kodi/move` | apre, copia o sposta un preferito di Kodi (parametro `command`) |
 | `/backup` | backup immediato |
@@ -69,18 +82,26 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 | `backup.lock` | blocco del backup giornaliero |
 | `safety/` | ultime 3 copie fatte prima di un ripristino |
 
-`library.json` è JSON UTF-8: `{"schema": 1, "items": [...]}`. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
+`library.json` è JSON UTF-8: `{"schema": 2, "items": [...]}`; lo schema 1 si legge ancora. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi, fra cui `hidden` e `deleted`, compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
 
 - Ogni scrittura sostituisce il file in un solo passo.
 - Se `library.json` è danneggiato si usa la copia di sicurezza; se sono illeggibili entrambi non si scrive nulla.
 - Un file con `schema` più nuovo non viene mai sovrascritto.
 - Le immagini ammesse sono png, jpg, jpeg, gif, webp e bmp, fino a 10 MiB. Quelle già presenti su ogni dispositivo (rete, add-on, skin, risorse di Kodi) restano riferimenti.
 
+## Sezioni, nascosti e cestino
+
+**Sezioni.** L'origine di un preferito si ricava dall'URL `plugin://<id>/` del comando. La cartella della sezione viene creata alla prima aggiunta, con nome e icona dell'add-on; il suo id è ricavato dall'id dell'add-on, quindi resta la sezione anche se viene rinominata o spostata. Se ha sottocartelle si sceglie dove mettere l'elemento, con "Altra cartella..." per il resto. Per un add-on non installato il nome è ricavato dall'id e l'icona è quella standard. I preferiti già presenti non si spostano. Una sezione nascosta torna visibile alla prima aggiunta; una sezione nel cestino torna vuota e il vecchio contenuto resta nel cestino.
+
+**Nascosti.** Gli elementi nascosti spariscono da pagine e widget. Nascondere una cartella nasconde il contenuto senza cambiarlo. "Scegli cosa mostrare..." li riporta.
+
+**Cestino.** Gli elementi eliminati restano 30 giorni; la pulizia avviene all'avvio di Kodi e all'apertura del cestino. Il ripristino rimette l'elemento al suo posto, o nella cartella principale se la sua cartella è ancora nel cestino. La voce Cestino compare solo se il cestino contiene qualcosa.
+
 ## Backup e ripristino
 
 La destinazione si sceglie nelle impostazioni. Una cartella (del dispositivo, Samba o NFS) deve già esistere: se manca, il disco o la condivisione è considerato non disponibile. La cartella sul server FTP o FTPS si scrive a mano e, se manca, viene creata.
 
-Ogni backup è un file `favourites-manager_<dispositivo>_<id>_<AAAAMMGG-HHMMSS>.zip` con `library.json` e le immagini usate, mai le impostazioni né le credenziali.
+Ogni backup è un file `favourites-manager_<dispositivo>_<id>_<AAAAMMGG-HHMMSS>.zip` con `library.json` e le immagini usate, mai le impostazioni né le credenziali. I backup contengono anche gli elementi nascosti e il cestino.
 
 **Backup giornaliero.** Parte 30 secondi dopo l'avvio di Kodi, o a ogni uso dell'add-on, widget compresi. Non fa nulla se il backup di oggi di questo dispositivo esiste già, se non è stata scelta una destinazione o se la libreria è vuota. Se non riesce, ritenta dopo mezz'ora (al primo avvio o uso successivo) e mostra una sola notifica d'errore al giorno; il resto va nel log.
 
@@ -91,7 +112,7 @@ Di ogni dispositivo si conservano gli ultimi 5 backup; quelli degli altri dispos
 **Ripristino.** L'elenco contiene i backup della destinazione e le copie di sicurezza locali. Lo zip viene controllato per intero prima di modificare la libreria: nomi e dimensioni dei file, formato di `library.json` e contenuto delle immagini. Si sceglie poi fra:
 
 - **Sostituisci tutto con il backup**;
-- **Aggiungi solo ciò che manca**.
+- **Aggiungi solo ciò che manca**: riporta anche gli elementi che sono nel cestino e ignora quelli che erano nel cestino del backup.
 
 Prima di ogni ripristino viene salvata in `safety/` una copia di sicurezza della libreria, se non è vuota. Il ripristino funziona anche se la libreria locale è danneggiata.
 
@@ -99,7 +120,7 @@ Prima di ogni ripristino viene salvata in `safety/` una copia di sicurezza della
 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
-| Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Preferiti di Kodi e Impostazioni; mai nei widget |
+| Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Scegli cosa mostrare, Preferiti di Kodi, Cestino e Impostazioni; mai nei widget |
 | Conserva i backup in (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato) o FTPS |
 | Cartella (`remote_folder`) | vuoto | cartella dei backup; solo con il tipo Cartella |
 | Server (`ftp_host`) | vuoto | indirizzo del server FTP o FTPS |
@@ -142,6 +163,7 @@ Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: ele
 ## Limiti noti
 
 - Un preferito di un add-on assente non si apre e l'add-on lo segnala.
+- I canali della sezione TV di Kodi non hanno un add-on di origine nel comando, quindi si sceglie la cartella.
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.
@@ -151,4 +173,4 @@ Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: ele
 
 ## Prossimi passi
 
-Sincronizzazione fra dispositivi.
+Sincronizzazione fra dispositivi e importazione dei preferiti di WLTV Ext.
