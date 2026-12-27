@@ -3,7 +3,7 @@
 # The publishing tools are those of World Live TV 2, whose private repository is checked out next to this one.
 # Secrets, both private halves of a deploy key:
 #   PAGES_DEPLOY_KEY  write access to the repository of the site
-#   WLTV_DEPLOY_KEY   read access to the repository of World Live TV 2
+#   WLTV_DEPLOY_KEY   read access to the repository of World Live TV 2, the same key for every addon that uses its tools
 name: Publish
 
 on:
