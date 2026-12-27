@@ -17,6 +17,7 @@
       </item>
     </menu>
   </extension>
+  <extension point="xbmc.service" library="service.py"/>
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Organize your favourites in folders</summary>
     <summary lang="it_IT">Organizza i preferiti in cartelle</summary>
@@ -33,6 +34,7 @@ v2.0.0~beta1
 - Folders and subfolders for the favourites, with icon, background, colour, description and sort order
 - "Add to Favourites Manager" in the context menu of Kodi
 - Copy or move the Kodi favourites into the folders
+- Backup and restore, on the device or on Samba, NFS, FTP and FTPS
     </news>
   </extension>
 </addon>

@@ -31,6 +31,7 @@
     <Compile Include="resources\lib\favmanager\core\errors.py" />
     <Compile Include="resources\lib\favmanager\features\add_item.py" />
     <Compile Include="resources\lib\favmanager\features\appearance.py" />
+    <Compile Include="resources\lib\favmanager\features\backup.py" />
     <Compile Include="resources\lib\favmanager\features\browse.py" />
     <Compile Include="resources\lib\favmanager\features\folder_picker.py" />
     <Compile Include="resources\lib\favmanager\features\kodi_page.py" />
@@ -43,6 +44,7 @@
     <Compile Include="resources\lib\favmanager\kodi\kodi_favourites.py" />
     <Compile Include="resources\lib\favmanager\kodi\library_access.py" />
     <Compile Include="resources\lib\favmanager\kodi\listing.py" />
+    <Compile Include="resources\lib\favmanager\kodi\remote_access.py" />
     <Compile Include="resources\lib\favmanager\kodi\router.py" />
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
     <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
@@ -63,6 +65,7 @@
     <Compile Include="resources\lib\favmanager\storage\library_store.py" />
     <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
     <Content Include="resources\settings.xml" />
+    <Compile Include="service.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="resources\" />

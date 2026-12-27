@@ -9,11 +9,13 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib.favmanager.core.errors import AddonError
-from resources.lib.favmanager.features import appearance, browse, kodi_page, manage, open_item
+from resources.lib.favmanager.features import appearance, backup, browse, kodi_page, manage, open_item
 from resources.lib.favmanager.features.add_item import add_from_context
 from resources.lib.favmanager.kodi import addon, dialogs
 from resources.lib.favmanager.kodi.library_access import error_text
 from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
+
+SERVICE_DELAY_SECONDS = 30.0
 
 
 def build_router() -> Router:
@@ -37,6 +39,8 @@ def build_router() -> Router:
     router.add("/kodi/open", kodi_page.open_kodi_favourite)
     router.add("/kodi/copy", kodi_page.copy_kodi_favourite)
     router.add("/kodi/move", kodi_page.move_kodi_favourite)
+    router.add("/backup", backup.backup_now)
+    router.add("/backup/daily", backup.daily_backup)
     return router
 
 
@@ -72,6 +76,8 @@ def run(arguments: list[str]) -> None:
         succeeded = False
     if not succeeded and request.handle != NO_HANDLE:
         xbmcplugin.endOfDirectory(request.handle, succeeded=False)
+    if not request.path.startswith(("/backup", "/restore")):
+        backup.start_daily_backup()
 
 
 def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
@@ -82,3 +88,10 @@ def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
         window_id: Id of the window that shows it.
     """
     guarded(lambda: add_from_context(item, window_id))
+    backup.start_daily_backup()
+
+
+def run_service() -> None:
+    """Make the daily backup when Kodi starts, once the network had time to connect."""
+    if not xbmc.Monitor().waitForAbort(SERVICE_DELAY_SECONDS):
+        backup.start_daily_backup()
