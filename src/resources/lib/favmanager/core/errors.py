@@ -27,6 +27,9 @@ class ErrorCode(Enum):
     REMOTE_FILE_MISSING = "remote_file_missing"
     BACKUP_INVALID = "backup_invalid"
     BACKUP_NOT_SAVED = "backup_not_saved"
+    SYNC_DAMAGED = "sync_damaged"
+    SYNC_TOO_NEW = "sync_too_new"
+    SYNC_BUSY = "sync_busy"
 
 
 class AddonError(Exception):

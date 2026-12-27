@@ -121,7 +121,7 @@ def test_daily_backup_shows_only_the_first_failure(kodi: FakeKodi, share: FakeVf
     share.online = False
     clock.moment += timedelta(minutes=30)
     daily_backup(Request("/backup/daily"))
-    assert kodi.notifications == ["The backup folder or server cannot be reached"]
+    assert kodi.notifications == ["The folder or the server cannot be reached"]
     share.online = True
     clock.moment += timedelta(minutes=30)
     daily_backup(Request("/backup/daily"))

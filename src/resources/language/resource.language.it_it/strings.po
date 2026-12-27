@@ -302,8 +302,8 @@ msgid "No backups found"
 msgstr "Nessun backup trovato"
 
 msgctxt "#30108"
-msgid "Before a restore: {}"
-msgstr "Prima di un ripristino: {}"
+msgid "Safety copy: {}"
+msgstr "Copia di sicurezza: {}"
 
 msgctxt "#30109"
 msgid "Folders: {}, favourites: {}"
@@ -340,12 +340,12 @@ msgstr "La connessione funziona: ora si usa FTPS"
 # Backup settings
 
 msgctxt "#30120"
-msgid "Backup"
-msgstr "Backup"
+msgid "Backup and synchronization"
+msgstr "Backup e sincronizzazione"
 
 msgctxt "#30121"
-msgid "Keep the backups in"
-msgstr "Conserva i backup in"
+msgid "Destination"
+msgstr "Destinazione"
 
 msgctxt "#30122"
 msgid "Once the destination is chosen, a backup is made every day when Kodi starts or the addon is used. The last 5 of this device are kept."
@@ -398,12 +398,12 @@ msgstr "Disattivalo solo per un tuo server con un certificato autofirmato."
 # Backup errors
 
 msgctxt "#30140"
-msgid "Choose where to keep the backups in the settings"
-msgstr "Scegli nelle impostazioni dove conservare i backup"
+msgid "Choose the destination in the settings"
+msgstr "Scegli la destinazione nelle impostazioni"
 
 msgctxt "#30141"
-msgid "The backup folder or server cannot be reached"
-msgstr "La cartella o il server dei backup non è raggiungibile"
+msgid "The folder or the server cannot be reached"
+msgstr "La cartella o il server non è raggiungibile"
 
 msgctxt "#30142"
 msgid "Wrong user name or password"
@@ -418,8 +418,8 @@ msgid "The server does not support FTPS"
 msgstr "Il server non supporta FTPS"
 
 msgctxt "#30145"
-msgid "The backup folder or server refused the operation"
-msgstr "La cartella o il server dei backup ha rifiutato l'operazione"
+msgid "The folder or the server refused the operation"
+msgstr "La cartella o il server ha rifiutato l'operazione"
 
 msgctxt "#30146"
 msgid "This backup no longer exists"
@@ -432,3 +432,41 @@ msgstr "Questo file non è un backup valido: nulla è stato modificato"
 msgctxt "#30148"
 msgid "The files of the addon cannot be written"
 msgstr "I file dell'add-on non si possono scrivere"
+
+# Synchronization
+
+msgctxt "#30150"
+msgid "Synchronize now"
+msgstr "Sincronizza ora"
+
+msgctxt "#30151"
+msgid "Synchronization in progress"
+msgstr "Sincronizzazione in corso"
+
+msgctxt "#30152"
+msgid "The favourites are synchronized"
+msgstr "I preferiti sono sincronizzati"
+
+msgctxt "#30153"
+msgid "Another device deleted {} items: a safety copy was saved here"
+msgstr "Un altro dispositivo ha eliminato {} elementi: qui è stata salvata una copia di sicurezza"
+
+msgctxt "#30154"
+msgid "Synchronize the favourites between the devices"
+msgstr "Sincronizza i preferiti fra i dispositivi"
+
+msgctxt "#30155"
+msgid "Turn it on, with the same destination, on every device. The changes of each device reach the others within a quarter of an hour."
+msgstr "Attivala, con la stessa destinazione, su ogni dispositivo. Le modifiche di ogni dispositivo arrivano agli altri entro un quarto d'ora."
+
+msgctxt "#30156"
+msgid "The shared favourites are damaged: nothing was changed"
+msgstr "I preferiti condivisi sono danneggiati: nulla è stato modificato"
+
+msgctxt "#30157"
+msgid "Another device uses a newer version: update Favourites Manager here too"
+msgstr "Un altro dispositivo usa una versione più recente: aggiorna Favourites Manager anche qui"
+
+msgctxt "#30158"
+msgid "Another synchronization is in progress: try again in a moment"
+msgstr "È già in corso un'altra sincronizzazione: riprova fra poco"

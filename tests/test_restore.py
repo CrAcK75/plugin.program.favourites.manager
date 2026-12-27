@@ -76,8 +76,8 @@ def test_safety_copy_restores_the_previous_state(kodi: FakeKodi, share: FakeVfs)
     restore(kodi, 0, REPLACE_ALL)
 
     assert names() == ["renamed", "b"]
-    assert kodi.shown_choices[2][0].startswith("Before a restore: ")
-    assert kodi.notifications[1] == "The backup folder or server cannot be reached"
+    assert kodi.shown_choices[2][0].startswith("Safety copy: ")
+    assert kodi.notifications[1] == "The folder or the server cannot be reached"
 
 
 @pytest.mark.parametrize("choices", [(CANCEL,), (0, CANCEL)])
