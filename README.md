@@ -12,6 +12,7 @@ Versione 2.0.0~beta1, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 - **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, elimina.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
+- **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP e FTPS, a mano e una volta al giorno.
 
 ## Architettura
 
@@ -23,9 +24,10 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 | `model` | elementi, cartelle e il loro ordine (puro) |
 | `formats` | comandi di Kodi (puro) |
 | `storage` | file della libreria e delle immagini (puro, solo libreria standard) |
+| `remote` | cartelle esterne: interfaccia comune, FTP e FTPS (puro) |
 | `kodi` | l'unico strato, con `features` e i punti d'ingresso, che importa `xbmc*` |
 | `features` | pagine e comandi dell'add-on |
-| `main.py` | tabella delle rotte; `src/default.py` e `src/context.py` sono i punti d'ingresso di Kodi |
+| `main.py` | tabella delle rotte; `src/default.py`, `src/context.py` e `src/service.py` sono i punti d'ingresso di Kodi |
 
 ## Rotte
 
@@ -47,6 +49,10 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime tre 
 | `/delete/<item_id>` | elimina, dopo conferma |
 | `/kodi` | elenco dei preferiti di Kodi |
 | `/kodi/open`, `/kodi/copy`, `/kodi/move` | apre, copia o sposta un preferito di Kodi (parametro `command`) |
+| `/backup` | backup immediato |
+| `/backup/daily` | backup di oggi, se manca |
+| `/backup/test` | prova la connessione |
+| `/restore` | ripristina un backup |
 
 ## Archivio dei dati
 
@@ -59,6 +65,9 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 | `library.damaged.json` | ultimo `library.json` illeggibile, conservato per il recupero |
 | `library.lock` | blocco fra gli script che Kodi esegue insieme (attesa massima 10 secondi) |
 | `images/` | immagini copiate, con nome `<sha256>.<estensione>` |
+| `backup-state.json` | id del dispositivo e andamento del backup giornaliero |
+| `backup.lock` | blocco del backup giornaliero |
+| `safety/` | ultime 3 copie fatte prima di un ripristino |
 
 `library.json` è JSON UTF-8: `{"schema": 1, "items": [...]}`. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
 
@@ -67,11 +76,41 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 - Un file con `schema` più nuovo non viene mai sovrascritto.
 - Le immagini ammesse sono png, jpg, jpeg, gif, webp e bmp, fino a 10 MiB. Quelle già presenti su ogni dispositivo (rete, add-on, skin, risorse di Kodi) restano riferimenti.
 
+## Backup e ripristino
+
+La destinazione si sceglie nelle impostazioni. Una cartella (del dispositivo, Samba o NFS) deve già esistere: se manca, il disco o la condivisione è considerato non disponibile. La cartella sul server FTP o FTPS si scrive a mano e, se manca, viene creata.
+
+Ogni backup è un file `favourites-manager_<dispositivo>_<id>_<AAAAMMGG-HHMMSS>.zip` con `library.json` e le immagini usate, mai le impostazioni né le credenziali.
+
+**Backup giornaliero.** Parte 30 secondi dopo l'avvio di Kodi, o a ogni uso dell'add-on, widget compresi. Non fa nulla se il backup di oggi di questo dispositivo esiste già, se non è stata scelta una destinazione o se la libreria è vuota. Se non riesce, ritenta dopo mezz'ora (al primo avvio o uso successivo) e mostra una sola notifica d'errore al giorno; il resto va nel log.
+
+**Backup manuale.** *Esegui il backup ora* crea sempre un file nuovo.
+
+Di ogni dispositivo si conservano gli ultimi 5 backup; quelli degli altri dispositivi non si toccano. Dopo una reinstallazione l'id del dispositivo cambia: i vecchi file si eliminano a mano.
+
+**Ripristino.** L'elenco contiene i backup della destinazione e le copie di sicurezza locali. Lo zip viene controllato per intero prima di modificare la libreria: nomi e dimensioni dei file, formato di `library.json` e contenuto delle immagini. Si sceglie poi fra:
+
+- **Sostituisci tutto con il backup**;
+- **Aggiungi solo ciò che manca**.
+
+Prima di ogni ripristino viene salvata in `safety/` una copia di sicurezza della libreria, se non è vuota. Il ripristino funziona anche se la libreria locale è danneggiata.
+
 ## Impostazioni
 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
 | Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Preferiti di Kodi e Impostazioni; mai nei widget |
+| Conserva i backup in (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato) o FTPS |
+| Cartella (`remote_folder`) | vuoto | cartella dei backup; solo con il tipo Cartella |
+| Server (`ftp_host`) | vuoto | indirizzo del server FTP o FTPS |
+| Porta (`ftp_port`) | 21 | porta del server |
+| Nome utente (`ftp_user`) | vuoto | utente del server |
+| Password (`ftp_password`) | vuoto | password del server, nascosta nella finestra |
+| Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup sul server |
+| Controlla il certificato del server (`ftps_verify`) | attiva | solo FTPS; si disattiva per un proprio server con certificato autofirmato |
+| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
+| Esegui il backup ora (`backup_now`) | pulsante | crea un backup nuovo |
+| Ripristina un backup... (`restore`) | pulsante | ripristina un backup |
 
 ## Sviluppo
 
@@ -106,7 +145,10 @@ Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: ele
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.
+- FTPS solo esplicito.
+- L'FTP semplice trasmette la password in chiaro.
+- Kodi salva la password in chiaro nelle impostazioni dell'add-on.
 
 ## Prossimi passi
 
-Backup e trasporti remoti, poi sincronizzazione fra dispositivi.
+Sincronizzazione fra dispositivi.

@@ -27,3 +27,15 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 21 | Lingua inglese e italiana | Tutti i testi sono tradotti | | |
 | 22 | Comandi in fondo agli elenchi disattivati | Restano solo cartelle e preferiti | | |
 | 23 | Chiusura di Kodi durante l'uso | Al riavvio i dati sono intatti | | |
+| 24 | Scelta della destinazione nelle impostazioni | I campi cambiano secondo il tipo scelto e la password è nascosta | | |
+| 25 | Prova di connessione su cartella locale, Samba e NFS | Compare "La connessione funziona" e non resta nessun file | | |
+| 26 | Prova di connessione su FTP | Viene proposto FTPS; se funziona, l'impostazione cambia | | |
+| 27 | Prova di connessione su FTPS con vsftpd e con FileZilla Server | Funziona; con un certificato autofirmato solo dopo aver disattivato il controllo | | |
+| 28 | Password errata e server spento | Messaggi distinti e nessuna credenziale in `kodi.log` | | |
+| 29 | Riavvio di Kodi con la destinazione scelta | Dopo circa 30 secondi compare il backup di oggi; un secondo riavvio non ne crea altri | | |
+| 30 | Uso dell'add-on il giorno dopo senza riavviare Kodi | Compare il backup del giorno | | |
+| 31 | "Esegui il backup ora" due volte | Due file nuovi; dal sesto restano gli ultimi 5 del dispositivo | | |
+| 32 | Backup da due dispositivi nella stessa cartella | Ognuno elimina solo i propri | | |
+| 33 | Ripristino con "Sostituisci tutto" | Preferiti e immagini come nel backup | | |
+| 34 | Ripristino con "Aggiungi solo ciò che manca" | Le modifiche successive al backup restano | | |
+| 35 | Ripristino della copia "Prima di un ripristino" con la destinazione spenta | Torna lo stato precedente | | |

@@ -82,6 +82,7 @@
     <Folder Include="resources\lib\favmanager\formats\" />
     <Folder Include="resources\lib\favmanager\kodi\" />
     <Folder Include="resources\lib\favmanager\model\" />
+    <Folder Include="resources\lib\favmanager\remote\" />
     <Folder Include="resources\lib\favmanager\storage\" />
   </ItemGroup>
   <ItemGroup>
