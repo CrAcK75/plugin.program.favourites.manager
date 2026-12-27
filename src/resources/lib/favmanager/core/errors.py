@@ -18,7 +18,6 @@ class ErrorCode(Enum):
     INVALID_MOVE = "invalid_move"
     IMAGE_UNREADABLE = "image_unreadable"
     KODI_FAVOURITES_UNREADABLE = "kodi_favourites_unreadable"
-    LEGACY_FOLDER_UNREADABLE = "legacy_folder_unreadable"
 
 
 class AddonError(Exception):

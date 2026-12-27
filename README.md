@@ -12,7 +12,6 @@ Versione 2.0.0~beta1, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 - **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, elimina.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
-- **Importazione** dei dati di Super Favourites.
 
 ## Architettura
 
@@ -22,7 +21,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 |---|---|
 | `core` | errori previsti |
 | `model` | elementi, cartelle e il loro ordine (puro) |
-| `formats` | comandi di Kodi e dati di altri programmi (puro) |
+| `formats` | comandi di Kodi (puro) |
 | `storage` | file della libreria e delle immagini (puro, solo libreria standard) |
 | `kodi` | l'unico strato, con `features` e i punti d'ingresso, che importa `xbmc*` |
 | `features` | pagine e comandi dell'add-on |
@@ -48,7 +47,6 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime tre 
 | `/delete/<item_id>` | elimina, dopo conferma |
 | `/kodi` | elenco dei preferiti di Kodi |
 | `/kodi/open`, `/kodi/copy`, `/kodi/move` | apre, copia o sposta un preferito di Kodi (parametro `command`) |
-| `/import` | importa i dati di Super Favourites |
 
 ## Archivio dei dati
 
@@ -69,21 +67,11 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 - Un file con `schema` più nuovo non viene mai sovrascritto.
 - Le immagini ammesse sono png, jpg, jpeg, gif, webp e bmp, fino a 10 MiB. Quelle già presenti su ogni dispositivo (rete, add-on, skin, risorse di Kodi) restano riferimenti.
 
-## Importazione da Super Favourites
-
-Si avvia dalle impostazioni. La cartella predefinita è quella del profilo di Super Favourites; in alternativa se ne sceglie un'altra. I vecchi dati vengono solo letti.
-
-- **Si importano**: cartelle e sottocartelle, preferiti, ordine, icona, sfondo, colore, descrizione, ordinamento alfabetico; i collegamenti alle cartelle importate vengono convertiti.
-- **Non si importano**: le voci che richiedono il vecchio add-on (per esempio le ricerche), i file `favourites.xml` danneggiati, le password. L'elenco di ciò che resta fuori viene mostrato a fine importazione.
-- **Password**: le cartelle protette vengono importate senza protezione, dopo una conferma esplicita.
-- **Ripetizione**: gli identificativi dipendono da percorso e comando, quindi una seconda importazione non duplica nulla.
-
 ## Impostazioni
 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
 | Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Preferiti di Kodi e Impostazioni; mai nei widget |
-| Importa da Super Favourites | | avvia l'importazione |
 
 ## Sviluppo
 

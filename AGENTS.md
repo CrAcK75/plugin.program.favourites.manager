@@ -10,7 +10,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
 1. `core`: expected errors.
 2. `model`: items, folders and their order. Pure.
-3. `formats`: Kodi commands and the data of other programs. Pure.
+3. `formats`: Kodi commands. Pure.
 4. `storage`: files of the library and of the images. Pure (standard library only).
 5. `kodi`: the only layer, with `features` and the entry points, that imports `xbmc*` modules.
 6. `features`: pages and commands of the addon.

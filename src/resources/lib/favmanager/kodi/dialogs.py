@@ -8,8 +8,7 @@ import xbmcgui
 
 from resources.lib.favmanager.kodi import addon
 
-# Values of the "type" parameter of xbmcgui.Dialog().browseSingle().
-BROWSE_FOLDER = 0
+# Value of the "type" parameter of xbmcgui.Dialog().browseSingle().
 BROWSE_IMAGE = 2
 
 
@@ -63,16 +62,6 @@ def choose(heading: str, labels: Sequence[str], selected: int = -1) -> int:
     return xbmcgui.Dialog().select(heading, list(labels), preselect=selected)
 
 
-def show_text(heading: str, text: str) -> None:
-    """Show a long text.
-
-    Args:
-        heading: Title of the window.
-        text: The text.
-    """
-    xbmcgui.Dialog().textviewer(heading, text)
-
-
 def choose_image(heading: str) -> str:
     """Ask to choose an image file.
 
@@ -83,18 +72,6 @@ def choose_image(heading: str) -> str:
         The path of the image, empty when cancelled.
     """
     return xbmcgui.Dialog().browseSingle(BROWSE_IMAGE, heading, "files", useThumbs=True)
-
-
-def choose_directory(heading: str) -> str:
-    """Ask to choose a folder of the device or of the network.
-
-    Args:
-        heading: Title of the window.
-
-    Returns:
-        The path of the folder, empty when cancelled.
-    """
-    return xbmcgui.Dialog().browseSingle(BROWSE_FOLDER, heading, "files")
 
 
 def choose_colour(heading: str, current: str = "") -> str:
