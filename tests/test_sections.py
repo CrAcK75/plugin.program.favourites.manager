@@ -25,6 +25,12 @@ def candidate(addon_id: str = FIRST, title: str = "Film") -> Candidate:
     return Candidate(title, f'ActivateWindow(10025,"plugin://{addon_id}/{title}",return)')
 
 
+def save(kodi: FakeKodi, item: Candidate) -> bool:
+    """Add a candidate, choosing "Save here" in the section."""
+    kodi.choices.append("Save here")
+    return add_candidate(item)
+
+
 def load() -> Library:
     """Return the saved library."""
     return library_store().load()
@@ -56,14 +62,14 @@ def test_name_from_id(addon_id: str, name: str) -> None:
     assert name_from_id(addon_id) == name
 
 
-def test_items_of_two_addons_go_to_their_sections_without_questions(kodi: FakeKodi, vfs: FakeVfs) -> None:
+def test_items_of_two_addons_go_to_their_sections(kodi: FakeKodi, vfs: FakeVfs) -> None:
     """The first addition creates the section with the name and a copy of the icon of the addon."""
     (vfs.root / "icon.png").write_bytes(b"picture")
     kodi.addons = {FIRST: ("First TV", vfs.url + "icon.png")}
 
-    assert add_candidate(candidate())
-    assert add_candidate(candidate(title="Series"))
-    assert add_candidate(candidate(SECOND))
+    assert save(kodi, candidate())
+    assert save(kodi, candidate(title="Series"))
+    assert save(kodi, candidate(SECOND))
 
     library = load()
     first, second = library.children(ROOT_ID)
@@ -72,7 +78,8 @@ def test_items_of_two_addons_go_to_their_sections_without_questions(kodi: FakeKo
     assert (second.name, second.icon) == ("Second Tv", icons.ADDON)
     assert names(library.children(first.id)) == ["Film", "Series"]
     assert names(library.children(second.id)) == ["Film"]
-    assert kodi.shown_choices == []
+    assert kodi.shown_choices == [["New folder...", "Save here"]] * 3
+    assert kodi.headings == ["First TV", "First TV", "Second Tv"]
     assert kodi.notifications == ['Added to "First TV"', 'Added to "First TV"', 'Added to "Second Tv"']
 
 
@@ -80,67 +87,34 @@ def test_unusable_icon_of_an_installed_addon_is_replaced(kodi: FakeKodi, vfs: Fa
     """The favourite is added anyway."""
     kodi.addons = {FIRST: ("First TV", vfs.url + "missing.png")}
 
-    assert add_candidate(candidate())
+    assert save(kodi, candidate())
 
     assert load().get(SECTION).icon == icons.ADDON
 
 
 def test_renamed_and_moved_section_is_still_found(kodi: FakeKodi) -> None:
     """The id decides, not the name nor the place."""
-    add_candidate(candidate())
+    save(kodi, candidate())
     with library_store().edit() as library:
         library.update(SECTION, name="Mine")
         library.move(SECTION, library.add_folder(ROOT_ID, "TV").id)
 
-    add_candidate(candidate(title="Series"))
+    save(kodi, candidate(title="Series"))
 
     assert names(load().children(SECTION)) == ["Film", "Series"]
     assert names(load().children(ROOT_ID)) == ["TV"]
     assert kodi.notifications[-1] == 'Added to "Mine"'
 
 
-@pytest.fixture
-def with_subfolder(kodi: FakeKodi) -> str:
-    """Create the section with the shown subfolder "Sub" and a hidden one; return the id of the first."""
-    with library_store().edit() as library:
-        library.ensure_folder(SECTION, "First TV", "")
-        library.move(SECTION, library.add_folder(ROOT_ID, "TV").id)
-        sub = library.add_folder(SECTION, "Sub")
-        library.update(library.add_folder(SECTION, "hidden").id, hidden=True)
-    return sub.id
-
-
-def test_section_with_subfolders_asks_among_them(kodi: FakeKodi, with_subfolder: str) -> None:
-    """The section comes first; hidden folders are not offered."""
-    kodi.choices += [0, 1]
-
-    add_candidate(candidate())
-    add_candidate(candidate())
-
-    assert kodi.shown_choices[0] == ["First TV", "First TV / Sub", "Other folder..."]
-    assert "Film" in names(load().children(SECTION))
-    assert names(load().children(with_subfolder)) == ["Film"]
-
-
-@pytest.mark.parametrize(("answers", "added"), [([2, 0], True), ([2, -1], False), ([-1], False)])
-def test_other_folder_and_cancel(kodi: FakeKodi, with_subfolder: str, answers: list[int], added: bool) -> None:
-    """The second list contains every folder."""
-    kodi.choices += answers
-
-    assert add_candidate(candidate()) is added
-    assert ("Film" in names(load().children(ROOT_ID))) is added
-    assert kodi.choices == []
-
-
 def test_hidden_section_and_hidden_favourite_are_shown_again(kodi: FakeKodi) -> None:
     """Adding something means that the user wants to see it."""
-    add_candidate(candidate())
+    save(kodi, candidate())
     with library_store().edit() as library:
         library.update(library.children(SECTION)[0].id, hidden=True)
         library.update(SECTION, hidden=True)
 
-    add_candidate(candidate())
-    add_candidate(candidate())
+    save(kodi, candidate())
+    save(kodi, candidate())
 
     assert names(load().shown_children(SECTION)) == ["Film"]
     assert kodi.notifications[1:] == ['Added to "First"', 'Already in "First"']
@@ -149,7 +123,7 @@ def test_hidden_section_and_hidden_favourite_are_shown_again(kodi: FakeKodi) -> 
 @pytest.mark.parametrize("inside_a_folder", [False, True])
 def test_section_in_the_trash_comes_back_without_its_old_content(kodi: FakeKodi, inside_a_folder: bool) -> None:
     """The old content can still be restored, one item at a time."""
-    add_candidate(candidate())
+    save(kodi, candidate())
     with library_store().edit() as library:
         old = library.children(SECTION)[0]
         folder = library.add_folder(ROOT_ID, "TV")
@@ -157,7 +131,7 @@ def test_section_in_the_trash_comes_back_without_its_old_content(kodi: FakeKodi,
             library.move(SECTION, folder.id)
         library.delete(folder.id if inside_a_folder else SECTION)
 
-    add_candidate(candidate(title="Series"))
+    save(kodi, candidate(title="Series"))
 
     library = load()
     assert library.get(SECTION).parent == ROOT_ID
@@ -167,13 +141,13 @@ def test_section_in_the_trash_comes_back_without_its_old_content(kodi: FakeKodi,
 
 def test_section_inside_a_hidden_folder_moves_to_the_root(kodi: FakeKodi) -> None:
     """The folder that the user hid stays hidden."""
-    add_candidate(candidate())
+    save(kodi, candidate())
     with library_store().edit() as library:
         folder = library.add_folder(ROOT_ID, "TV")
         library.move(SECTION, folder.id)
         library.update(folder.id, hidden=True)
 
-    add_candidate(candidate(title="Series"))
+    save(kodi, candidate(title="Series"))
 
     assert names(load().shown_children(ROOT_ID)) == ["First"]
 
@@ -196,7 +170,7 @@ def show(addon_id: str = FIRST) -> None:
 
 def test_page_shows_the_section(kodi: FakeKodi) -> None:
     """The same page as its folder."""
-    add_candidate(candidate())
+    save(kodi, candidate())
 
     show()
 
@@ -215,7 +189,7 @@ def test_page_without_a_section_is_empty_and_creates_nothing(kodi: FakeKodi) -> 
 
 def test_page_of_a_section_in_the_trash_or_hidden_shows_no_favourites(kodi: FakeKodi) -> None:
     """No error in the addon that opens the page."""
-    add_candidate(candidate())
+    save(kodi, candidate())
     kodi.show_commands = False
     with library_store().edit() as library:
         library.update(SECTION, hidden=True)

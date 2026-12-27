@@ -7,12 +7,14 @@ from urllib.parse import unquote
 
 import xbmcgui
 
-from resources.lib.favmanager.features.folder_picker import choose_folder, choose_in_section
-from resources.lib.favmanager.features.sections import section_look
+from resources.lib.favmanager.features.folder_picker import Place, choose_folder, choose_in_section
+from resources.lib.favmanager.features.sections import section_look, section_name
 from resources.lib.favmanager.formats import kodi_command
+from resources.lib.favmanager.formats.proposed_folders import PROPERTY, ProposedFolder, parse_proposed_folders
 from resources.lib.favmanager.kodi import addon, dialogs, strings
 from resources.lib.favmanager.kodi.library_access import library_store
-from resources.lib.favmanager.model.item import ROOT_ID
+from resources.lib.favmanager.model.item import ROOT_ID, Item
+from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.model.section import section_id
 
 PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff")
@@ -23,12 +25,13 @@ WINDOWS_BY_PREFIX = (("musicdb://", 10502), ("library://music", 10502), ("addons
 
 @dataclass(frozen=True)
 class Candidate:
-    """A Kodi item that can become a favourite."""
+    """A Kodi item that can become a favourite, with the folders proposed by its addon."""
 
     name: str
     command: str
     icon: str = ""
     fanart: str = ""
+    folders: tuple[ProposedFolder, ...] = ()
 
 
 def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | None:
@@ -46,11 +49,15 @@ def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | N
         return None
     name = item.getLabel().strip() or kodi_command.command_target(command)
     icons = (_art(item, key) for key in ("thumb", "icon", "poster"))
-    return Candidate(name, command, next((icon for icon in icons if icon), ""), _art(item, "fanart"))
+    icon = next((icon for icon in icons if icon), "")
+    return Candidate(name, command, icon, _art(item, "fanart"), _proposed_folders(item))
 
 
 def add_candidate(candidate: Candidate) -> bool:
-    """Add a candidate to the section of its addon, or to a chosen folder when it does not come from an addon.
+    """Ask where to put a candidate and add it there.
+
+    What comes from an addon goes into its section or into a folder below it, everything else into any folder. Folders
+    are created only together with the favourite, so nothing remains when the user cancels.
 
     Args:
         candidate: The favourite to add.
@@ -61,19 +68,24 @@ def add_candidate(candidate: Candidate) -> bool:
     store = library_store()
     origin = kodi_command.command_addon(candidate.command)
     section = section_id(origin) if origin and origin != addon.ADDON_ID else ""
-    folder_id = choose_in_section(store, section) if section else choose_folder(store)
-    if not folder_id:
+    if section:
+        place = choose_in_section(store.load(), section, section_name(origin), candidate.folders)
+    else:
+        folder_id = choose_folder(store)
+        place = Place(folder_id, "") if folder_id else None
+    if place is None:
         return False
-    is_new_section = folder_id == section and not store.load().contains(section)
-    name, icon = section_look(origin) if is_new_section else ("", "")
+    current = store.load()
+    is_new_section = _is_inside(current, place, section) and not current.contains(section)
+    look = section_look(origin) if is_new_section else ("", "")
     with store.edit() as library:
-        folder = library.ensure_folder(section, name, icon) if folder_id == section else library.get(folder_id)
-        present = library.find_command(folder_id, candidate.command)
+        folder = _ready_folder(library, place, section, look)
+        present = library.find_command(folder.id, candidate.command)
         if present is None:
-            library.add_favourite(folder_id, candidate.name, candidate.command, candidate.icon, candidate.fanart)
+            library.add_favourite(folder.id, candidate.name, candidate.command, candidate.icon, candidate.fanart)
         else:
             library.update(present.id, hidden=False)
-    name = addon.ADDON_NAME if folder_id == ROOT_ID else folder.name
+    name = addon.ADDON_NAME if folder.id == ROOT_ID else folder.name
     message = strings.ADDED_TO if present is None or present.hidden else strings.ALREADY_IN_FOLDER
     dialogs.notify(addon.get_string(message).format(name))
     return True
@@ -91,6 +103,44 @@ def add_from_context(item: xbmcgui.ListItem, window_id: int) -> None:
         dialogs.notify(addon.get_string(strings.CANNOT_BE_ADDED), error=True)
         return
     add_candidate(candidate)
+
+
+def _proposed_folders(item: xbmcgui.ListItem) -> tuple[ProposedFolder, ...]:
+    """Return the folders that the addon of an item proposes, none when it proposes nothing valid."""
+    text = item.getProperty(PROPERTY)
+    folders = parse_proposed_folders(text)
+    if text and not folders:
+        addon.log("No valid folder in the property %s of the item", PROPERTY)
+    return folders
+
+
+def _is_inside(library: Library, place: Place, section: str) -> bool:
+    """Tell whether a place is a section or is below it."""
+    folder_id = place.parent or place.folder_id
+    if folder_id == section:
+        return True
+    return library.contains(folder_id) and any(folder.id == section for folder in library.chain(folder_id))
+
+
+def _ready_folder(library: Library, place: Place, section: str, look: tuple[str, str]) -> Item:
+    """Return the folder of a place, creating what is missing.
+
+    Args:
+        library: The library to change.
+        place: The chosen place.
+        section: Id of the section of the addon, empty when there is none.
+        look: Name and icon of the section, used only to create it.
+
+    Returns:
+        The stored folder.
+    """
+    if _is_inside(library, place, section):
+        library.ensure_folder(section, *look)
+    if not place.parent:
+        return library.get(place.folder_id)
+    if place.folder_id:
+        return library.ensure_folder(place.folder_id, place.label, parent=place.parent)
+    return library.add_folder(place.parent, place.label)
 
 
 def _command(item: xbmcgui.ListItem, window_id: int) -> str | None:  # noqa: PLR0911 - one return per rule
