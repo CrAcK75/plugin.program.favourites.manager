@@ -60,9 +60,28 @@ class LibraryStore:
             raise AddonError(ErrorCode.LIBRARY_UNREADABLE, str(self._folder))
         return Library()
 
+    def is_intact(self) -> bool:
+        """Tell whether the library file itself can be read.
+
+        Otherwise ``load`` returns an older content or an empty one, and what is missing was not removed by the user.
+        """
+        try:
+            load_items(read_bytes(self._folder / LIBRARY_FILE))
+        except (OSError, AddonError):
+            return False
+        return True
+
+    def fingerprint(self) -> tuple[int, int]:
+        """Return a value that changes when the library file is written, without reading it."""
+        try:
+            status = (self._folder / LIBRARY_FILE).stat()
+        except OSError:
+            return 0, 0
+        return status.st_mtime_ns, status.st_size
+
     @contextlib.contextmanager
     def edit(self, recover: bool = False) -> Iterator[Library]:
-        """Lock the library, yield it and save it if it changed.
+        """Lock the library, yield it and save it if it changed or if it comes from the copy.
 
         An exception raised inside the ``with`` block leaves the files unchanged.
 
@@ -83,14 +102,15 @@ class LibraryStore:
                     raise AddonError(ErrorCode.LIBRARY_BUSY, str(error)) from error
 
     def _load_for_edit(self, recover: bool) -> tuple[Library, bytes]:
-        """Return the library to change and its saved content, empty when the files are damaged and to be replaced."""
+        """Return the library to change and the content of its file, empty when the file must be written again."""
         try:
             library = self.load()
         except AddonError as error:
             if not recover or error.code is not ErrorCode.LIBRARY_UNREADABLE:
                 raise
             return Library(), b""
-        return library, dump_library(library)
+        comes_from_copy = not self.is_intact() and (self._folder / BACKUP_FILE).exists()
+        return library, b"" if comes_from_copy else dump_library(library)
 
     @contextlib.contextmanager
     def _locked(self) -> Iterator[None]:

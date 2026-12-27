@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable
 from dataclasses import fields
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
@@ -27,8 +28,12 @@ def dump_library(library: Library) -> bytes:
     Returns:
         The UTF-8 bytes of the document.
     """
-    document = {"schema": SCHEMA_VERSION, "items": [_dump_item(item) for item in library.items()]}
-    return json.dumps(document, ensure_ascii=False, indent=1).encode("utf-8")
+    return json.dumps(dump_items(library.items()), ensure_ascii=False, indent=1).encode("utf-8")
+
+
+def dump_items(items: Iterable[Item]) -> dict[str, object]:
+    """Return the JSON object of some items, with the version of the format."""
+    return {"schema": SCHEMA_VERSION, "items": [_dump_item(item) for item in items]}
 
 
 def load_items(data: bytes) -> list[Item]:
@@ -47,6 +52,21 @@ def load_items(data: bytes) -> list[Item]:
         document = json.loads(data.decode("utf-8"))
     except (ValueError, RecursionError) as error:
         raise _unreadable(f"invalid JSON: {error}") from error
+    return parse_items(document)
+
+
+def parse_items(document: object) -> list[Item]:
+    """Read the items of a JSON object written by ``dump_items``.
+
+    Args:
+        document: The decoded JSON.
+
+    Returns:
+        The items.
+
+    Raises:
+        AddonError: ``LIBRARY_TOO_NEW`` for a newer schema, ``LIBRARY_UNREADABLE`` for invalid content.
+    """
     if not isinstance(document, dict):
         raise _unreadable("the document is not an object")
     schema = document.get("schema")

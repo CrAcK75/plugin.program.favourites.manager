@@ -80,6 +80,8 @@
     <Compile Include="resources\lib\favmanager\storage\library_json.py" />
     <Compile Include="resources\lib\favmanager\storage\library_store.py" />
     <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
+    <Compile Include="resources\lib\favmanager\storage\shared_document.py" />
+    <Compile Include="resources\lib\favmanager\storage\sync_state.py" />
     <Content Include="resources\settings.xml" />
     <Compile Include="service.py" />
   </ItemGroup>
