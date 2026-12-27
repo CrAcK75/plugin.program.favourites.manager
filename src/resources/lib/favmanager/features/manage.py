@@ -81,7 +81,8 @@ def change_position(request: Request, item_id: str) -> None:
     library = library_store().load()
     parent = library.get(item_id).parent
     siblings = sorted(
-        (item for item in library.children(parent) if item.id != item_id), key=lambda item: (item.position, item.id)
+        (item for item in library.shown_children(parent) if item.id != item_id),
+        key=lambda item: (item.position, item.id),
     )
     labels = [*(item.name for item in siblings), addon.get_string(strings.PLACE_AT_END)]
     index = dialogs.choose(addon.get_string(strings.PLACE_BEFORE), labels)

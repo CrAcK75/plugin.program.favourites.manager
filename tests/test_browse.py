@@ -37,10 +37,23 @@ def test_root_lists_items_in_order_with_urls_and_default_icons(kodi: FakeKodi) -
     assert (favourite.url, favourite.is_folder) == (f"{BASE}/open/{favourite_id}", False)
     assert folder.item.art["icon"] == icons.FOLDER
     assert favourite.item.art["thumb"] == icons.FAVOURITE
-    assert kodi.labels() == ["Folder", "Film", "New folder...", "Kodi favourites", "Settings"]
-    assert [entry.url for entry in kodi.entries[2:]] == [f"{BASE}/new/root", f"{BASE}/kodi", f"{BASE}/settings"]
+    assert kodi.labels() == [
+        "Folder",
+        "Film",
+        "New folder...",
+        "Choose what to show...",
+        "Kodi favourites",
+        "Settings",
+    ]
+    assert [entry.url for entry in kodi.entries[2:]] == [
+        f"{BASE}/new/root",
+        f"{BASE}/choose/root",
+        f"{BASE}/kodi",
+        f"{BASE}/settings",
+    ]
     assert [entry.item.art["icon"] for entry in kodi.entries[2:]] == [
         icons.NEW_FOLDER,
+        icons.CHOOSE,
         icons.KODI_FAVOURITES,
         icons.SETTINGS,
     ]
@@ -106,16 +119,18 @@ def test_item_menus_follow_the_kind_and_the_sort_order(kodi: FakeKodi) -> None:
         "position",
         "appearance",
         "sort",
+        "choose",
+        "hide",
         "delete",
     ]
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "up", "down", "position", "appearance", "delete"]
+    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "up", "down", "position", "appearance", "hide", "delete"]
 
     with library_store().edit() as library:
         library.update(ROOT_ID, sort=SortMode.NAME)
     kodi.entries.clear()
     show()
 
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "delete"]
+    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "hide", "delete"]
     assert kodi.entries[0].item.menu[0][0] == "Rename..."
 
 

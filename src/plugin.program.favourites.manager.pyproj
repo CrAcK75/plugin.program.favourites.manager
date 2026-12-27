@@ -46,6 +46,7 @@
     <Compile Include="resources\lib\favmanager\features\manage.py" />
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
     <Compile Include="resources\lib\favmanager\features\restore.py" />
+    <Compile Include="resources\lib\favmanager\features\visibility.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
     <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />

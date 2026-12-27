@@ -71,11 +71,12 @@ def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
     (kodi.profile / "favourites.xml").write_text(
         '<favourites><favourite name="x">PlayMedia(y)</favourite></favourites>', encoding="utf-8"
     )
-    root = library_store().load().get(ROOT_ID)
+    library = library_store().load()
+    root = library.get(ROOT_ID)
     kodi_page.show_kodi_favourites(Request("/kodi", 1))
     commands = [command for item in (folder, favourite) for _, command in browse.item_menu(item, root)]
     urls = [entry.url for entry in kodi.entries]
-    for entry in browse.commands(root):
+    for entry in browse.commands(library, root):
         urls.append(entry.url)
         commands += [command for _, command in entry.menu]
     for entry in kodi.entries:
