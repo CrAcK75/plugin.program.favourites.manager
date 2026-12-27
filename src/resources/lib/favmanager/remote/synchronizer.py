@@ -164,11 +164,23 @@ class Synchronizer:
         return Outcome(changed, losses)
 
     def _clean(self, references: set[str]) -> None:
-        """Once a day delete what nobody uses in the destination and send again the images that it lost."""
+        """Once a day delete what nobody uses in the destination and send again the images that it lost.
+
+        The synchronization is already complete: a failure of the destination is only logged.
+
+        Raises:
+            OSError: If the state of this device cannot be written.
+        """
         now = self._now().timestamp()
-        if self._state.cleaning_is_due(now):
+        if not self._state.cleaning_is_due(now):
+            return
+        try:
             self._shared.send_images(references, self._local.images)
-            self._log("Unused files deleted from the destination: %s", self._shared.clean(references, self._state, now))
+            deleted = self._shared.clean(references, self._state, now)
+        except AddonError as error:
+            self._log("The destination was not cleaned: %s", error)
+            return
+        self._log("Unused files deleted from the destination: %s", deleted)
 
     def _log_discarded(self, discarded: Iterable[Discarded]) -> None:
         """Write to the log the values that lost against the change of another device."""

@@ -390,6 +390,23 @@ def test_unused_images_are_deleted_from_the_destination(devices: list[Device], f
     assert sorted(folder.files) == sorted([DOCUMENT, PREVIOUS, next(name for name in folder.files if new[6:] in name)])
 
 
+def test_a_cleaning_that_fails_does_not_fail_the_synchronization(devices: list[Device], folder: MemoryFolder) -> None:
+    """The changes are already written: the failure is only logged."""
+    devices[0].add("a")
+
+    def refuse(operation: str, name: str) -> None:
+        # Without images, only the cleaning lists the files.
+        if operation == "list":
+            raise AddonError(ErrorCode.REMOTE_UNREACHABLE, name)
+
+    folder.before = refuse
+    devices[0].sync()
+
+    assert any(line.startswith("The destination was not cleaned") for line in devices[0].log)
+    assert load_document(folder.files[DOCUMENT]).items == devices[0].items()
+    assert (devices[0].profile / BASE_FILE).is_file()
+
+
 @pytest.mark.parametrize("seed", range(25))
 def test_random_changes_on_three_devices(devices: list[Device], folder: MemoryFolder, seed: int) -> None:
     """Whatever they do and whenever they synchronize, also while another one writes: at the end they are equal."""
