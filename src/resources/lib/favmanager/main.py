@@ -145,6 +145,7 @@ def run_service() -> None:
     if monitor.waitForAbort(SERVICE_DELAY_SECONDS):
         return
     trash.purge_expired()
+    trash.delete_unused_images()
     backup.start_daily_backup()
     automatic = sync.AutomaticSync(time.monotonic())
     while True:

@@ -186,9 +186,10 @@ def test_service_starts_the_daily_backup(
     """Unless Kodi closes in the meantime."""
     cleaned: list[bool] = []
     monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: waits.pop(0))
-    monkeypatch.setattr(main.trash, "purge_expired", lambda: cleaned.append(True))
+    for name in ("purge_expired", "delete_unused_images"):
+        monkeypatch.setattr(main.trash, name, lambda: cleaned.append(True))
     main.run_service()
 
     assert kodi.builtins == expected
-    assert cleaned == [True] * len(expected)
+    assert cleaned == [True, True] * len(expected)
     assert not waits

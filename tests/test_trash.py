@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import replace
 
@@ -11,12 +12,13 @@ from conftest import FakeKodi
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.features import browse, trash
 from resources.lib.favmanager.kodi import addon, icons
-from resources.lib.favmanager.kodi.library_access import library_store
+from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ROOT_ID
 from resources.lib.favmanager.model.library import Library, now_ms
 from resources.lib.favmanager.storage.file_lock import exclusive_lock
-from resources.lib.favmanager.storage.library_store import LOCK_FILE, LibraryStore
+from resources.lib.favmanager.storage.image_store import ImageStore
+from resources.lib.favmanager.storage.library_store import LIBRARY_FILE, LOCK_FILE, LibraryStore
 
 BASE = "plugin://plugin.program.favourites.manager"
 REQUEST = Request("/trash", 1)
@@ -186,3 +188,49 @@ def test_purge_expired_with_a_busy_library_is_only_logged(
     assert "film" in trashed()
     assert kodi.log[0].startswith("The trash was not cleaned: library_busy")
     assert kodi.notifications == []
+
+
+@pytest.fixture
+def images(kodi: FakeKodi, ids: dict[str, str]) -> dict[str, str]:
+    """Store old images, used by "kept", by "film" in the trash and by nobody; return the references by name."""
+    store = image_store()
+    images = {name: store.add(name.encode(), "png") for name in ("kept", "film", "unused")}
+    with library_store().edit() as library:
+        library.update(ids["kept"], icon=images["kept"])
+        library._items[ids["film"]] = replace(library._items[ids["film"]], fanart=images["film"])
+    for reference in images.values():
+        os.utime(store.resolve(reference), (1, 1))
+    return images
+
+
+def stored(images: dict[str, str]) -> list[str]:
+    """Return the names of the images still stored."""
+    return [name for name, reference in images.items() if image_store().contains(reference)]
+
+
+def test_delete_unused_images(kodi: FakeKodi, images: dict[str, str]) -> None:
+    """Those of the trash stay, because its items can be restored."""
+    trash.delete_unused_images()
+    trash.delete_unused_images()
+
+    assert stored(images) == ["kept", "film"]
+    assert kodi.log == ["Unused images deleted: 1"]
+
+
+@pytest.mark.parametrize("problem", ["lost", "stuck"])
+def test_delete_unused_images_deletes_nothing_when_in_doubt(
+    kodi: FakeKodi, images: dict[str, str], monkeypatch: pytest.MonkeyPatch, problem: str
+) -> None:
+    """The library file was lost, or a file cannot be deleted."""
+
+    def fail(*args: object) -> int:
+        raise OSError("in use")
+
+    if problem == "lost":
+        (addon.profile_dir() / LIBRARY_FILE).unlink()
+    else:
+        monkeypatch.setattr(ImageStore, "clean", fail)
+    trash.delete_unused_images()
+
+    assert stored(images) == ["kept", "film", "unused"]
+    assert kodi.log == ([] if problem == "lost" else ["The unused images were not deleted: in use"])
