@@ -21,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = REPO_ROOT / "src"
 
 # Files and folders that never belong to the distributed addon (single source for deploy and zip).
-EXCLUDED_FILES = ("*.pyc", "*.pyo", "*.tmp")
+EXCLUDED_FILES = ("*.pyc", "*.pyo", "*.tmp", "*.pyproj", "*.pyproj.user")
 EXCLUDED_DIRS = ("__pycache__",)
 
 

@@ -108,6 +108,8 @@ Il pacchetto installabile si crea in `dist` con:
 .venv\Scripts\python tools\build.py --zip
 ```
 
+Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: elenca tutti i file di `src/` e si apre dalla solution `WLTV.Kodi.slnx` della cartella superiore, che raccoglie gli add-on Kodi e non fa parte del repository. Il menu del progetto > Python > *Build addon zip* crea lo stesso pacchetto.
+
 `tools\build.py --deploy` sostituisce l'add-on nella cartella di Kodi: va eseguito solo quando serve. Le prove da fare in Kodi sono in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md).
 
 ## Limiti noti

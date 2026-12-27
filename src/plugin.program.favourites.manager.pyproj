@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{3e8a5b7c-1d42-4f96-b0a7-9c5d2e6f8b13}</ProjectGuid>
+    <ProjectHome />
+    <StartupFile>default.py</StartupFile>
+    <SearchPath />
+    <WorkingDirectory>.</WorkingDirectory>
+    <OutputPath>.</OutputPath>
+    <ProjectTypeGuids>{888888a0-9f3d-457c-b088-3a5042f75d52}</ProjectTypeGuids>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <InterpreterId>Global|VisualStudio|Kodi</InterpreterId>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'" />
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'" />
+  <PropertyGroup>
+    <VisualStudioVersion Condition=" '$(VisualStudioVersion)' == '' ">10.0</VisualStudioVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="LICENSE" />
+    <Content Include="addon.xml" />
+    <Compile Include="context.py" />
+    <Compile Include="default.py" />
+    <Compile Include="resources\__init__.py" />
+    <Content Include="resources\images\fanart.jpg" />
+    <Content Include="resources\images\icon.png" />
+    <Content Include="resources\language\resource.language.en_gb\strings.po" />
+    <Content Include="resources\language\resource.language.it_it\strings.po" />
+    <Compile Include="resources\lib\favmanager\core\errors.py" />
+    <Compile Include="resources\lib\favmanager\features\add_item.py" />
+    <Compile Include="resources\lib\favmanager\features\appearance.py" />
+    <Compile Include="resources\lib\favmanager\features\browse.py" />
+    <Compile Include="resources\lib\favmanager\features\folder_picker.py" />
+    <Compile Include="resources\lib\favmanager\features\kodi_page.py" />
+    <Compile Include="resources\lib\favmanager\features\legacy_page.py" />
+    <Compile Include="resources\lib\favmanager\features\manage.py" />
+    <Compile Include="resources\lib\favmanager\features\open_item.py" />
+    <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
+    <Compile Include="resources\lib\favmanager\formats\legacy_command.py" />
+    <Compile Include="resources\lib\favmanager\formats\legacy_import.py" />
+    <Compile Include="resources\lib\favmanager\kodi\addon.py" />
+    <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />
+    <Compile Include="resources\lib\favmanager\kodi\images.py" />
+    <Compile Include="resources\lib\favmanager\kodi\kodi_favourites.py" />
+    <Compile Include="resources\lib\favmanager\kodi\library_access.py" />
+    <Compile Include="resources\lib\favmanager\kodi\listing.py" />
+    <Compile Include="resources\lib\favmanager\kodi\router.py" />
+    <Compile Include="resources\lib\favmanager\kodi\strings.py" />
+    <Compile Include="resources\lib\favmanager\main.py" />
+    <Compile Include="resources\lib\favmanager\model\item.py" />
+    <Compile Include="resources\lib\favmanager\model\library.py" />
+    <Compile Include="resources\lib\favmanager\model\position.py" />
+    <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
+    <Compile Include="resources\lib\favmanager\storage\file_lock.py" />
+    <Compile Include="resources\lib\favmanager\storage\image_store.py" />
+    <Compile Include="resources\lib\favmanager\storage\library_json.py" />
+    <Compile Include="resources\lib\favmanager\storage\library_store.py" />
+    <Content Include="resources\settings.xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="resources\" />
+    <Folder Include="resources\images\" />
+    <Folder Include="resources\language\" />
+    <Folder Include="resources\language\resource.language.en_gb\" />
+    <Folder Include="resources\language\resource.language.it_it\" />
+    <Folder Include="resources\lib\" />
+    <Folder Include="resources\lib\favmanager\" />
+    <Folder Include="resources\lib\favmanager\core\" />
+    <Folder Include="resources\lib\favmanager\features\" />
+    <Folder Include="resources\lib\favmanager\formats\" />
+    <Folder Include="resources\lib\favmanager\kodi\" />
+    <Folder Include="resources\lib\favmanager\model\" />
+    <Folder Include="resources\lib\favmanager\storage\" />
+  </ItemGroup>
+  <ItemGroup>
+    <InterpreterReference Include="Global|VisualStudio|Kodi" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
+  <!-- Custom command: project context menu > Python > "Build addon zip" (runs tools\build.py with the zip option).
+       It uses the repository .venv interpreter, not the project interpreter (the Kodi one is not a valid build host). -->
+  <PropertyGroup>
+    <PythonCommands>$(PythonCommands);BuildAddonZip</PythonCommands>
+  </PropertyGroup>
+  <Target Name="BuildAddonZip" Label="Build addon zip" Returns="@(Commands)">
+    <CreatePythonCommandItem TargetType="executable" Target="$(MSBuildProjectDirectory)\..\.venv\Scripts\python.exe" Arguments="tools\build.py --zip" WorkingDirectory="$(MSBuildProjectDirectory)\.." ExecuteIn="output" RequiredPackages="">
+      <Output TaskParameter="Command" ItemName="Commands" />
+    </CreatePythonCommandItem>
+  </Target>
+</Project>
