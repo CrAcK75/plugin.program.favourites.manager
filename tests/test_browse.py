@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from conftest import FakeKodi
 from resources.lib.favmanager.features import browse
+from resources.lib.favmanager.kodi import icons
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ROOT_ID, SortMode
@@ -34,10 +35,15 @@ def test_root_lists_items_in_order_with_urls_and_default_icons(kodi: FakeKodi) -
     folder, favourite = kodi.entries[:2]
     assert (folder.url, folder.is_folder) == (f"{BASE}/folder/{folder_id}", True)
     assert (favourite.url, favourite.is_folder) == (f"{BASE}/open/{favourite_id}", False)
-    assert folder.item.art["icon"] == browse.FOLDER_ICON
-    assert favourite.item.art["thumb"] == browse.FAVOURITE_ICON
+    assert folder.item.art["icon"] == icons.FOLDER
+    assert favourite.item.art["thumb"] == icons.FAVOURITE
     assert kodi.labels() == ["Folder", "Film", "New folder...", "Kodi favourites", "Settings"]
     assert [entry.url for entry in kodi.entries[2:]] == [f"{BASE}/new/root", f"{BASE}/kodi", f"{BASE}/settings"]
+    assert [entry.item.art["icon"] for entry in kodi.entries[2:]] == [
+        icons.NEW_FOLDER,
+        icons.KODI_FAVOURITES,
+        icons.SETTINGS,
+    ]
     assert kodi.ended == [(1, True)]
 
 

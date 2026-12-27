@@ -24,6 +24,7 @@
     <Compile Include="context.py" />
     <Compile Include="default.py" />
     <Compile Include="resources\__init__.py" />
+    <Content Include="resources\images\addon.png" />
     <Content Include="resources\images\fanart.jpg" />
     <Content Include="resources\images\favourite.png" />
     <Content Include="resources\images\folder.png" />
@@ -47,6 +48,7 @@
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
     <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />
+    <Compile Include="resources\lib\favmanager\kodi\icons.py" />
     <Compile Include="resources\lib\favmanager\kodi\images.py" />
     <Compile Include="resources\lib\favmanager\kodi\kodi_favourites.py" />
     <Compile Include="resources\lib\favmanager\kodi\library_access.py" />

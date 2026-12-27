@@ -3,14 +3,11 @@
 from __future__ import annotations
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.kodi import addon, listing, strings
+from resources.lib.favmanager.kodi import addon, icons, listing, strings
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.listing import ListEntry, menu_command
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.model.item import ROOT_ID, Item, SortMode
-
-FOLDER_ICON = "DefaultFolder.png"
-FAVOURITE_ICON = "DefaultFavourites.png"
 
 
 def show_root(request: Request) -> None:
@@ -38,7 +35,7 @@ def show_folder(request: Request, item_id: str) -> None:
             label=item_label(item),
             url=url_for(f"/{'folder' if item.is_folder else 'open'}/{item.id}"),
             is_folder=item.is_folder,
-            icon=images.resolve(item.icon) or (FOLDER_ICON if item.is_folder else FAVOURITE_ICON),
+            icon=images.resolve(item.icon) or (icons.FOLDER if item.is_folder else icons.FAVOURITE),
             fanart=images.resolve(item.fanart),
             description=item.description,
             menu=item_menu(item, folder),
@@ -83,17 +80,15 @@ def commands(folder: Item) -> list[ListEntry]:
             label=addon.get_string(strings.NEW_FOLDER),
             url=url_for(f"/new/{folder.id}"),
             is_folder=False,
-            icon="DefaultAddSource.png",
+            icon=icons.NEW_FOLDER,
             menu=[_menu_entry(strings.CHANGE_SORT, f"/sort/{folder.id}")],
         )
     ]
     if folder.id == ROOT_ID:
         result.append(
-            ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, "DefaultFavourites.png")
+            ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, icons.KODI_FAVOURITES)
         )
-        result.append(
-            ListEntry(addon.get_string(strings.SETTINGS), url_for("/settings"), False, "DefaultAddonProgram.png")
-        )
+        result.append(ListEntry(addon.get_string(strings.SETTINGS), url_for("/settings"), False, icons.SETTINGS))
     return result
 
 

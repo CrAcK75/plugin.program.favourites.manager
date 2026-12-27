@@ -6,7 +6,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from resources.lib.favmanager.kodi import strings
+from resources.lib.favmanager.kodi import icons, strings
+from resources.lib.favmanager.kodi.addon import ADDON_ID
 
 SOURCE_DIR = Path(__file__).resolve().parent.parent / "src"
 LANGUAGE_DIR = SOURCE_DIR / "resources" / "language"
@@ -67,6 +68,16 @@ def test_addon_xml_images_exist() -> None:
     assert assets
     for asset in assets:
         assert (SOURCE_DIR / (asset.text or "")).is_file(), asset.text
+
+
+def test_icons_module_names_only_files_of_the_addon() -> None:
+    """Every icon is an image of the addon."""
+    base = f"special://home/addons/{ADDON_ID}/"
+    paths = [value for name, value in vars(icons).items() if name.isupper() and name[0] != "_" and value != ADDON_ID]
+
+    assert paths
+    for path in paths:
+        assert path.startswith(base) and (SOURCE_DIR / path[len(base) :]).is_file(), path
 
 
 def test_settings_labels_are_localized() -> None:
