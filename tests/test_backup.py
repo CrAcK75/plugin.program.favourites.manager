@@ -179,15 +179,16 @@ def test_without_destination_nothing_starts(kodi: FakeKodi) -> None:
     assert kodi.builtins == []
 
 
-@pytest.mark.parametrize(("closing", "expected"), [(False, [START_DAILY]), (True, [])])
+@pytest.mark.parametrize(("waits", "expected"), [([False, True], [START_DAILY]), ([True], [])])
 def test_service_starts_the_daily_backup(
-    kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, closing: bool, expected: list[str]
+    kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, waits: list[bool], expected: list[str]
 ) -> None:
     """Unless Kodi closes in the meantime."""
     cleaned: list[bool] = []
-    monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: closing)
+    monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: waits.pop(0))
     monkeypatch.setattr(main.trash, "purge_expired", lambda: cleaned.append(True))
     main.run_service()
 
     assert kodi.builtins == expected
-    assert cleaned == ([] if closing else [True])
+    assert cleaned == [True] * len(expected)
+    assert not waits
