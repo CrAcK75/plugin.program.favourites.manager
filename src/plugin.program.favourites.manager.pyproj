@@ -49,6 +49,9 @@
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
+    <Compile Include="resources\lib\favmanager\remote\ftp_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\remote_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\remote_settings.py" />
     <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_archive.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_name.py" />
