@@ -9,7 +9,7 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib.favmanager.core.errors import AddonError
-from resources.lib.favmanager.features import appearance, browse, kodi_page, manage, open_item
+from resources.lib.favmanager.features import appearance, browse, kodi_page, legacy_page, manage, open_item
 from resources.lib.favmanager.features.add_item import add_from_context
 from resources.lib.favmanager.kodi import addon, dialogs
 from resources.lib.favmanager.kodi.library_access import error_text
@@ -37,6 +37,7 @@ def build_router() -> Router:
     router.add("/kodi/open", kodi_page.open_kodi_favourite)
     router.add("/kodi/copy", kodi_page.copy_kodi_favourite)
     router.add("/kodi/move", kodi_page.move_kodi_favourite)
+    router.add("/import", legacy_page.import_legacy)
     return router
 
 
