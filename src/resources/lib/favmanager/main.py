@@ -8,7 +8,7 @@ import xbmc
 import xbmcplugin
 
 from resources.lib.favmanager.core.errors import AddonError
-from resources.lib.favmanager.features import browse, open_item
+from resources.lib.favmanager.features import appearance, browse, manage, open_item
 from resources.lib.favmanager.kodi import addon, dialogs
 from resources.lib.favmanager.kodi.library_access import error_text
 from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
@@ -21,6 +21,16 @@ def build_router() -> Router:
     router.add("/folder/<item_id>", browse.show_folder)
     router.add("/open/<item_id>", open_item.open_favourite)
     router.add("/settings", browse.show_settings)
+    router.add("/new/<item_id>", manage.new_folder)
+    router.add("/rename/<item_id>", manage.rename)
+    router.add("/move/<item_id>", manage.move)
+    router.add("/copy/<item_id>", manage.copy)
+    router.add("/up/<item_id>", manage.move_up)
+    router.add("/down/<item_id>", manage.move_down)
+    router.add("/position/<item_id>", manage.change_position)
+    router.add("/sort/<item_id>", manage.change_sort)
+    router.add("/delete/<item_id>", manage.delete)
+    router.add("/appearance/<item_id>", appearance.change_appearance)
     return router
 
 

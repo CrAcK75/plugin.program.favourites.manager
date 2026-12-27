@@ -1,0 +1,137 @@
+"""Commands of the context menu that change folders and favourites.
+
+The answers of the user are always collected before the library is opened for changes.
+"""
+
+from __future__ import annotations
+
+import xbmc
+
+from resources.lib.favmanager.features.folder_picker import choose_folder
+from resources.lib.favmanager.kodi import addon, dialogs, strings
+from resources.lib.favmanager.kodi.library_access import library_store
+from resources.lib.favmanager.kodi.router import Request
+from resources.lib.favmanager.model.item import SortMode
+from resources.lib.favmanager.model.library import Library
+
+_SORT_MODES = (SortMode.MANUAL, SortMode.NAME)
+
+
+def refresh() -> None:
+    """Reload the list shown by Kodi."""
+    xbmc.executebuiltin("Container.Refresh")
+
+
+def new_folder(request: Request, item_id: str) -> None:
+    """Create a folder inside a folder."""
+    name = dialogs.ask_text(addon.get_string(strings.FOLDER_NAME))
+    if not name:
+        return
+    with library_store().edit() as library:
+        library.add_folder(item_id, name)
+    refresh()
+
+
+def rename(request: Request, item_id: str) -> None:
+    """Change the name of an item."""
+    item = library_store().load().get(item_id)
+    heading = addon.get_string(strings.FOLDER_NAME if item.is_folder else strings.FAVOURITE_NAME)
+    name = dialogs.ask_text(heading, item.name)
+    if not name or name == item.name:
+        return
+    with library_store().edit() as library:
+        library.update(item_id, name=name)
+    refresh()
+
+
+def move(request: Request, item_id: str) -> None:
+    """Move an item to a chosen folder."""
+    library = library_store().load()
+    item = library.get(item_id)
+    target = choose_folder(library_store(), _own_folders(library, item_id))
+    if not target or target == item.parent:
+        return
+    with library_store().edit() as edited:
+        edited.move(item_id, target)
+    refresh()
+
+
+def copy(request: Request, item_id: str) -> None:
+    """Copy an item to a chosen folder."""
+    target = choose_folder(library_store(), _own_folders(library_store().load(), item_id))
+    if not target:
+        return
+    with library_store().edit() as library:
+        library.copy(item_id, target)
+    refresh()
+
+
+def move_up(request: Request, item_id: str) -> None:
+    """Move an item one place up."""
+    _step(item_id, -1)
+
+
+def move_down(request: Request, item_id: str) -> None:
+    """Move an item one place down."""
+    _step(item_id, 1)
+
+
+def change_position(request: Request, item_id: str) -> None:
+    """Place an item before a chosen sibling or at the end."""
+    library = library_store().load()
+    parent = library.get(item_id).parent
+    siblings = sorted(
+        (item for item in library.children(parent) if item.id != item_id), key=lambda item: (item.position, item.id)
+    )
+    labels = [*(item.name for item in siblings), addon.get_string(strings.PLACE_AT_END)]
+    index = dialogs.choose(addon.get_string(strings.PLACE_BEFORE), labels)
+    if index < 0:
+        return
+    sibling_id = siblings[index].id if index < len(siblings) else ""
+    with library_store().edit() as edited:
+        changed = edited.get(item_id) != edited.place_before(item_id, sibling_id)
+    if changed:
+        refresh()
+
+
+def change_sort(request: Request, item_id: str) -> None:
+    """Choose the order of the content of a folder."""
+    current = _SORT_MODES.index(library_store().load().get(item_id).sort)
+    labels = [addon.get_string(strings.SORT_MANUAL), addon.get_string(strings.SORT_BY_NAME)]
+    index = dialogs.choose(addon.get_string(strings.CHANGE_SORT), labels, current)
+    if index < 0 or index == current:
+        return
+    with library_store().edit() as library:
+        library.update(item_id, sort=_SORT_MODES[index])
+    refresh()
+
+
+def delete(request: Request, item_id: str) -> None:
+    """Delete an item after a confirmation."""
+    library = library_store().load()
+    item = library.get(item_id)
+    count = len(library.descendants(item_id))
+    if count:
+        question = addon.get_string(strings.CONFIRM_DELETE_FOLDER).format(item.name, count)
+    else:
+        question = addon.get_string(strings.CONFIRM_DELETE).format(item.name)
+    if not dialogs.confirm(question):
+        return
+    with library_store().edit() as edited:
+        edited.delete(item_id)
+    refresh()
+
+
+def _own_folders(library: Library, item_id: str) -> set[str]:
+    """Return the ids that an item cannot be placed in: itself and its subfolders, for a folder."""
+    if not library.get(item_id).is_folder:
+        return set()
+    return {item_id, *(item.id for item in library.descendants(item_id) if item.is_folder)}
+
+
+def _step(item_id: str, offset: int) -> None:
+    """Move an item by one place and refresh if it moved."""
+    with library_store().edit() as library:
+        changed = library.step(item_id, offset)
+    if changed:
+        refresh()
