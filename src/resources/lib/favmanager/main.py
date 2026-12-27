@@ -5,10 +5,12 @@ from __future__ import annotations
 from typing import Callable
 
 import xbmc
+import xbmcgui
 import xbmcplugin
 
 from resources.lib.favmanager.core.errors import AddonError
-from resources.lib.favmanager.features import appearance, browse, manage, open_item
+from resources.lib.favmanager.features import appearance, browse, kodi_page, manage, open_item
+from resources.lib.favmanager.features.add_item import add_from_context
 from resources.lib.favmanager.kodi import addon, dialogs
 from resources.lib.favmanager.kodi.library_access import error_text
 from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
@@ -31,6 +33,10 @@ def build_router() -> Router:
     router.add("/sort/<item_id>", manage.change_sort)
     router.add("/delete/<item_id>", manage.delete)
     router.add("/appearance/<item_id>", appearance.change_appearance)
+    router.add("/kodi", kodi_page.show_kodi_favourites)
+    router.add("/kodi/open", kodi_page.open_kodi_favourite)
+    router.add("/kodi/copy", kodi_page.copy_kodi_favourite)
+    router.add("/kodi/move", kodi_page.move_kodi_favourite)
     return router
 
 
@@ -66,3 +72,13 @@ def run(arguments: list[str]) -> None:
         succeeded = False
     if not succeeded and request.handle != NO_HANDLE:
         xbmcplugin.endOfDirectory(request.handle, succeeded=False)
+
+
+def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
+    """Serve the context menu item of Kodi.
+
+    Args:
+        item: The chosen item.
+        window_id: Id of the window that shows it.
+    """
+    guarded(lambda: add_from_context(item, window_id))
