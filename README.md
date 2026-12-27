@@ -202,7 +202,7 @@ Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: ele
 
 ## Pubblicazione
 
-Favourites Manager si installa e si aggiorna in Kodi dai repository di World Live TV. Un comando prepara i file nel clone del sito `WorldLiveTV.github.io`; commit e push del sito si fanno a mano.
+Favourites Manager si installa e si aggiorna in Kodi dai repository di World Live TV. Pubblica la Action `.github/workflows/publish.yml`, al push di un tag `v*`; il push di un ramo non pubblica nulla.
 
 | Versione in `src/addon.xml` | Tag | Cartelle del sito |
 |---|---|---|
@@ -211,7 +211,7 @@ Favourites Manager si installa e si aggiorna in Kodi dai repository di World Liv
 
 Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza solo nel repository dell'add-on che la richiede: World Live TV 2 beta e WLTV Ext leggono `repo_dev/`. Se `repo_dev/` contiene già una versione più nuova, quel canale resta com'è.
 
-Servono, nella stessa cartella di questo repository, i repository `plugin.video.wltv` (il comando ne riusa gli strumenti di pubblicazione) e `WorldLiveTV.github.io`.
+### Pubblicare una versione
 
 1. Aggiornare versione e `<news>` in `src/addon.xml` e fare il commit in `develop`.
 2. Creare il tag sul commit corrente:
@@ -220,25 +220,50 @@ Servono, nella stessa cartella di questo repository, i repository `plugin.video.
    git tag v2.0.0-beta1
    ```
 
-3. Aggiornare il clone del sito:
+3. Fare il push di ramo e tag insieme:
+
+   ```powershell
+   git push --atomic origin develop v2.0.0-beta1
+   ```
+
+4. In *Actions > Publish* attendere l'esito verde, poi controllare che `https://worldlivetv.github.io/repo_dev/addons.xml` (`repo/` per le stabili) contenga la versione. GitHub Pages impiega circa un minuto.
+
+La Action esegue ruff, la compilazione con Python 3.8 e i test, aggiorna il sito con il commit `Publish plugin.program.favourites.manager <versione>` e crea la Release con lo zip. *Run workflow* su un tag esegue solo i controlli e l'anteprima. Se fallisce prima di *Commit and push the site*, il sito non è cambiato.
+
+**Ordine di uscita.** Prima Favourites Manager, poi la versione di World Live TV 2 che lo richiede: la pubblicazione di World Live TV 2 si ferma se nel canale manca la versione richiesta.
+
+### Preparare GitHub (una volta sola)
+
+La Action usa due deploy key, una coppia di chiavi SSH ciascuna. La parte pubblica va in *Settings > Deploy keys* del repository da raggiungere, quella privata in *Settings > Secrets and variables > Actions* di questo repository:
+
+| Segreto | Repository della chiave pubblica | Accesso |
+|---|---|---|
+| `PAGES_DEPLOY_KEY` | `WorldLiveTV/WorldLiveTV.github.io` | scrittura (*Allow write access*) |
+| `WLTV_DEPLOY_KEY` | `WorldLiveTV/plugin.video.wltv` (privato: la Action ne riusa gli strumenti di pubblicazione, dal ramo `develop`) | sola lettura |
+
+### Pubblicare dal PC (riserva)
+
+Serve solo se la Action non è disponibile. Nella stessa cartella di questo repository devono esserci `plugin.video.wltv` e `WorldLiveTV.github.io`, e il tag deve essere sul commit corrente.
+
+1. Aggiornare il clone del sito:
 
    ```powershell
    git -C ..\WorldLiveTV.github.io pull --ff-only
    ```
 
-4. Vedere l'anteprima, che non scrive nulla nel sito:
+2. Vedere l'anteprima, che non scrive nulla nel sito:
 
    ```powershell
    .venv\Scripts\python tools\build.py publish --pages-dir ..\WorldLiveTV.github.io --dry-run
    ```
 
-5. Pubblicare nel clone:
+3. Pubblicare nel clone:
 
    ```powershell
    .venv\Scripts\python tools\build.py publish --pages-dir ..\WorldLiveTV.github.io
    ```
 
-6. Controllare le modifiche del sito e farne commit e push:
+4. Controllare le modifiche del sito e farne commit e push:
 
    ```powershell
    git -C ..\WorldLiveTV.github.io add repo repo_dev
@@ -254,11 +279,10 @@ Servono, nella stessa cartella di questo repository, i repository `plugin.video.
 
 Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca o non è sul commit corrente, se un file Python ha errori di sintassi, se il canale ha già una versione più nuova o se la stessa versione è già pubblicata con file diversi. Ripeterlo senza modifiche non cambia nulla. In ogni canale restano le ultime 3 versioni; le voci degli altri add-on in `addons.xml` non cambiano.
 
-**Ordine di uscita.** Prima Favourites Manager, poi la versione di World Live TV 2 che lo richiede: al contrario, World Live TV 2 non si installa.
-
 | Modulo | Contenuto |
 |---|---|
 | `tools/publish_addon.py` | controlli, canali e file da scrivere |
+| `.github/workflows/publish.yml` | Action che esegue i controlli e pubblica |
 | `tools/wltv_tools.py` | unico aggancio agli strumenti di pubblicazione di World Live TV 2 |
 
 ## Limiti noti
