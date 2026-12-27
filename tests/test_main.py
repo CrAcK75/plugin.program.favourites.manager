@@ -57,7 +57,7 @@ def test_build_router_dispatches_every_route(kodi: FakeKodi, monkeypatch: pytest
     monkeypatch.setattr(addon, "open_settings", lambda: opened.append(True))
     router = main.build_router()
 
-    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/settings"):
+    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/addon/plugin.video.x", "/settings"):
         assert router.dispatch(Request(path, 1))
 
     assert opened == [True]

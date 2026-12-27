@@ -18,6 +18,7 @@ from resources.lib.favmanager.features import (
     manage,
     open_item,
     restore,
+    sections,
     trash,
     visibility,
 )
@@ -35,6 +36,7 @@ def build_router() -> Router:
     router.add("/", browse.show_root)
     router.add("/folder/<item_id>", browse.show_folder)
     router.add("/open/<item_id>", open_item.open_favourite)
+    router.add("/addon/<addon_id>", sections.show_section)
     router.add("/settings", browse.show_settings)
     router.add("/new/<item_id>", manage.new_folder)
     router.add("/rename/<item_id>", manage.rename)
