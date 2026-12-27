@@ -4,7 +4,7 @@ Rules for AI assistants that modify this Kodi addon (Python). Developer document
 
 ## What this project is
 
-Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the build tool in `tools/`. It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
+Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the build tool in `tools/`. The checks to run by hand in Kodi are in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md). It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
 
 Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
