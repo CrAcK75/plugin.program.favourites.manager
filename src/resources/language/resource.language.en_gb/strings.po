@@ -95,6 +95,10 @@ msgctxt "#30026"
 msgid "At the end"
 msgstr ""
 
+msgctxt "#30027"
+msgid "Other folder..."
+msgstr ""
+
 msgctxt "#30030"
 msgid "Icon"
 msgstr ""
@@ -155,6 +159,68 @@ msgstr ""
 
 msgctxt "#30052"
 msgid "Copied, but not removed from the Kodi favourites: remove it there"
+msgstr ""
+
+# Hidden items and trash
+
+msgctxt "#30060"
+msgid "Choose what to show..."
+msgstr ""
+
+msgctxt "#30061"
+msgid "Hide"
+msgstr ""
+
+msgctxt "#30062"
+msgid "This folder is empty"
+msgstr ""
+
+msgctxt "#30063"
+msgid "Trash"
+msgstr ""
+
+msgctxt "#30064"
+msgid "Delete several..."
+msgstr ""
+
+msgctxt "#30065"
+msgid "Move the chosen items to the trash (items: {})?"
+msgstr ""
+
+msgctxt "#30066"
+msgid "Restore"
+msgstr ""
+
+msgctxt "#30067"
+msgid "Restore several..."
+msgstr ""
+
+msgctxt "#30068"
+msgid "Delete for good"
+msgstr ""
+
+msgctxt "#30069"
+msgid "Empty the trash"
+msgstr ""
+
+msgctxt "#30070"
+msgid "Delete \"{}\" for good?"
+msgstr ""
+
+msgctxt "#30071"
+msgid "Delete for good everything in the trash (items: {})?"
+msgstr ""
+
+msgctxt "#30072"
+msgid "Restored to \"{}\""
+msgstr ""
+
+msgctxt "#30073"
+msgid "Items restored: {}"
+msgstr ""
+
+msgctxt "#30074"
+msgid "Deleted on {}. It is removed for good after {} days."
 msgstr ""
 
 # Settings

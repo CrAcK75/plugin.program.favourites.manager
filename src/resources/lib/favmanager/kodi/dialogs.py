@@ -78,6 +78,21 @@ def choose(heading: str, labels: Sequence[str], selected: int = -1) -> int:
     return xbmcgui.Dialog().select(heading, list(labels), preselect=selected)
 
 
+def choose_many(heading: str, labels: Sequence[str], selected: Sequence[int] = ()) -> list[int] | None:
+    """Ask to tick some entries of a list.
+
+    Args:
+        heading: Title of the list.
+        labels: The entries.
+        selected: Indexes of the entries already ticked.
+
+    Returns:
+        The indexes of the ticked entries in ascending order, None when cancelled.
+    """
+    result = xbmcgui.Dialog().multiselect(heading, list(labels), preselect=list(selected))
+    return None if result is None else sorted(result)
+
+
 def choose_image(heading: str) -> str:
     """Ask to choose an image file.
 

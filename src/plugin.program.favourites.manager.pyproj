@@ -25,6 +25,7 @@
     <Compile Include="default.py" />
     <Compile Include="resources\__init__.py" />
     <Content Include="resources\images\addon.png" />
+    <Content Include="resources\images\choose.png" />
     <Content Include="resources\images\fanart.jpg" />
     <Content Include="resources\images\favourite.png" />
     <Content Include="resources\images\folder.png" />
