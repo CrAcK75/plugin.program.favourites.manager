@@ -9,10 +9,10 @@ Kodi addon that keeps the favourites in folders and subfolders. One package for 
 Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
 1. `core`: expected errors.
-2. `model`: items, folders and their order. Pure.
+2. `model`: items, folders, their order and the merge of two libraries. Pure.
 3. `formats`: Kodi commands. Pure.
-4. `storage`: files of the library and of the images. Pure (standard library only).
-5. `remote`: folders outside the addon: common interface, FTP and FTPS. Pure.
+4. `storage`: files of the library, of the images and of the synchronization. Pure (standard library only).
+5. `remote`: folders outside the addon (common interface, FTP and FTPS) and synchronization. Pure.
 6. `kodi`: the only layer, with `features` and the entry points, that imports `xbmc*` modules.
 7. `features`: pages and commands of the addon.
 8. `main.py`: table of the routes. `src/default.py`, `src/context.py` and `src/service.py` are the entry points of Kodi.
@@ -32,7 +32,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 11. Never keep `LibraryStore.edit()` open while a dialog waits for the user: ask first, then open the library, change it and close it.
 12. The routes `/`, `/folder/<item_id>`, `/open/<item_id>` and `/addon/<addon_id>` are a public API: the users keep them in the widgets of the skins and other addons open them. Never rename them.
 13. The library file is written only by `LibraryStore`. A change of the format needs a new `SCHEMA_VERSION`; a file with a newer version is never overwritten. Every version keeps reading the older schemas.
-14. Every change of an item goes through `Library`, which records when each field changed: the synchronization between devices needs it.
+14. Every change of an item goes through `Library`, which records when each field changed: the synchronization between devices needs it. Only `Library.adopt` keeps the stamps that it receives, for the result of a merge.
 15. Never write `favourites.xml` of Kodi: Kodi keeps the favourites in memory and overwrites the file. Remove an entry only with `kodi/kodi_favourites.py`.
 16. Do not set the video information tag on favourites listed in a widget: Kodi would treat them as videos.
 17. Every module, class and function has an English docstring. Remove dead code instead of commenting it out. Add a test for every new behavior.
@@ -40,14 +40,19 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 19. When a file is added to or removed from `src/`, update the `Compile` (`.py`) or `Content` (other files) items of `src/plugin.program.favourites.manager.pyproj` (`tests/test_pyproj.py` checks it).
 20. Reach a remote folder only through `RemoteFolder`, opened by `kodi/remote_access.py`. A folder that cannot be reached is an error, never an empty folder.
 21. Write a remote file only with `write_safely`.
-22. A backup never contains settings or credentials, and a device deletes only its own backups.
-23. A restore checks the whole zip before the library is changed, and saves a safety copy first.
+22. A backup and the shared document never contain settings or credentials, and a device deletes only its own backups.
+23. A restore checks the whole zip before the library is changed. A restore, and a synchronization that takes away many items, save a safety copy first.
 24. An item is deleted only by `Library.delete`, which moves it to the trash; only `Library.purge` removes it for good. A page lists `Library.shown_children`, never the hidden items.
 25. The id of the section of an addon comes from `model/section.py` and is the same on every device: never change its namespace nor use a random id, and find a section by its id, never by its name.
 26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL.
 27. Take the icons of the addon only from `kodi/icons.py`; an image chosen by the user always wins.
 28. Publication (`tools/build.py publish`): run it on the real clone of the site only when the user asks for it, otherwise use a temporary copy. Never create tags, never commit nor push the site. A beta goes to `repo_dev/`, a stable version to `repo/` and `repo_dev/`: Kodi looks for a dependency only in the channel of the addon that requires it.
 29. The tools use only the standard library. Import the publishing tools of World Live TV 2 (`../plugin.video.wltv/tools`) only in `tools/wltv_tools.py`, never copy them, and never change that repository from here. The addon in `src/` never depends on it.
+30. The rules of the merge are only in `model/merge.py`: field by field against the last common version, a change wins over a deletion, and without a common version nothing is removed. Never decide by the clock what the base can tell.
+31. `remote/synchronizer.py` writes in this order: images, shared document, library, base. Keep it: an interruption at any point must lose nothing (`tests/test_synchronizer.py`). Read the shared document again just before and just after writing it, and never treat a failed reading as a missing document.
+32. A change of the shared document needs a new `FORMAT` in `storage/shared_document.py`; a newer one is never overwritten. Never change the names of the files in `remote/shared_folder.py`: every device must find them.
+33. Commands and image paths can contain credentials: the synchronization never writes their values to the log.
+34. The synchronization is off until the user turns it on. `AutomaticSync` never opens a dialog, tells nothing during the playback and tells a failure only once.
 
 ## Commands
 

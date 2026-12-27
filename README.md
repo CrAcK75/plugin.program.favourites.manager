@@ -16,6 +16,7 @@ Versione 2.0.0~beta1, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 - **Sezioni per add-on**: ciò che si aggiunge da un add-on entra nella sua cartella.
 - **Nascosti**: "Nascondi" e "Scegli cosa mostrare...".
 - **Cestino**: gli elementi eliminati restano 30 giorni e si possono ripristinare.
+- **Sincronizzazione** facoltativa fra dispositivi, attraverso la stessa destinazione dei backup.
 
 ## Architettura
 
@@ -24,10 +25,10 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 | Strato | Contenuto |
 |---|---|
 | `core` | errori previsti |
-| `model` | elementi, cartelle e il loro ordine (puro) |
+| `model` | elementi, cartelle, il loro ordine e l'unione di due librerie (puro) |
 | `formats` | comandi di Kodi (puro) |
-| `storage` | file della libreria e delle immagini (puro, solo libreria standard) |
-| `remote` | cartelle esterne: interfaccia comune, FTP e FTPS (puro) |
+| `storage` | file della libreria, delle immagini e della sincronizzazione (puro, solo libreria standard) |
+| `remote` | cartelle esterne (interfaccia comune, FTP e FTPS) e sincronizzazione (puro) |
 | `kodi` | l'unico strato, con `features` e i punti d'ingresso, che importa `xbmc*` |
 | `features` | pagine e comandi dell'add-on |
 | `main.py` | tabella delle rotte; `src/default.py`, `src/context.py` e `src/service.py` sono i punti d'ingresso di Kodi |
@@ -66,6 +67,7 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quat
 | `/backup/daily` | backup di oggi, se manca |
 | `/backup/test` | prova la connessione |
 | `/restore` | ripristina un backup |
+| `/sync` | sincronizza subito |
 
 ## Archivio dei dati
 
@@ -77,10 +79,13 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 | `library.bak.json` | stato precedente all'ultima modifica |
 | `library.damaged.json` | ultimo `library.json` illeggibile, conservato per il recupero |
 | `library.lock` | blocco fra gli script che Kodi esegue insieme (attesa massima 10 secondi) |
-| `images/` | immagini copiate, con nome `<sha256>.<estensione>` |
+| `images/` | immagini copiate, con nome `<sha256>.<estensione>`; quelle che nessun elemento usa da un giorno si eliminano all'avvio di Kodi |
 | `backup-state.json` | id del dispositivo e andamento del backup giornaliero |
 | `backup.lock` | blocco del backup giornaliero |
-| `safety/` | ultime 3 copie fatte prima di un ripristino |
+| `safety/` | ultime 3 copie fatte prima di un ripristino o di molte eliminazioni arrivate da un altro dispositivo |
+| `sync-base.json`, `sync-base.previous.json` | ultime due versioni sincronizzate dei preferiti condivisi |
+| `sync-leftovers.json` | file inutilizzati visti nella destinazione, con la data |
+| `sync.lock` | blocco della sincronizzazione |
 
 `library.json` è JSON UTF-8: `{"schema": 2, "items": [...]}`; lo schema 1 si legge ancora. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi, fra cui `hidden` e `deleted`, compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
 
@@ -116,19 +121,52 @@ Di ogni dispositivo si conservano gli ultimi 5 backup; quelli degli altri dispos
 
 Prima di ogni ripristino viene salvata in `safety/` una copia di sicurezza della libreria, se non è vuota. Il ripristino funziona anche se la libreria locale è danneggiata.
 
+## Sincronizzazione
+
+È spenta finché non si attiva *Sincronizza i preferiti fra i dispositivi*, con la stessa destinazione, su ogni dispositivo. Comprende cartelle, preferiti, immagini, elementi nascosti e cestino; mai le impostazioni, le credenziali e i preferiti di Kodi.
+
+**Quando.** All'avvio di Kodi (dopo 30 secondi), circa 10 secondi dopo una modifica, ogni 15 minuti e quando si cambiano le impostazioni. *Sincronizza ora*, nelle impostazioni e nella cartella principale, funziona anche con la sincronizzazione automatica spenta.
+
+**Come.** Ogni dispositivo confronta la propria libreria e i preferiti condivisi con l'ultima versione comune (la base):
+
+- modifiche a elementi diversi, o a campi diversi dello stesso elemento, restano tutte;
+- se lo stesso campo è cambiato su due dispositivi vince la modifica più recente; l'altra va nel log;
+- una modifica vince su un'eliminazione;
+- senza base (primo uso, file persi, destinazione svuotata) le librerie si sommano e non si elimina nulla.
+
+**Molte eliminazioni.** Se da un altro dispositivo ne arrivano almeno 10, o spariscono tutti gli elementi, prima di applicarle viene salvata una copia di sicurezza (*Copia di sicurezza* in *Ripristina un backup*) e una notifica dice quanti elementi sono spariti.
+
+**Notifiche.** Quelle automatiche aspettano la fine della riproduzione. Un errore si mostra una sola volta, fino alla prima sincronizzazione riuscita; il resto va nel log.
+
+**File nella destinazione**, accanto ai backup:
+
+| File | Contenuto |
+|---|---|
+| `favourites-manager-sync.json` | preferiti condivisi: `{"format": 1, "revision": n, "history": [...], "library": {...}}` |
+| `favourites-manager-sync.previous.json` | versione precedente, usata se una scrittura si interrompe |
+| `favourites-manager-sync-<sha256>.<estensione>` | immagini |
+
+`history` contiene gli id delle ultime 500 versioni. Le destinazioni non hanno blocchi affidabili: il documento si rilegge subito prima e subito dopo la scrittura e, se un altro dispositivo ha scritto nel frattempo, l'unione ricomincia (al massimo 5 volte). Se due dispositivi scrivono nello stesso istante, quello la cui versione è andata persa non la trova in `history` e unisce di nuovo le proprie modifiche alla sincronizzazione successiva.
+
+Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i file incompleti che vede inutilizzati da almeno un giorno.
+
+**Documento danneggiato.** Se i preferiti condivisi non si leggono, la sincronizzazione si ferma senza cambiare nulla. Per ripartire si elimina `favourites-manager-sync.json` dalla destinazione: si riprende dalla versione precedente. Se è danneggiata anche quella si eliminano entrambi i file e i dispositivi li ricreano con le proprie librerie.
+
 ## Impostazioni
 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
-| Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Scegli cosa mostrare, Preferiti di Kodi, Cestino e Impostazioni; mai nei widget |
-| Conserva i backup in (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato) o FTPS |
-| Cartella (`remote_folder`) | vuoto | cartella dei backup; solo con il tipo Cartella |
+| Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Scegli cosa mostrare, Preferiti di Kodi, Sincronizza ora, Cestino e Impostazioni; mai nei widget |
+| Destinazione (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato) o FTPS |
+| Cartella (`remote_folder`) | vuoto | cartella dei backup e dei preferiti condivisi; solo con il tipo Cartella |
 | Server (`ftp_host`) | vuoto | indirizzo del server FTP o FTPS |
 | Porta (`ftp_port`) | 21 | porta del server |
 | Nome utente (`ftp_user`) | vuoto | utente del server |
 | Password (`ftp_password`) | vuoto | password del server, nascosta nella finestra |
-| Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup sul server |
+| Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup e dei preferiti condivisi sul server |
 | Controlla il certificato del server (`ftps_verify`) | attiva | solo FTPS; si disattiva per un proprio server con certificato autofirmato |
+| Sincronizza i preferiti fra i dispositivi (`sync_enabled`) | spenta | sincronizzazione automatica |
+| Sincronizza ora (`sync_now`) | pulsante | sincronizza subito |
 | Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
 | Esegui il backup ora (`backup_now`) | pulsante | crea un backup nuovo |
 | Ripristina un backup... (`restore`) | pulsante | ripristina un backup |
@@ -230,10 +268,7 @@ Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.
+- Un dispositivo riceve le modifiche degli altri solo mentre Kodi è in esecuzione.
 - FTPS solo esplicito.
 - L'FTP semplice trasmette la password in chiaro.
 - Kodi salva la password in chiaro nelle impostazioni dell'add-on.
-
-## Prossimi passi
-
-Sincronizzazione fra dispositivi e importazione dei preferiti di WLTV Ext.
