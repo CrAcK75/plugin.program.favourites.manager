@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import contextlib
+from collections.abc import Iterator, Sequence
 
 import xbmcgui
 
@@ -21,6 +22,21 @@ def notify(text: str, error: bool = False) -> None:
     """
     icon = xbmcgui.NOTIFICATION_ERROR if error else xbmcgui.NOTIFICATION_INFO
     xbmcgui.Dialog().notification(addon.ADDON_NAME, text, icon)
+
+
+@contextlib.contextmanager
+def working(text: str) -> Iterator[None]:
+    """Show that a long operation is running, for the duration of the ``with`` block.
+
+    Args:
+        text: What is running.
+    """
+    progress = xbmcgui.DialogProgressBG()
+    progress.create(addon.ADDON_NAME, text)
+    try:
+        yield
+    finally:
+        progress.close()
 
 
 def confirm(text: str) -> bool:

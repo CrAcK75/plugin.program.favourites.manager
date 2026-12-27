@@ -45,6 +45,7 @@
     <Compile Include="resources\lib\favmanager\kodi\listing.py" />
     <Compile Include="resources\lib\favmanager\kodi\router.py" />
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
+    <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />

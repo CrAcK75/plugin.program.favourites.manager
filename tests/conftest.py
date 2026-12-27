@@ -7,8 +7,10 @@ used by the addon, records the calls and gives the answers prepared by the test.
 
 from __future__ import annotations
 
+import contextlib
 import re
-from dataclasses import dataclass, field
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +20,10 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib.favmanager.kodi import addon, dialogs
+from resources.lib.favmanager.remote.ftp_folder import FtpServer
+from resources.lib.favmanager.remote.remote_settings import RemoteKind, RemoteSettings
+
+pytest_plugins = ["fake_vfs"]
 
 SOURCE_DIR = Path(__file__).resolve().parent.parent / "src"
 ENGLISH_STRINGS = SOURCE_DIR / "resources" / "language" / "resource.language.en_gb" / "strings.po"
@@ -111,6 +117,8 @@ class FakeKodi:
     colours: list[str] = field(default_factory=list)
     true_conditions: set[str] = field(default_factory=set)
     show_commands: bool = True
+    working: list[str] = field(default_factory=list)
+    remote: RemoteSettings = field(default_factory=lambda: RemoteSettings(RemoteKind.FOLDER, "", FtpServer("")))
 
     def labels(self) -> list[str]:
         """Return the labels of the directory entries."""
@@ -135,6 +143,11 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
         fake.questions.append(text)
         return fake.confirms.pop(0)
 
+    @contextlib.contextmanager
+    def working(text: str) -> Iterator[None]:
+        fake.working.append(text)
+        yield
+
     def add_item(handle: int, url: str, listitem: Any, isFolder: bool = False, totalItems: int = 0) -> bool:  # noqa: N803
         fake.entries.append(Entry(url, listitem, isFolder))
         return True
@@ -142,6 +155,12 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(addon, "get_string", lambda number: strings[number].replace('\\"', '"'))
     monkeypatch.setattr(addon, "translate_path", translate_path)
     monkeypatch.setattr(addon, "show_commands", lambda: fake.show_commands)
+    monkeypatch.setattr(addon, "device_name", lambda: "Living room")
+    monkeypatch.setattr(addon, "remote_settings", lambda: fake.remote)
+    monkeypatch.setattr(
+        addon, "save_remote_kind", lambda kind: setattr(fake, "remote", replace(fake.remote, kind=kind))
+    )
+    monkeypatch.setattr(dialogs, "working", working)
     monkeypatch.setattr(addon, "log", lambda message, *args, **_: fake.log.append(message % args if args else message))
     monkeypatch.setattr(dialogs, "notify", lambda text, error=False: fake.notifications.append(text))
     monkeypatch.setattr(dialogs, "confirm", confirm)
