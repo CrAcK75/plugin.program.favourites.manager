@@ -53,6 +53,7 @@
     <Compile Include="resources\lib\favmanager\features\trash.py" />
     <Compile Include="resources\lib\favmanager\features\visibility.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
+    <Compile Include="resources\lib\favmanager\formats\proposed_folders.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
     <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />
     <Compile Include="resources\lib\favmanager\kodi\icons.py" />

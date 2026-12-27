@@ -44,7 +44,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 23. A restore checks the whole zip before the library is changed. A restore, and a synchronization that takes away many items, save a safety copy first.
 24. An item is deleted only by `Library.delete`, which moves it to the trash; only `Library.purge` removes it for good. A page lists `Library.shown_children`, never the hidden items.
 25. The id of the section of an addon comes from `model/section.py` and is the same on every device: never change its namespace nor use a random id, and find a section by its id, never by its name.
-26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL.
+26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL. Never write here a folder or a category of an addon: only the addon proposes them (rule 35).
 27. Take the icons of the addon only from `kodi/icons.py`; an image chosen by the user always wins.
 28. Publication: the Action publishes when a `v*` tag is pushed, so never create nor push tags. Run `tools/build.py publish` on the real clone of the site only when the user asks for it, otherwise use a temporary copy; the tool never commits nor pushes the site, only the Action does. In the Action keep the checkout of World Live TV 2 next to that of this addon, and take the keys only from the secrets `PAGES_DEPLOY_KEY` and `WLTV_DEPLOY_KEY`. A beta goes to `repo_dev/`, a stable version to `repo/` and `repo_dev/`: Kodi looks for a dependency only in the channel of the addon that requires it.
 29. The tools use only the standard library. Import the publishing tools of World Live TV 2 (`../plugin.video.wltv/tools`) only in `tools/wltv_tools.py`, never copy them, and never change that repository from here. The addon in `src/` never depends on it.
@@ -53,6 +53,8 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 32. A change of the shared document needs a new `FORMAT` in `storage/shared_document.py`; a newer one is never overwritten. Never change the names of the files in `remote/shared_folder.py`: every device must find them.
 33. Commands and image paths can contain credentials: the synchronization never writes their values to the log.
 34. The synchronization is off until the user turns it on. `AutomaticSync` never opens a dialog, tells nothing during the playback and tells a failure only once.
+35. The property `favourites.folders` of a list item is a public API: a JSON list of `{"id": ..., "name": ...}`, the recommended folder first. Never change its name, its format nor the id of the folder, `proposed_folder_id` of `model/section.py`. The value comes from other addons: read it only with `formats/proposed_folders.py`, which ignores what is not valid, and never log it.
+36. An addition from an addon always asks for the folder, with `choose_in_section`, which only reads the library. The section and the chosen folder are created in the same `LibraryStore.edit()` that saves the favourite: a cancelled addition leaves nothing.
 
 ## Commands
 

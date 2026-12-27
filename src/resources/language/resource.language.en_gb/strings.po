@@ -96,7 +96,7 @@ msgid "At the end"
 msgstr ""
 
 msgctxt "#30027"
-msgid "Other folder..."
+msgid "Save here"
 msgstr ""
 
 msgctxt "#30030"

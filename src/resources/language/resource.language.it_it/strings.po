@@ -96,8 +96,8 @@ msgid "At the end"
 msgstr "Alla fine"
 
 msgctxt "#30027"
-msgid "Other folder..."
-msgstr "Altra cartella..."
+msgid "Save here"
+msgstr "Salva qui"
 
 msgctxt "#30030"
 msgid "Icon"

@@ -133,7 +133,7 @@ def test_the_same_section_on_two_devices_is_one(devices: list[Device]) -> None:
     section = section_id("plugin.video.example")
     for device, name in zip(devices, "abc"):
         with device.store.edit() as library:
-            library.ensure_section(section, "Example", "icon.png")
+            library.ensure_folder(section, "Example", "icon.png")
         device.add(name, section)
     settle(devices)
 
