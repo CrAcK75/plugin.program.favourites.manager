@@ -29,8 +29,13 @@ def show_section(request: Request, addon_id: str) -> None:
     if library.contains(item_id) and not library.is_trashed(item_id):
         browse.show_folder(request, item_id)
         return
+    listing.show(request.handle, section_name(addon_id), [])
+
+
+def section_name(addon_id: str) -> str:
+    """Return the name of a new section, made from the id when the addon is not installed."""
     installed = addon.installed_addon(addon_id)
-    listing.show(request.handle, installed[0] if installed else name_from_id(addon_id), [])
+    return installed[0] if installed else name_from_id(addon_id)
 
 
 def section_look(addon_id: str) -> tuple[str, str]:

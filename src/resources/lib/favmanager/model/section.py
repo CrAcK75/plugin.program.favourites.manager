@@ -1,4 +1,4 @@
-"""Sections: the folders of the root that collect the favourites of one addon each."""
+"""Sections: the folders of the root that collect the favourites of one addon each, and the folders that it proposes."""
 
 from __future__ import annotations
 
@@ -15,6 +15,16 @@ _KINDS = frozenset(
 def section_id(addon_id: str) -> str:
     """Return the item id of the section of an addon, the same on every device."""
     return str(uuid.uuid5(_NAMESPACE, addon_id.lower()))
+
+
+def proposed_folder_id(section: str, key: str) -> str:
+    """Return the item id of a folder that an addon proposes inside its section, the same on every device.
+
+    Args:
+        section: Id of the section of the addon.
+        key: Id given by the addon to the folder.
+    """
+    return str(uuid.uuid5(uuid.UUID(section), key))
 
 
 def name_from_id(addon_id: str) -> str:

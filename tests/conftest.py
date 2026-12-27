@@ -75,6 +75,9 @@ class FakeListItem:
     def setArt(self, art: dict[str, str]) -> None:  # noqa: N802 - Kodi API
         self.art.update(art)
 
+    def getProperty(self, key: str) -> str:  # noqa: N802 - Kodi API
+        return self.properties.get(key, "")
+
     def setProperty(self, key: str, value: str) -> None:  # noqa: N802 - Kodi API
         self.properties[key] = value
 
@@ -110,7 +113,10 @@ class FakeKodi:
     questions: list[str] = field(default_factory=list)
     log: list[str] = field(default_factory=list)
     shown_choices: list[list[str]] = field(default_factory=list)
-    choices: list[int] = field(default_factory=list)
+    headings: list[str] = field(default_factory=list)
+    selected: list[int] = field(default_factory=list)
+    # The index of an entry, or its label.
+    choices: list[int | str] = field(default_factory=list)
     preselected: list[list[int]] = field(default_factory=list)
     multiple_choices: list[list[int] | None] = field(default_factory=list)
     texts: list[str] = field(default_factory=list)
@@ -140,8 +146,11 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
         return path.replace("special://profile", fake.profile.as_posix())
 
     def choose(heading: str, labels: Any, selected: int = -1) -> int:
+        fake.headings.append(heading)
+        fake.selected.append(selected)
         fake.shown_choices.append(list(labels))
-        return fake.choices.pop(0)
+        answer = fake.choices.pop(0)
+        return answer if isinstance(answer, int) else list(labels).index(answer)
 
     def choose_many(heading: str, labels: Any, selected: Any = ()) -> list[int] | None:
         fake.shown_choices.append(list(labels))
