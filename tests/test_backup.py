@@ -121,13 +121,25 @@ def test_daily_backup_shows_only_the_first_failure(kodi: FakeKodi, share: FakeVf
     share.online = False
     clock.moment += timedelta(minutes=30)
     daily_backup(Request("/backup/daily"))
-    assert kodi.notifications == ["The backup folder or server cannot be reached"]
+    assert kodi.notifications == ["The folder or the server cannot be reached"]
     share.online = True
     clock.moment += timedelta(minutes=30)
     daily_backup(Request("/backup/daily"))
 
     assert len(files(share)) == 1
     assert not any("secret" in line for line in kodi.log)
+
+
+def test_backup_deletes_the_remains_of_an_interrupted_one(kodi: FakeKodi, share: FakeVfs, clock: type[Clock]) -> None:
+    """The incomplete file stays only for one day."""
+    backup_now(Request("/backup"))
+    (name,) = files(share)
+    (share.root / name).rename(share.root / f"{name}.0123abcd.part")
+    clock.moment += timedelta(days=2)
+    backup_now(Request("/backup"))
+
+    assert len(files(share)) == 1
+    assert files(share)[0].endswith(".zip")
 
 
 def test_daily_backup_already_running(kodi: FakeKodi, share: FakeVfs) -> None:
@@ -167,15 +179,17 @@ def test_without_destination_nothing_starts(kodi: FakeKodi) -> None:
     assert kodi.builtins == []
 
 
-@pytest.mark.parametrize(("closing", "expected"), [(False, [START_DAILY]), (True, [])])
+@pytest.mark.parametrize(("waits", "expected"), [([False, True], [START_DAILY]), ([True], [])])
 def test_service_starts_the_daily_backup(
-    kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, closing: bool, expected: list[str]
+    kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, waits: list[bool], expected: list[str]
 ) -> None:
     """Unless Kodi closes in the meantime."""
     cleaned: list[bool] = []
-    monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: closing)
-    monkeypatch.setattr(main.trash, "purge_expired", lambda: cleaned.append(True))
+    monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: waits.pop(0))
+    for name in ("purge_expired", "delete_unused_images"):
+        monkeypatch.setattr(main.trash, name, lambda: cleaned.append(True))
     main.run_service()
 
     assert kodi.builtins == expected
-    assert cleaned == ([] if closing else [True])
+    assert cleaned == [True, True] * len(expected)
+    assert not waits

@@ -119,6 +119,7 @@ class FakeKodi:
     colours: list[str] = field(default_factory=list)
     true_conditions: set[str] = field(default_factory=set)
     show_commands: bool = True
+    sync_enabled: bool = False
     addons: dict[str, tuple[str, str]] = field(default_factory=dict)
     working: list[str] = field(default_factory=list)
     remote: RemoteSettings = field(default_factory=lambda: RemoteSettings(RemoteKind.FOLDER, "", FtpServer("")))
@@ -163,6 +164,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(addon, "get_string", lambda number: strings[number].replace('\\"', '"'))
     monkeypatch.setattr(addon, "translate_path", translate_path)
     monkeypatch.setattr(addon, "show_commands", lambda: fake.show_commands)
+    monkeypatch.setattr(addon, "sync_enabled", lambda: fake.sync_enabled)
     monkeypatch.setattr(addon, "installed_addon", lambda key: fake.addons.get(key))  # noqa: PLW0108 - a test can replace it
     monkeypatch.setattr(addon, "device_name", lambda: "Living room")
     monkeypatch.setattr(addon, "remote_settings", lambda: fake.remote)

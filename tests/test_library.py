@@ -384,3 +384,21 @@ def test_add_missing_takes_items_out_of_the_trash() -> None:
     assert library.add_missing(source.items()) == 2
     assert names(library.descendants(ROOT_ID)) == ["f", "a"]
     assert names(library.trash()) == ["unwanted"]
+
+
+def test_stamps_always_grow() -> None:
+    """A device whose clock is late still makes the latest change."""
+    library = Library([Item("a", Kind.FAVOURITE, stamps={"name": 500})], clock=lambda: 7)
+    library.update("a", name="new", colour="ff000000")
+
+    assert library.get("a").stamps == {"name": 501, "colour": 7}
+
+
+def test_adopt_keeps_the_stamps() -> None:
+    """The items of a synchronization are not changes of this device."""
+    library = make_library()
+    three_favourites(library)
+    item = Item("x", Kind.FAVOURITE, parent="gone", name="x", stamps={"name": 5})
+    library.adopt([item])
+
+    assert library.items() == [library.get(ROOT_ID), replace(item, parent=ROOT_ID)]

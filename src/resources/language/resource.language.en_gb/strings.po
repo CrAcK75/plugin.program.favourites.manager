@@ -302,7 +302,7 @@ msgid "No backups found"
 msgstr ""
 
 msgctxt "#30108"
-msgid "Before a restore: {}"
+msgid "Safety copy: {}"
 msgstr ""
 
 msgctxt "#30109"
@@ -340,11 +340,11 @@ msgstr ""
 # Backup settings
 
 msgctxt "#30120"
-msgid "Backup"
+msgid "Backup and synchronization"
 msgstr ""
 
 msgctxt "#30121"
-msgid "Keep the backups in"
+msgid "Destination"
 msgstr ""
 
 msgctxt "#30122"
@@ -398,11 +398,11 @@ msgstr ""
 # Backup errors
 
 msgctxt "#30140"
-msgid "Choose where to keep the backups in the settings"
+msgid "Choose the destination in the settings"
 msgstr ""
 
 msgctxt "#30141"
-msgid "The backup folder or server cannot be reached"
+msgid "The folder or the server cannot be reached"
 msgstr ""
 
 msgctxt "#30142"
@@ -418,7 +418,7 @@ msgid "The server does not support FTPS"
 msgstr ""
 
 msgctxt "#30145"
-msgid "The backup folder or server refused the operation"
+msgid "The folder or the server refused the operation"
 msgstr ""
 
 msgctxt "#30146"
@@ -431,4 +431,42 @@ msgstr ""
 
 msgctxt "#30148"
 msgid "The files of the addon cannot be written"
+msgstr ""
+
+# Synchronization
+
+msgctxt "#30150"
+msgid "Synchronize now"
+msgstr ""
+
+msgctxt "#30151"
+msgid "Synchronization in progress"
+msgstr ""
+
+msgctxt "#30152"
+msgid "The favourites are synchronized"
+msgstr ""
+
+msgctxt "#30153"
+msgid "Another device deleted {} items: a safety copy was saved here"
+msgstr ""
+
+msgctxt "#30154"
+msgid "Synchronize the favourites between the devices"
+msgstr ""
+
+msgctxt "#30155"
+msgid "Turn it on, with the same destination, on every device. The changes of each device reach the others within a quarter of an hour."
+msgstr ""
+
+msgctxt "#30156"
+msgid "The shared favourites are damaged: nothing was changed"
+msgstr ""
+
+msgctxt "#30157"
+msgid "Another device uses a newer version: update Favourites Manager here too"
+msgstr ""
+
+msgctxt "#30158"
+msgid "Another synchronization is in progress: try again in a moment"
 msgstr ""

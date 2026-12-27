@@ -56,6 +56,11 @@ def show_commands() -> bool:
     return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("show_commands")
 
 
+def sync_enabled() -> bool:
+    """Tell whether the favourites are synchronized by themselves with the other devices."""
+    return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("sync_enabled")
+
+
 def installed_addon(addon_id: str) -> tuple[str, str] | None:
     """Return the name and the path of the icon of an addon, None when it is not installed or is disabled."""
     try:
@@ -71,7 +76,10 @@ def device_name() -> str:
 
 
 def remote_settings() -> RemoteSettings:
-    """Return where the backups are kept. The result contains credentials: never write it to the log."""
+    """Return where the backups and the shared favourites are kept.
+
+    The result contains credentials: never write it to the log.
+    """
     settings = xbmcaddon.Addon(ADDON_ID).getSettings()
     kind = RemoteKind(settings.getInt("remote_kind"))
     server = FtpServer(

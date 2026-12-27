@@ -14,7 +14,13 @@ from resources.lib.favmanager.kodi.remote_access import open_remote
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.remote.remote_folder import RemoteFolder, write_safely
 from resources.lib.favmanager.storage.backup_archive import create_backup
-from resources.lib.favmanager.storage.backup_name import backup_name, exists_for_day, outdated, parse_backups
+from resources.lib.favmanager.storage.backup_name import (
+    abandoned_partials,
+    backup_name,
+    exists_for_day,
+    outdated,
+    parse_backups,
+)
 from resources.lib.favmanager.storage.backup_state import BackupState
 from resources.lib.favmanager.storage.file_lock import exclusive_lock
 
@@ -71,7 +77,7 @@ def _daily_backup(state: BackupState, now: datetime) -> None:
 
 
 def _save_backup(remote: RemoteFolder, state: BackupState, now: datetime) -> None:
-    """Write a backup, then delete the oldest ones of this device.
+    """Write a backup, then delete the oldest ones and the incomplete ones of this device.
 
     Raises:
         AddonError: If the backup cannot be made; a failure of the cleaning is only logged.
@@ -85,7 +91,9 @@ def _save_backup(remote: RemoteFolder, state: BackupState, now: datetime) -> Non
         raise AddonError(ErrorCode.BACKUP_NOT_SAVED, str(error)) from error
     addon.log("Backup saved: %s", name)
     try:
-        for old in outdated(parse_backups(remote.list_files()), device_id, KEPT_BACKUPS):
-            remote.delete(old.name)
+        names = remote.list_files()
+        old = [backup.name for backup in outdated(parse_backups(names), device_id, KEPT_BACKUPS)]
+        for unwanted in [*old, *abandoned_partials(names, device_id, now)]:
+            remote.delete(unwanted)
     except AddonError as error:
         addon.log("Old backups not deleted: %s", error, level=xbmc.LOGWARNING)

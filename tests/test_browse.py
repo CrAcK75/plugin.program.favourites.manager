@@ -99,6 +99,24 @@ def test_commands_are_hidden_in_widgets_and_by_the_setting(kodi: FakeKodi) -> No
     assert kodi.labels() == ["Folder", "Film"]
 
 
+def test_sync_now_is_in_the_root_when_the_synchronization_is_on(kodi: FakeKodi) -> None:
+    """Who does not use it never sees it."""
+    with library_store().edit() as library:
+        folder = library.add_folder(ROOT_ID, "f")
+    browse.show_root(Request("/", 1))
+    assert "Synchronize now" not in kodi.labels()
+
+    kodi.sync_enabled = True
+    kodi.entries.clear()
+    browse.show_root(Request("/", 1))
+    entry = next(entry for entry in kodi.entries if entry.item.label == "Synchronize now")
+    assert (entry.url, entry.is_folder, entry.item.art["icon"]) == (f"{BASE}/sync", False, icons.SYNC)
+
+    kodi.entries.clear()
+    browse.show_folder(Request("/", 1), folder.id)
+    assert "Synchronize now" not in kodi.labels()
+
+
 def test_delete_many_acts_on_the_folder_of_the_item(kodi: FakeKodi) -> None:
     """The last entry of the menu lists the siblings."""
     fill()

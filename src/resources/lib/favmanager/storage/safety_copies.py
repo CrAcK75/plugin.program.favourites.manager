@@ -1,4 +1,4 @@
-"""Local copies of the library made before each restore."""
+"""Local copies of the library made before a restore or a synchronization that deletes many items."""
 
 from __future__ import annotations
 

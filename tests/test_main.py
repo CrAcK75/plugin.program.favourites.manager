@@ -72,6 +72,7 @@ def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
     (kodi.profile / "favourites.xml").write_text(
         '<favourites><favourite name="x">PlayMedia(y)</favourite></favourites>', encoding="utf-8"
     )
+    kodi.sync_enabled = True
     library = library_store().load()
     root = library.get(ROOT_ID)
     trash.show_trash(Request("/trash", 1))

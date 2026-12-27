@@ -33,6 +33,7 @@
     <Content Include="resources\images\kodi-favourites.png" />
     <Content Include="resources\images\new-folder.png" />
     <Content Include="resources\images\settings.png" />
+    <Content Include="resources\images\sync.png" />
     <Content Include="resources\images\trash.png" />
     <Content Include="resources\language\resource.language.en_gb\strings.po" />
     <Content Include="resources\language\resource.language.it_it\strings.po" />
@@ -48,6 +49,7 @@
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
     <Compile Include="resources\lib\favmanager\features\restore.py" />
     <Compile Include="resources\lib\favmanager\features\sections.py" />
+    <Compile Include="resources\lib\favmanager\features\sync.py" />
     <Compile Include="resources\lib\favmanager\features\trash.py" />
     <Compile Include="resources\lib\favmanager\features\visibility.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
@@ -65,11 +67,14 @@
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
+    <Compile Include="resources\lib\favmanager\model\merge.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
     <Compile Include="resources\lib\favmanager\model\section.py" />
     <Compile Include="resources\lib\favmanager\remote\ftp_folder.py" />
     <Compile Include="resources\lib\favmanager\remote\remote_folder.py" />
     <Compile Include="resources\lib\favmanager\remote\remote_settings.py" />
+    <Compile Include="resources\lib\favmanager\remote\shared_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\synchronizer.py" />
     <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_archive.py" />
     <Compile Include="resources\lib\favmanager\storage\backup_name.py" />
@@ -79,6 +84,8 @@
     <Compile Include="resources\lib\favmanager\storage\library_json.py" />
     <Compile Include="resources\lib\favmanager\storage\library_store.py" />
     <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
+    <Compile Include="resources\lib\favmanager\storage\shared_document.py" />
+    <Compile Include="resources\lib\favmanager\storage\sync_state.py" />
     <Content Include="resources\settings.xml" />
     <Compile Include="service.py" />
   </ItemGroup>

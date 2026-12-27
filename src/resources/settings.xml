@@ -119,6 +119,20 @@
           <control type="toggle"/>
         </setting>
       </group>
+      <group id="synchronization">
+        <setting id="sync_enabled" type="boolean" label="30154" help="30155">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
+        <setting id="sync_now" type="action" label="30150">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.program.favourites.manager/sync)</data>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+      </group>
       <group id="actions">
         <setting id="test_connection" type="action" label="30102">
           <level>0</level>

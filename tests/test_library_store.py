@@ -207,3 +207,45 @@ def test_concurrent_edits_do_not_lose_changes(tmp_path: Path) -> None:
         thread.join()
 
     assert len(names(store)) == 40
+
+
+def test_is_intact_only_with_a_readable_library_file(tmp_path: Path) -> None:
+    """The backup copy is an older content."""
+    store = make_store(tmp_path)
+    assert not store.is_intact()
+    add_folder(store, "a")
+    add_folder(store, "b")
+    assert store.is_intact()
+    (tmp_path / LIBRARY_FILE).write_bytes(b"{")
+
+    assert not store.is_intact()
+    assert names(store) == ["a"]
+
+
+@pytest.mark.parametrize("damaged", [True, False])
+def test_edit_writes_again_a_library_read_from_the_copy(tmp_path: Path, damaged: bool) -> None:
+    """Also without changes, so the library file is intact from then on."""
+    store = make_store(tmp_path)
+    add_folder(store, "a")
+    add_folder(store, "b")
+    if damaged:
+        (tmp_path / LIBRARY_FILE).write_bytes(b"{")
+    else:
+        (tmp_path / LIBRARY_FILE).unlink()
+    with store.edit():
+        pass
+
+    assert store.is_intact()
+    assert names(store) == ["a"]
+
+
+def test_fingerprint_changes_with_the_file(tmp_path: Path) -> None:
+    """Also when the file is created."""
+    store = make_store(tmp_path)
+    seen = [store.fingerprint()]
+    for name in ("a", "b"):
+        add_folder(store, name)
+        seen.append(store.fingerprint())
+
+    assert len(set(seen)) == 3
+    assert store.fingerprint() == seen[-1]

@@ -55,3 +55,15 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 49 | Installazione dal repository beta di World Live TV | L'add-on è nell'elenco con icona, descrizione e novità, e si installa | | |
 | 50 | Pubblicazione di una beta successiva | Kodi propone l'aggiornamento e i preferiti restano | | |
 | 51 | Installazione di una versione di World Live TV 2 che richiede l'add-on | Kodi installa da solo Favourites Manager | | |
+| 52 | Sincronizzazione spenta, con e senza destinazione | Nessuna notifica e nessun file `favourites-manager-sync` nella destinazione | | |
+| 53 | Attivazione su due dispositivi con preferiti diversi, prima con una cartella Samba e poi con FTP | Entro pochi minuti entrambi hanno tutti i preferiti, con immagini, nascosti e cestino | | |
+| 54 | Modifica di un preferito su un dispositivo | Dopo circa 10 secondi arriva nella destinazione; l'altro dispositivo la riceve entro 15 minuti o con "Sincronizza ora" | | |
+| 55 | Modifica del nome su un dispositivo e del colore dello stesso preferito sull'altro | Restano entrambe | | |
+| 56 | Modifica del nome dello stesso preferito su entrambi | Resta la più recente e l'altra è nel log | | |
+| 57 | Eliminazione e ripristino di un preferito | L'altro dispositivo fa lo stesso | | |
+| 58 | Eliminazione di oltre 10 preferiti, con un film in riproduzione sull'altro dispositivo | Le eliminazioni arrivano; la notifica compare alla fine del film e "Ripristina un backup" elenca la copia di sicurezza | | |
+| 59 | Destinazione spenta durante l'uso | Una sola notifica d'errore; quando la destinazione torna, le modifiche partono da sole | | |
+| 60 | Kodi chiuso durante una sincronizzazione | Kodi si chiude in pochi secondi; al riavvio i preferiti sono completi | | |
+| 61 | Modifica della destinazione con Kodi aperto | La sincronizzazione usa subito quella nuova | | |
+| 62 | Pagina dell'add-on aperta mentre arrivano modifiche | L'elenco si aggiorna da solo; le pagine degli altri add-on non cambiano | | |
+| 63 | Password sbagliata, preferiti con credenziali nell'indirizzo | Nessuna credenziale in `kodi.log` | | |

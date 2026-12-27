@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from typing import Callable
 
 import xbmc
@@ -19,6 +20,7 @@ from resources.lib.favmanager.features import (
     open_item,
     restore,
     sections,
+    sync,
     trash,
     visibility,
 )
@@ -28,6 +30,7 @@ from resources.lib.favmanager.kodi.library_access import error_text
 from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
 
 SERVICE_DELAY_SECONDS = 30.0
+SERVICE_STEP_SECONDS = 5.0
 
 
 def build_router() -> Router:
@@ -65,6 +68,7 @@ def build_router() -> Router:
     router.add("/backup/daily", backup.daily_backup)
     router.add("/backup/test", connection_test.check_connection)
     router.add("/restore", restore.restore_backup)
+    router.add("/sync", sync.sync_now)
     return router
 
 
@@ -115,8 +119,36 @@ def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
     backup.start_daily_backup()
 
 
+class SettingsMonitor(xbmc.Monitor):
+    """Tells when Kodi closes and when the user changes the settings of the addon."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._changed = False
+
+    def onSettingsChanged(self) -> None:  # noqa: N802 - Kodi API
+        """Remember that the settings changed. Kodi calls it during ``waitForAbort``."""
+        self._changed = True
+
+    def take_changed(self) -> bool:
+        """Tell whether the settings changed after the last call."""
+        changed, self._changed = self._changed, False
+        return changed
+
+
 def run_service() -> None:
-    """Clean the trash and make the daily backup when Kodi starts, once the network had time to connect."""
-    if not xbmc.Monitor().waitForAbort(SERVICE_DELAY_SECONDS):
-        trash.purge_expired()
-        backup.start_daily_backup()
+    """Clean up and make the daily backup when Kodi starts, then synchronize until it closes.
+
+    Everything waits until the network had time to connect.
+    """
+    monitor = SettingsMonitor()
+    if monitor.waitForAbort(SERVICE_DELAY_SECONDS):
+        return
+    trash.purge_expired()
+    trash.delete_unused_images()
+    backup.start_daily_backup()
+    automatic = sync.AutomaticSync(time.monotonic())
+    while True:
+        automatic.step(time.monotonic(), monitor.take_changed())
+        if monitor.waitForAbort(SERVICE_STEP_SECONDS):
+            return

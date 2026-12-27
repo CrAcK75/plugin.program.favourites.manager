@@ -1,7 +1,8 @@
-"""The trash: the deleted items, which can be restored until they are too old."""
+"""The trash: the deleted items, which can be restored until they are too old, and the images left without items."""
 
 from __future__ import annotations
 
+import time
 from datetime import datetime
 
 import xbmc
@@ -14,6 +15,7 @@ from resources.lib.favmanager.kodi.listing import ListEntry, menu_command
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.model.item import ROOT_ID, Item
 from resources.lib.favmanager.model.library import deleted_at, now_ms
+from resources.lib.favmanager.storage.image_store import image_references
 
 RETENTION_DAYS = 30
 _DAY_MS = 24 * 60 * 60 * 1000
@@ -117,6 +119,23 @@ def purge_expired() -> None:
         addon.log("The trash was not cleaned: %s", error, level=xbmc.LOGWARNING)
         return
     addon.log("Old items removed from the trash: %s", len(expired))
+
+
+def delete_unused_images() -> None:
+    """Delete the images that no item uses, not even in the trash. A failure is only logged.
+
+    Nothing is deleted when the library cannot be read, or when its file was lost: its content can still come back.
+    """
+    store = library_store()
+    try:
+        if not store.is_intact():
+            return
+        deleted = image_store().clean(image_references(store.load().items()), time.time())
+    except (AddonError, OSError) as error:
+        addon.log("The unused images were not deleted: %s", error, level=xbmc.LOGWARNING)
+        return
+    if deleted:
+        addon.log("Unused images deleted: %s", deleted)
 
 
 def _find(item_id: str) -> Item:
