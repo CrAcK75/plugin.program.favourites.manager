@@ -50,10 +50,14 @@
     <Compile Include="resources\lib\favmanager\model\library.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
     <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_archive.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_name.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_state.py" />
     <Compile Include="resources\lib\favmanager\storage\file_lock.py" />
     <Compile Include="resources\lib\favmanager\storage\image_store.py" />
     <Compile Include="resources\lib\favmanager\storage\library_json.py" />
     <Compile Include="resources\lib\favmanager\storage\library_store.py" />
+    <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
     <Content Include="resources\settings.xml" />
   </ItemGroup>
   <ItemGroup>
