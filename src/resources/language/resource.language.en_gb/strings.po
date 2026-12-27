@@ -200,3 +200,169 @@ msgstr ""
 msgctxt "#30096"
 msgid "The Kodi favourites cannot be read"
 msgstr ""
+
+# Backup and restore
+
+msgctxt "#30100"
+msgid "Back up now"
+msgstr ""
+
+msgctxt "#30101"
+msgid "Restore a backup..."
+msgstr ""
+
+msgctxt "#30102"
+msgid "Test the connection"
+msgstr ""
+
+msgctxt "#30103"
+msgid "Backup in progress"
+msgstr ""
+
+msgctxt "#30104"
+msgid "Backup completed"
+msgstr ""
+
+msgctxt "#30105"
+msgid "Reading the backups"
+msgstr ""
+
+msgctxt "#30106"
+msgid "Backup restored"
+msgstr ""
+
+msgctxt "#30107"
+msgid "No backups found"
+msgstr ""
+
+msgctxt "#30108"
+msgid "Before a restore: {}"
+msgstr ""
+
+msgctxt "#30109"
+msgid "Folders: {}, favourites: {}"
+msgstr ""
+
+msgctxt "#30110"
+msgid "Replace everything with the backup"
+msgstr ""
+
+msgctxt "#30111"
+msgid "Add only what is missing"
+msgstr ""
+
+msgctxt "#30112"
+msgid "Items added: {}"
+msgstr ""
+
+msgctxt "#30113"
+msgid "The connection works"
+msgstr ""
+
+msgctxt "#30114"
+msgid "Connection test in progress"
+msgstr ""
+
+msgctxt "#30115"
+msgid "With FTP the password and the favourites travel unencrypted. Use FTPS instead?"
+msgstr ""
+
+msgctxt "#30116"
+msgid "The connection works: FTPS is now in use"
+msgstr ""
+
+# Backup settings
+
+msgctxt "#30120"
+msgid "Backup"
+msgstr ""
+
+msgctxt "#30121"
+msgid "Keep the backups in"
+msgstr ""
+
+msgctxt "#30122"
+msgid "Once the destination is chosen, a backup is made every day when Kodi starts or the addon is used. The last 5 of this device are kept."
+msgstr ""
+
+msgctxt "#30123"
+msgid "Folder (device, Samba, NFS)"
+msgstr ""
+
+msgctxt "#30124"
+msgid "FTP (not encrypted)"
+msgstr ""
+
+msgctxt "#30125"
+msgid "FTPS"
+msgstr ""
+
+msgctxt "#30126"
+msgid "Folder"
+msgstr ""
+
+msgctxt "#30127"
+msgid "Server"
+msgstr ""
+
+msgctxt "#30128"
+msgid "Port"
+msgstr ""
+
+msgctxt "#30129"
+msgid "User name"
+msgstr ""
+
+msgctxt "#30130"
+msgid "Password"
+msgstr ""
+
+msgctxt "#30131"
+msgid "Folder on the server"
+msgstr ""
+
+msgctxt "#30132"
+msgid "Check the certificate of the server"
+msgstr ""
+
+msgctxt "#30133"
+msgid "Turn it off only for a server of yours with a self-signed certificate."
+msgstr ""
+
+# Backup errors
+
+msgctxt "#30140"
+msgid "Choose where to keep the backups in the settings"
+msgstr ""
+
+msgctxt "#30141"
+msgid "The backup folder or server cannot be reached"
+msgstr ""
+
+msgctxt "#30142"
+msgid "Wrong user name or password"
+msgstr ""
+
+msgctxt "#30143"
+msgid "The certificate of the server is not trusted"
+msgstr ""
+
+msgctxt "#30144"
+msgid "The server does not support FTPS"
+msgstr ""
+
+msgctxt "#30145"
+msgid "The backup folder or server refused the operation"
+msgstr ""
+
+msgctxt "#30146"
+msgid "This backup no longer exists"
+msgstr ""
+
+msgctxt "#30147"
+msgid "This file is not a valid backup: nothing was changed"
+msgstr ""
+
+msgctxt "#30148"
+msgid "The files of the addon cannot be written"
+msgstr ""

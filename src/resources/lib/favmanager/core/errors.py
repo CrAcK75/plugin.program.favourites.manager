@@ -18,6 +18,15 @@ class ErrorCode(Enum):
     INVALID_MOVE = "invalid_move"
     IMAGE_UNREADABLE = "image_unreadable"
     KODI_FAVOURITES_UNREADABLE = "kodi_favourites_unreadable"
+    REMOTE_NOT_CONFIGURED = "remote_not_configured"
+    REMOTE_UNREACHABLE = "remote_unreachable"
+    REMOTE_LOGIN = "remote_login"
+    REMOTE_CERTIFICATE = "remote_certificate"
+    REMOTE_NO_TLS = "remote_no_tls"
+    REMOTE_REFUSED = "remote_refused"
+    REMOTE_FILE_MISSING = "remote_file_missing"
+    BACKUP_INVALID = "backup_invalid"
+    BACKUP_NOT_SAVED = "backup_not_saved"
 
 
 class AddonError(Exception):
