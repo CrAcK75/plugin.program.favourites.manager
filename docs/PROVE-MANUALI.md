@@ -8,7 +8,7 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 2 | Creazione di una cartella e di una sottocartella | Compaiono nell'elenco e si aprono | | |
 | 3 | Aggiunta dal menu contestuale di un video | Il preferito compare nella cartella scelta | | |
 | 4 | Aggiunta di un album | Il preferito compare nella cartella scelta | | |
-| 5 | Aggiunta di una cartella di un add-on | Il preferito compare nella sezione dell'add-on | | |
+| 5 | Aggiunta di una cartella di un add-on | Viene chiesta la cartella e il preferito compare nella sezione dell'add-on | | |
 | 6 | Aggiunta di un canale TV | Il preferito compare nella cartella scelta | | |
 | 7 | Aggiunta di uno script | Il preferito compare nella cartella scelta | | |
 | 8 | Aggiunta di una voce della finestra Preferiti | Il preferito compare nella cartella scelta | | |
@@ -46,9 +46,9 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 40 | Ripristino di un preferito la cui cartella è nel cestino | Compare nella cartella principale | | |
 | 41 | "Elimina più elementi..." | Una sola conferma con il numero totale | | |
 | 42 | "Svuota il cestino" ed eliminazione definitiva | Chiedono conferma; la voce Cestino sparisce quando è vuoto | | |
-| 43 | Aggiunta da due add-on diversi | Due sezioni con nome e icona degli add-on, senza domande | | |
+| 43 | Aggiunta da due add-on diversi | Due sezioni con nome e icona degli add-on; ogni volta viene chiesta la cartella | | |
 | 44 | Sezione rinominata e spostata, poi nuova aggiunta | L'elemento entra nella stessa sezione | | |
-| 45 | Sezione con sottocartelle | Si sceglie fra sezione, sottocartelle e "Altra cartella..." | | |
+| 45 | Sezione con sottocartelle | Si sceglie fra sottocartelle, "Nuova cartella..." e "Salva qui"; una cartella con sottocartelle si apre | | |
 | 46 | Sezione nascosta o nel cestino, poi nuova aggiunta | La sezione torna visibile | | |
 | 47 | Widget con `plugin://plugin.program.favourites.manager/addon/<id>` prima e dopo la prima aggiunta | Prima vuoto senza errori, poi con il contenuto | | |
 | 48 | Aggiornamento da una versione con i preferiti già salvati | Tutti i preferiti restano al loro posto | | |
@@ -67,3 +67,12 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 61 | Modifica della destinazione con Kodi aperto | La sincronizzazione usa subito quella nuova | | |
 | 62 | Pagina dell'add-on aperta mentre arrivano modifiche | L'elenco si aggiorna da solo; le pagine degli altri add-on non cambiano | | |
 | 63 | Password sbagliata, preferiti con credenziali nell'indirizzo | Nessuna credenziale in `kodi.log` | | |
+| 64 | Aggiornamento da `2.0.0~beta1` a `2.0.0~beta2` | Kodi propone l'aggiornamento e i preferiti restano | | |
+| 65 | "Aggiungi a Favourites Manager" su una voce con la proprietà `favourites.folders`, da una pagina dell'add-on, dalla stessa pagina riaperta e da un widget | Le cartelle proposte sono le prime dell'elenco, con la prima selezionata | | |
+| 66 | Scelta di una cartella proposta, poi seconda aggiunta | La cartella si crea alla prima scelta e poi compare una volta sola | | |
+| 67 | Cartella proposta rinominata, nascosta o nel cestino, poi nuova aggiunta | Compare con il nome attuale; se era nascosta torna visibile, se era nel cestino torna vuota | | |
+| 68 | "Nuova cartella..." nella sezione e in una sua sottocartella | La cartella si crea nel livello in cui ci si trova e contiene il preferito | | |
+| 69 | Annullamento in ogni elenco e nella tastiera, anche alla prima aggiunta da un add-on | Non restano sezione, cartelle o preferiti | | |
+| 70 | Voce di un add-on senza la proprietà o con un valore errato | L'elenco non ha cartelle proposte; nessun errore e nessun valore in `kodi.log` | | |
+| 71 | Copia e spostamento da Preferiti di Kodi di una voce di un add-on | Viene chiesta la cartella della sezione, senza proposte | | |
+| 72 | Stessa cartella proposta scelta su due dispositivi, poi sincronizzazione | Resta una sola cartella con i preferiti di entrambi | | |

@@ -2,18 +2,18 @@
 
 **Add-on Kodi in Python che tiene i preferiti in cartelle e sottocartelle.**
 
-Versione 2.0.0~beta1, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1.
+Versione 2.0.0~beta2, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1.
 
 ## Funzioni
 
 - **Cartelle** e sottocartelle, ciascuna con icona, sfondo, colore, descrizione e ordinamento manuale o alfabetico.
 - **Preferiti** di ogni tipo: video, musica, immagini, cartelle di add-on, canali TV, script, app Android.
-- **Menu contestuale** di Kodi "Aggiungi a Favourites Manager", con scelta (o creazione) della cartella per ciò che non arriva da un add-on.
+- **Menu contestuale** di Kodi "Aggiungi a Favourites Manager", con scelta o creazione della cartella.
 - **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, nascondi, elimina, elimina più elementi.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
 - **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP e FTPS, a mano e una volta al giorno.
-- **Sezioni per add-on**: ciò che si aggiunge da un add-on entra nella sua cartella.
+- **Sezioni per add-on**: ciò che si aggiunge da un add-on entra nella sua cartella, nella sottocartella che si sceglie; gli add-on possono proporne.
 - **Nascosti**: "Nascondi" e "Scegli cosa mostrare...".
 - **Cestino**: gli elementi eliminati restano 30 giorni e si possono ripristinare.
 - **Sincronizzazione** facoltativa fra dispositivi, attraverso la stessa destinazione dei backup.
@@ -96,11 +96,49 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 
 ## Sezioni, nascosti e cestino
 
-**Sezioni.** L'origine di un preferito si ricava dall'URL `plugin://<id>/` del comando. La cartella della sezione viene creata alla prima aggiunta, con nome e icona dell'add-on; il suo id è ricavato dall'id dell'add-on, quindi resta la sezione anche se viene rinominata o spostata. Se ha sottocartelle si sceglie dove mettere l'elemento, con "Altra cartella..." per il resto. Per un add-on non installato il nome è ricavato dall'id e l'icona è quella standard. I preferiti già presenti non si spostano. Una sezione nascosta torna visibile alla prima aggiunta; una sezione nel cestino torna vuota e il vecchio contenuto resta nel cestino.
+**Sezioni.** L'origine di un preferito si ricava dall'URL `plugin://<id>/` del comando. La cartella della sezione viene creata alla prima aggiunta, con nome e icona dell'add-on; il suo id è ricavato dall'id dell'add-on, quindi resta la sezione anche se viene rinominata o spostata. Per un add-on non installato il nome è ricavato dall'id e l'icona è quella standard. I preferiti già presenti non si spostano. Una sezione nascosta torna visibile alla prima aggiunta; una sezione nel cestino torna vuota e il vecchio contenuto resta nel cestino.
+
+**Scelta della cartella.** Ogni aggiunta da un add-on chiede dove mettere l'elemento, con queste voci:
+
+1. le cartelle proposte dall'add-on, la prima già selezionata;
+2. le altre sottocartelle della sezione;
+3. *Nuova cartella...*, che crea una cartella nel livello in cui ci si trova; con il nome di una voce già in elenco si usa quella;
+4. *Salva qui*.
+
+Una cartella con sottocartelle si apre e mostra le stesse voci, senza proposte. Sezione e cartelle si creano solo insieme al preferito: annullando non resta nulla. Per mettere un preferito fuori dalla sezione si usa *Sposta in...*. Ciò che non arriva da un add-on (file, libreria, canali TV) si può mettere in qualsiasi cartella.
 
 **Nascosti.** Gli elementi nascosti spariscono da pagine e widget. Nascondere una cartella nasconde il contenuto senza cambiarlo. "Scegli cosa mostrare..." li riporta.
 
 **Cestino.** Gli elementi eliminati restano 30 giorni; la pulizia avviene all'avvio di Kodi e all'apertura del cestino. Il ripristino rimette l'elemento al suo posto, o nella cartella principale se la sua cartella è ancora nel cestino. La voce Cestino compare solo se il cestino contiene qualcosa.
+
+## Cartelle proposte dagli add-on
+
+Un add-on propone le cartelle per una sua voce con la proprietà `favourites.folders` del `ListItem`, un testo JSON. Nome e formato sono **stabili**.
+
+```python
+item.setProperty("favourites.folders", '[{"id": "docs", "name": "Documentari"}, {"id": "kids", "name": "Bambini"}]')
+```
+
+| Campo | Contenuto |
+|---|---|
+| `id` | testo stabile, uguale in ogni lingua; al massimo 64 caratteri |
+| `name` | nome già tradotto, usato solo quando la cartella viene creata; al massimo 100 caratteri |
+
+La prima cartella è quella consigliata. Si leggono al massimo 20 cartelle e 8192 caratteri; ciò che non è valido viene ignorato, senza errori per l'utente e senza scrivere il valore nel log. Favourites Manager non conosce gli add-on né le loro categorie.
+
+L'id della cartella è `uuid5(<id della sezione>, id)`, quindi è la stessa su ogni dispositivo:
+
+| Stato della cartella proposta | Comportamento |
+|---|---|
+| non esiste | si crea nella sezione quando viene scelta |
+| esiste, anche rinominata | compare una volta sola, con il nome attuale |
+| spostata in un'altra cartella visibile | si usa dov'è; la voce mostra il percorso |
+| nascosta | se viene scelta torna visibile, con il suo contenuto |
+| nel cestino | se viene scelta torna vuota; il vecchio contenuto resta nel cestino |
+| dentro una cartella nascosta o nel cestino | se viene scelta torna nella sezione |
+| non visibile, ma la sezione ha una cartella con lo stesso nome | si usa quella cartella |
+
+Due cartelle con lo stesso nome nello stesso livello compaiono una volta sola nella scelta; quella proposta ha la precedenza.
 
 ## Backup e ripristino
 
@@ -206,7 +244,7 @@ Favourites Manager si installa e si aggiorna in Kodi dai repository di World Liv
 
 | Versione in `src/addon.xml` | Tag | Cartelle del sito |
 |---|---|---|
-| `2.0.0~beta1` | `v2.0.0-beta1` | `repo_dev/` (canale beta) |
+| `2.0.0~beta2` | `v2.0.0-beta2` | `repo_dev/` (canale beta) |
 | `2.0.0` | `v2.0.0` | `repo/` (canale ufficiale) e `repo_dev/` |
 
 Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza solo nel repository dell'add-on che la richiede: World Live TV 2 beta e WLTV Ext leggono `repo_dev/`. Se `repo_dev/` contiene già una versione più nuova, quel canale resta com'è.
@@ -217,13 +255,13 @@ Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza
 2. Creare il tag sul commit corrente:
 
    ```powershell
-   git tag v2.0.0-beta1
+   git tag v2.0.0-beta2
    ```
 
 3. Fare il push di ramo e tag insieme:
 
    ```powershell
-   git push --atomic origin develop v2.0.0-beta1
+   git push --atomic origin develop v2.0.0-beta2
    ```
 
 4. In *Actions > Publish* attendere l'esito verde, poi controllare che `https://worldlivetv.github.io/repo_dev/addons.xml` (`repo/` per le stabili) contenga la versione. GitHub Pages impiega circa un minuto.
@@ -270,7 +308,7 @@ Serve solo se la Action non è disponibile. Nella stessa cartella di questo repo
    ```
 
    ```powershell
-   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta1"
+   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta2"
    ```
 
    ```powershell
