@@ -1,6 +1,7 @@
 """Build tool for the Favourites Manager Kodi addon.
 
-Packages the addon sources (``src/``) into a zip file or deploys them to the Kodi addons folder.
+Packages the addon sources (``src/``) into a zip file, deploys them to the Kodi addons folder or publishes a version in
+a clone of the World Live TV site.
 Only the Python standard library is used, so the script runs on Python 3.8 and later.
 """
 
@@ -15,6 +16,9 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 from typing import Iterator
+
+# Running as a script makes this module "__main__": the publishing modules, which import "build", must find this one.
+sys.modules.setdefault("build", sys.modules[__name__])
 
 ADDON_ID = "plugin.program.favourites.manager"
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -138,14 +142,25 @@ def build_parser() -> argparse.ArgumentParser:
     """
     parser = argparse.ArgumentParser(
         prog="build.py",
-        description="Package the addon into a zip file or deploy it to Kodi.",
+        description="Package the addon into a zip file, deploy it to Kodi or publish it in the World Live TV site.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
             "  python tools/build.py --zip\n"
             "  python tools/build.py --zip --output-dir release\n"
             "  python tools/build.py --deploy\n"
-            "  python tools/build.py --deploy --kodi-addons-dir D:\\Kodi\\addons"
+            "  python tools/build.py --deploy --kodi-addons-dir D:\\Kodi\\addons\n"
+            "  python tools/build.py publish --pages-dir ..\\WorldLiveTV.github.io --dry-run\n"
+            "  python tools/build.py publish --pages-dir ..\\WorldLiveTV.github.io"
+        ),
+    )
+    parser.add_argument(
+        "command",
+        nargs="?",
+        choices=["publish"],
+        help=(
+            "publish: build the zip and update a clone of the site, a beta in repo_dev/, a stable version in repo/ and "
+            "repo_dev/; the version must be tagged; never commits nor pushes (default: none)"
         ),
     )
     parser.add_argument(
@@ -170,6 +185,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Kodi addons folder used by --deploy (default: %%APPDATA%%\\Kodi\\addons)",
     )
+    parser.add_argument(
+        "--pages-dir",
+        type=Path,
+        default=None,
+        help="with publish: clone of the GitHub Pages site (required)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="with publish: list the changes of the site without writing them (default: off)",
+    )
     return parser
 
 
@@ -184,10 +210,18 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = build_parser()
     args = parser.parse_args(argv)
-    if not (args.zip or args.deploy):
+    if args.command and (args.zip or args.deploy or not args.pages_dir):
+        parser.error("publish needs --pages-dir and does not go with --zip or --deploy")
+    if not args.command and (args.pages_dir or args.dry_run):
+        parser.error("--pages-dir and --dry-run need publish")
+    if not (args.command or args.zip or args.deploy):
         parser.print_help()
         return 2
     try:
+        if args.command:
+            import publish_addon  # noqa: PLC0415 - loaded only by the publish command
+
+            publish_addon.publish(args.pages_dir, args.output_dir, args.dry_run)
         if args.zip:
             print(f"Created {make_zip(args.output_dir)}")
         if args.deploy:
