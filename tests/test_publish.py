@@ -5,10 +5,12 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import os
+import re
 import sys
 import zipfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 import pytest
@@ -25,7 +27,7 @@ if not WLTV_ROOT.is_dir():
     pytest.skip(f"The World Live TV 2 checkout is missing: {WLTV_ROOT}", allow_module_level=True)
 
 import publish_addon  # noqa: E402 - needs the checkout of World Live TV 2
-from wltv_tools import wltv_publish  # noqa: E402 - needs the checkout of World Live TV 2
+from wltv_tools import wltv_build, wltv_publish  # noqa: E402 - needs the checkout of World Live TV 2
 
 
 def _load_git_repo() -> Any:
@@ -292,6 +294,18 @@ def test_wrong_command_line_is_refused(arguments: list[str]) -> None:
         build.main(arguments)
 
     assert raised.value.code == 2
+
+
+def test_workflow_checks_out_the_site_and_the_tools_where_they_are_expected() -> None:
+    """The Action uses the site of World Live TV 2, and its checkout next to that of this addon."""
+    workflow = (REPO_ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
+    checkouts = dict(re.findall(r"repository: (\S+)\n\s+ref: \S+\n\s+path: (\S+)", workflow))
+    host = urlsplit(wltv_build.read_site_url()).hostname or ""
+
+    assert {name.lower(): path for name, path in checkouts.items()} == {
+        f"{host.split('.')[0]}/{host}": "pages",
+        f"{host.split('.')[0]}/{WLTV_ID}": WLTV_ID,
+    }
 
 
 def test_tools_of_world_live_tv_do_not_replace_those_of_the_addon() -> None:
