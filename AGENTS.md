@@ -4,7 +4,7 @@ Rules for AI assistants that modify this Kodi addon (Python). Developer document
 
 ## What this project is
 
-Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the tools that build and publish it in `tools/`. The checks to run by hand in Kodi are in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md). It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
+Kodi addon that keeps the favourites in folders and subfolders. One package for Kodi 21 (Omega) and 22 (Piers). The addon is in `src/`, the tests in `tests/`, the tools that build and publish it in `tools/`, the publish Action in `.github/workflows/publish.yml`. The checks to run by hand in Kodi are in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md). It is not a .NET project: of the global instructions only the rules that are not specific to .NET apply.
 
 Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
@@ -46,7 +46,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 25. The id of the section of an addon comes from `model/section.py` and is the same on every device: never change its namespace nor use a random id, and find a section by its id, never by its name.
 26. Never name an addon in the code to give it a special treatment: the origin of a favourite is the id in its `plugin://` URL.
 27. Take the icons of the addon only from `kodi/icons.py`; an image chosen by the user always wins.
-28. Publication (`tools/build.py publish`): run it on the real clone of the site only when the user asks for it, otherwise use a temporary copy. Never create tags, never commit nor push the site. A beta goes to `repo_dev/`, a stable version to `repo/` and `repo_dev/`: Kodi looks for a dependency only in the channel of the addon that requires it.
+28. Publication: the Action publishes when a `v*` tag is pushed, so never create nor push tags. Run `tools/build.py publish` on the real clone of the site only when the user asks for it, otherwise use a temporary copy; the tool never commits nor pushes the site, only the Action does. In the Action keep the checkout of World Live TV 2 next to that of this addon, and take the keys only from the secrets `PAGES_DEPLOY_KEY` and `WLTV_DEPLOY_KEY`. A beta goes to `repo_dev/`, a stable version to `repo/` and `repo_dev/`: Kodi looks for a dependency only in the channel of the addon that requires it.
 29. The tools use only the standard library. Import the publishing tools of World Live TV 2 (`../plugin.video.wltv/tools`) only in `tools/wltv_tools.py`, never copy them, and never change that repository from here. The addon in `src/` never depends on it.
 30. The rules of the merge are only in `model/merge.py`: field by field against the last common version, a change wins over a deletion, and without a common version nothing is removed. Never decide by the clock what the base can tell.
 31. `remote/synchronizer.py` writes in this order: images, shared document, library, base. Keep it: an interruption at any point must lose nothing (`tests/test_synchronizer.py`). Read the shared document again just before and just after writing it, and never treat a failed reading as a missing document.
