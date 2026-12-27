@@ -61,6 +61,19 @@ def test_addon_xml_describes_the_addon() -> None:
     assert addon.findtext("extension[@point='xbmc.addon.metadata']/license") == "GPL-3.0-or-later"
 
 
+def test_addon_xml_is_ready_for_the_public() -> None:
+    """The page of the addon in Kodi has texts in both languages, the contacts and the news of this version."""
+    addon = ET.parse(SOURCE_DIR / "addon.xml").getroot()
+    metadata = addon.find("extension[@point='xbmc.addon.metadata']")
+
+    assert metadata is not None
+    for name in ("summary", "description"):
+        assert [entry.get("lang") for entry in metadata.findall(name) if entry.text] == ["en_GB", "it_IT"]
+    assert metadata.findtext("forum") == "https://t.me/worldlivetv"
+    assert metadata.findtext("website") == "https://worldlivetv.github.io/"
+    assert (metadata.findtext("news") or "").split()[0] == f"v{addon.get('version')}"
+
+
 def test_addon_xml_images_exist() -> None:
     """The images declared as assets are in the addon."""
     assets = list(ET.parse(SOURCE_DIR / "addon.xml").getroot().iterfind("extension/assets/*"))

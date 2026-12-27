@@ -21,10 +21,12 @@
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Organize your favourites in folders</summary>
     <summary lang="it_IT">Organizza i preferiti in cartelle</summary>
-    <description lang="en_GB">Keep your favourites in folders and subfolders instead of a single long list. Every folder and favourite can have its own icon, background, colour and description, and every folder can be used as a widget of the skin.</description>
-    <description lang="it_IT">Tieni i preferiti in cartelle e sottocartelle invece che in un unico lungo elenco. Ogni cartella e ogni preferito può avere icona, sfondo, colore e descrizione, e ogni cartella si può usare come widget della skin.</description>
+    <description lang="en_GB">Keep your favourites in folders and subfolders instead of a single long list. Every folder and favourite can have its own icon, background, colour and description, and every folder can be used as a widget of the skin. What you add from an add-on goes into the section of that add-on. Hide what you do not need, restore what you delete by mistake, and back up everything on the device or on Samba, NFS, FTP and FTPS.</description>
+    <description lang="it_IT">Tieni i preferiti in cartelle e sottocartelle invece che in un unico lungo elenco. Ogni cartella e ogni preferito può avere icona, sfondo, colore e descrizione, e ogni cartella si può usare come widget della skin. Ciò che aggiungi da un add-on entra nella sezione di quell'add-on. Nascondi ciò che non ti serve, ripristina ciò che elimini per sbaglio e salva tutto sul dispositivo o su Samba, NFS, FTP e FTPS.</description>
     <platform>all</platform>
     <license>GPL-3.0-or-later</license>
+    <forum>https://t.me/worldlivetv</forum>
+    <website>https://worldlivetv.github.io/</website>
     <assets>
       <icon>resources/images/icon.png</icon>
       <fanart>resources/images/fanart.jpg</fanart>
