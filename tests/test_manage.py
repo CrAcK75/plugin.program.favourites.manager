@@ -124,8 +124,8 @@ def test_change_sort_saves_the_choice(kodi: FakeKodi, ids: dict[str, str]) -> No
 @pytest.mark.parametrize(
     ("key", "question"),
     [
-        ("folder", 'Delete the folder "folder" and everything inside it (items: 1)?'),
-        ("first", 'Delete "first"?'),
+        ("folder", 'Move the folder "folder" and everything inside it (items: 1) to the trash?'),
+        ("first", 'Move "first" to the trash?'),
     ],
 )
 def test_delete_asks_with_the_number_of_items(kodi: FakeKodi, ids: dict[str, str], key: str, question: str) -> None:
@@ -137,6 +137,31 @@ def test_delete_asks_with_the_number_of_items(kodi: FakeKodi, ids: dict[str, str
     assert kodi.questions == [question]
     assert library_store().load().is_trashed(ids[key])
     assert kodi.builtins == REFRESH
+
+
+def test_delete_many_deletes_the_chosen_items_and_counts_their_content(kodi: FakeKodi, ids: dict[str, str]) -> None:
+    """One confirmation for everything."""
+    kodi.multiple_choices.append([0, 2])
+    kodi.confirms.append(True)
+
+    manage.delete_many(REQUEST, ROOT_ID)
+
+    assert kodi.shown_choices == [["folder", "first", "second"]]
+    assert kodi.questions == ["Move the chosen items to the trash (items: 3)?"]
+    assert names() == ["first"]
+    assert kodi.builtins == REFRESH
+
+
+@pytest.mark.parametrize("answer", [None, [], [0]])
+def test_delete_many_cancelled_changes_nothing(kodi: FakeKodi, ids: dict[str, str], answer: list[int] | None) -> None:
+    """The list, an empty choice and the confirmation can stop it."""
+    kodi.multiple_choices.append(answer)
+    kodi.confirms.append(False)
+
+    manage.delete_many(REQUEST, ROOT_ID)
+
+    assert names() == ["folder", "first", "second"]
+    assert kodi.builtins == []
 
 
 @pytest.mark.parametrize(

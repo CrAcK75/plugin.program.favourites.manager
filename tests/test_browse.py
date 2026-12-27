@@ -99,6 +99,15 @@ def test_commands_are_hidden_in_widgets_and_by_the_setting(kodi: FakeKodi) -> No
     assert kodi.labels() == ["Folder", "Film"]
 
 
+def test_delete_many_acts_on_the_folder_of_the_item(kodi: FakeKodi) -> None:
+    """The last entry of the menu lists the siblings."""
+    fill()
+
+    show()
+
+    assert kodi.entries[1].item.menu[-1] == ("Delete several...", f"RunPlugin({BASE}/delete-many/root)")
+
+
 def menu_routes(kodi: FakeKodi, index: int) -> list[str]:
     """Return the routes of the context menu of an entry."""
     return [command.split(BASE)[1].split("/")[1] for _, command in kodi.entries[index].item.menu]
@@ -122,15 +131,27 @@ def test_item_menus_follow_the_kind_and_the_sort_order(kodi: FakeKodi) -> None:
         "choose",
         "hide",
         "delete",
+        "delete-many",
     ]
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "up", "down", "position", "appearance", "hide", "delete"]
+    assert menu_routes(kodi, 1) == [
+        "rename",
+        "move",
+        "copy",
+        "up",
+        "down",
+        "position",
+        "appearance",
+        "hide",
+        "delete",
+        "delete-many",
+    ]
 
     with library_store().edit() as library:
         library.update(ROOT_ID, sort=SortMode.NAME)
     kodi.entries.clear()
     show()
 
-    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "hide", "delete"]
+    assert menu_routes(kodi, 1) == ["rename", "move", "copy", "appearance", "hide", "delete", "delete-many"]
     assert kodi.entries[0].item.menu[0][0] == "Rename..."
 
 

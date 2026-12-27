@@ -47,6 +47,7 @@ def build_router() -> Router:
     router.add("/hide/<item_id>", visibility.hide)
     router.add("/choose/<item_id>", visibility.choose_shown)
     router.add("/delete/<item_id>", manage.delete)
+    router.add("/delete-many/<item_id>", manage.delete_many)
     router.add("/trash", trash.show_trash)
     router.add("/trash/open/<item_id>", trash.open_trashed)
     router.add("/trash/restore", trash.restore_many)
@@ -113,6 +114,7 @@ def run_context(item: xbmcgui.ListItem, window_id: int) -> None:
 
 
 def run_service() -> None:
-    """Make the daily backup when Kodi starts, once the network had time to connect."""
+    """Clean the trash and make the daily backup when Kodi starts, once the network had time to connect."""
     if not xbmc.Monitor().waitForAbort(SERVICE_DELAY_SECONDS):
+        trash.purge_expired()
         backup.start_daily_backup()

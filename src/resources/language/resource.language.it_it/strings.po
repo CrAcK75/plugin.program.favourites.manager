@@ -124,12 +124,12 @@ msgid "Remove"
 msgstr "Rimuovi"
 
 msgctxt "#30040"
-msgid "Delete \"{}\"?"
-msgstr "Eliminare \"{}\"?"
+msgid "Move \"{}\" to the trash?"
+msgstr "Spostare \"{}\" nel cestino?"
 
 msgctxt "#30041"
-msgid "Delete the folder \"{}\" and everything inside it (items: {})?"
-msgstr "Eliminare la cartella \"{}\" e tutto il suo contenuto (elementi: {})?"
+msgid "Move the folder \"{}\" and everything inside it (items: {}) to the trash?"
+msgstr "Spostare nel cestino la cartella \"{}\" e tutto il suo contenuto (elementi: {})?"
 
 msgctxt "#30042"
 msgid "Added to \"{}\""

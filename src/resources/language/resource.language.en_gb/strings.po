@@ -124,11 +124,11 @@ msgid "Remove"
 msgstr ""
 
 msgctxt "#30040"
-msgid "Delete \"{}\"?"
+msgid "Move \"{}\" to the trash?"
 msgstr ""
 
 msgctxt "#30041"
-msgid "Delete the folder \"{}\" and everything inside it (items: {})?"
+msgid "Move the folder \"{}\" and everything inside it (items: {}) to the trash?"
 msgstr ""
 
 msgctxt "#30042"

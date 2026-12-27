@@ -71,7 +71,8 @@ def item_menu(item: Item, folder: Item) -> list[tuple[str, str]]:
     if item.is_folder:
         actions += [(strings.CHANGE_SORT, "sort"), (strings.CHOOSE_SHOWN, "choose")]
     actions += [(strings.HIDE, "hide"), (strings.DELETE, "delete")]
-    return [_menu_entry(label, f"/{route}/{item.id}") for label, route in actions]
+    menu = [_menu_entry(label, f"/{route}/{item.id}") for label, route in actions]
+    return [*menu, _menu_entry(strings.DELETE_MANY, f"/delete-many/{folder.id}")]
 
 
 def commands(library: Library, folder: Item) -> list[ListEntry]:

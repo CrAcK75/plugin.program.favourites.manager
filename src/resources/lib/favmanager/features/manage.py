@@ -108,7 +108,7 @@ def change_sort(request: Request, item_id: str) -> None:
 
 
 def delete(request: Request, item_id: str) -> None:
-    """Delete an item after a confirmation."""
+    """Move an item to the trash after a confirmation."""
     library = library_store().load()
     item = library.get(item_id)
     count = len(library.descendants(item_id))
@@ -120,6 +120,24 @@ def delete(request: Request, item_id: str) -> None:
         return
     with library_store().edit() as edited:
         edited.delete(item_id)
+    refresh()
+
+
+def delete_many(request: Request, item_id: str) -> None:
+    """Ask which items of a folder to delete, then delete them after a confirmation."""
+    library = library_store().load()
+    items = library.shown_children(item_id)
+    chosen = dialogs.choose_many(addon.get_string(strings.DELETE_MANY), [item.name for item in items])
+    if not chosen:
+        return
+    wanted = [items[index].id for index in chosen]
+    count = sum(1 + len(library.descendants(wanted_id)) for wanted_id in wanted)
+    if not dialogs.confirm(addon.get_string(strings.CONFIRM_DELETE_MANY).format(count)):
+        return
+    with library_store().edit() as edited:
+        for item in edited.children(item_id):
+            if item.id in wanted:
+                edited.delete(item.id)
     refresh()
 
 
