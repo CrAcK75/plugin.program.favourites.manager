@@ -33,6 +33,7 @@
     <Content Include="resources\images\kodi-favourites.png" />
     <Content Include="resources\images\new-folder.png" />
     <Content Include="resources\images\settings.png" />
+    <Content Include="resources\images\sync.png" />
     <Content Include="resources\images\trash.png" />
     <Content Include="resources\language\resource.language.en_gb\strings.po" />
     <Content Include="resources\language\resource.language.it_it\strings.po" />

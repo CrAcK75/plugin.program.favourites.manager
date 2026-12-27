@@ -99,6 +99,8 @@ def commands(library: Library, folder: Item) -> list[ListEntry]:
         result.append(
             ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, icons.KODI_FAVOURITES)
         )
+        if addon.sync_enabled():
+            result.append(ListEntry(addon.get_string(strings.SYNC_NOW), url_for("/sync"), False, icons.SYNC))
         if library.trash():
             result.append(ListEntry(addon.get_string(strings.TRASH), url_for("/trash"), True, icons.TRASH))
         result.append(ListEntry(addon.get_string(strings.SETTINGS), url_for("/settings"), False, icons.SETTINGS))
