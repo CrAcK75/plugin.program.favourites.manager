@@ -130,6 +130,18 @@ def test_daily_backup_shows_only_the_first_failure(kodi: FakeKodi, share: FakeVf
     assert not any("secret" in line for line in kodi.log)
 
 
+def test_backup_deletes_the_remains_of_an_interrupted_one(kodi: FakeKodi, share: FakeVfs, clock: type[Clock]) -> None:
+    """The incomplete file stays only for one day."""
+    backup_now(Request("/backup"))
+    (name,) = files(share)
+    (share.root / name).rename(share.root / f"{name}.0123abcd.part")
+    clock.moment += timedelta(days=2)
+    backup_now(Request("/backup"))
+
+    assert len(files(share)) == 1
+    assert files(share)[0].endswith(".zip")
+
+
 def test_daily_backup_already_running(kodi: FakeKodi, share: FakeVfs) -> None:
     """Two scripts never make the same backup."""
     with exclusive_lock(addon.profile_dir() / LOCK_FILE, timeout=0):

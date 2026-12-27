@@ -10,7 +10,13 @@ import pytest
 from resources.lib.favmanager.model.item import ROOT_ID
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.storage.backup_archive import BackupArchive
-from resources.lib.favmanager.storage.backup_name import backup_name, exists_for_day, outdated, parse_backups
+from resources.lib.favmanager.storage.backup_name import (
+    abandoned_partials,
+    backup_name,
+    exists_for_day,
+    outdated,
+    parse_backups,
+)
 from resources.lib.favmanager.storage.backup_state import STATE_FILE, BackupState
 from resources.lib.favmanager.storage.image_store import ImageStore
 from resources.lib.favmanager.storage.safety_copies import KEPT_COPIES, SafetyCopies
@@ -52,6 +58,15 @@ def test_outdated_counts_only_the_device() -> None:
     other = [backup_name("a", OTHER, NOW - timedelta(days=100 + day)) for day in range(7)]
 
     assert [backup.name for backup in outdated(parse_backups(mine + other), MINE, 5)] == mine[5:]
+
+
+def test_abandoned_partials_are_old_and_of_the_device() -> None:
+    """A backup in progress and the files of the others stay."""
+    old, new = (backup_name("a", MINE, NOW - timedelta(days=days)) for days in (2, 0))
+    other = backup_name("a", OTHER, NOW - timedelta(days=2))
+    names = [old, f"{old}.part", f"{old}.0123abcd.part", f"{new}.0123abcd.part", f"{other}.part", "x.zip.part"]
+
+    assert abandoned_partials(names, MINE, NOW) == names[1:3]
 
 
 def test_exists_for_day_checks_device_and_day() -> None:

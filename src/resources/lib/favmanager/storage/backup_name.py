@@ -6,13 +6,14 @@ import re
 import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 PREFIX = "favourites-manager"
 STAMP_FORMAT = "%Y%m%d-%H%M%S"
 MAX_DEVICE_NAME = 40
 DEFAULT_DEVICE_NAME = "kodi"
 _PATTERN = re.compile(PREFIX + r"_([A-Za-z0-9-]{1,40})_([0-9a-f]{8})_(\d{8}-\d{6})\.zip")
+_PARTIAL = re.compile(r"(.+\.zip)(?:\.[0-9a-f]{8})?\.part")
 
 
 @dataclass(frozen=True)
@@ -67,6 +68,26 @@ def outdated(backups: Iterable[BackupFile], device_id: str, keep: int) -> list[B
         The backups to delete.
     """
     return [backup for backup in backups if backup.device_id == device_id][keep:]
+
+
+def abandoned_partials(names: Iterable[str], device_id: str, now: datetime) -> list[str]:
+    """Return the incomplete files that an interrupted backup of a device left more than one day ago.
+
+    Args:
+        names: The names of the files of the folder.
+        device_id: The device; the files of the others are never returned.
+        now: Local time.
+
+    Returns:
+        The names of the files to delete.
+    """
+    result = []
+    for name in names:
+        match = _PARTIAL.fullmatch(name)
+        for backup in parse_backups([match.group(1)] if match else []):
+            if backup.device_id == device_id and backup.moment < now - timedelta(days=1):
+                result.append(name)
+    return result
 
 
 def exists_for_day(backups: Iterable[BackupFile], device_id: str, day: date) -> bool:

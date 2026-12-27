@@ -12,7 +12,7 @@ from collections.abc import Iterator
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.model.item import Item
 from resources.lib.favmanager.model.library import Library
-from resources.lib.favmanager.storage.image_store import MAX_BYTES, PREFIX, ImageStore
+from resources.lib.favmanager.storage.image_store import MAX_BYTES, PREFIX, ImageStore, image_references
 from resources.lib.favmanager.storage.library_json import dump_library, load_items
 
 LIBRARY_ENTRY = "library.json"
@@ -31,11 +31,10 @@ def create_backup(library: Library, images: ImageStore) -> bytes:
     Returns:
         The content of the zip.
     """
-    references = {value for item in library.items() for value in (item.icon, item.fanart) if value.startswith(PREFIX)}
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
         archive.writestr(LIBRARY_ENTRY, dump_library(library), zipfile.ZIP_DEFLATED)
-        for reference in sorted(references):
+        for reference in sorted(image_references(library.items())):
             data = images.read(reference)
             if data is not None:
                 # The images are already compressed.
