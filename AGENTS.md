@@ -21,7 +21,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 1. The author, provider, company and copyright holder of this project is **CrAcK75**. This is the project exception to the default of the global instructions: never write another name in the files of the project.
 2. The project is written from scratch. Never open, copy or translate code, texts, images or skin files of the old Super Favourites addon.
 3. The name Favourites Manager is not translated.
-4. Python 3.8 is the limit of syntax and library (Kodi 21 on Windows embeds it), and the code also runs on 3.14 and later: keep `from __future__ import annotations` (enforced by ruff); no `match`, `dataclass(slots=True)`, `StrEnum`, `removeprefix`, nor runtime-evaluated `X | Y`, `list[...]` or `collections.abc.Callable[...]` (use `typing.Optional`, `typing.Callable`).
+4. Python 3.8 is the limit of syntax and library (Kodi 21 on Windows embeds it), and the code also runs on 3.14 and later: keep `from __future__ import annotations` (enforced by ruff); no `match`, `dataclass(slots=True)`, `StrEnum`, `removeprefix`, nor runtime-evaluated `X | Y`, `list[...]` or `collections.abc.Callable[...]`. In annotations, which the future import leaves unevaluated, write `X | None` and `list[...]` (ruff enforces it); outside annotations use `typing.Optional` and `typing.Callable`.
 5. `model`, `formats`, `storage` and `core` never import `xbmc*` modules nor the `kodi` and `features` packages.
 6. No dependencies on other addons: only `xbmc.python`.
 7. An expected failure is an `AddonError` with an `ErrorCode`; `main.py` is the only place that shows it. Catch precise exception types only. Never use `eval`.
@@ -45,6 +45,7 @@ py -3.15 -m venv .venv
 py -3.8 -m venv .venv\py38
 .venv\py38\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m ruff check src tests tools
+.venv\Scripts\python -m ruff format --check src tests tools
 .venv\Scripts\python -m pyright
 .venv\Scripts\python -m pytest -q
 .venv\py38\Scripts\python -m pytest -q
