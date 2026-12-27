@@ -10,7 +10,7 @@ import re
 import time
 import unicodedata
 import uuid
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import replace
 from typing import Callable
 
@@ -50,6 +50,14 @@ def deleted_at(item: Item) -> int:
     return item.stamps.get("deleted", 0)
 
 
+def _advanced(stamps: Mapping[str, int], names: Iterable[str], now: int) -> dict[str, int]:
+    """Return some stamps with the given names changed now.
+
+    A stamp always grows, even on a device whose clock is late: the last change of a field has the highest one.
+    """
+    return {**stamps, **{name: max(now, stamps.get(name, 0) + 1) for name in names}}
+
+
 def _manual_key(item: Item) -> tuple[str, str]:
     """Return the key of the manual order."""
     return item.position, item.id
@@ -67,11 +75,10 @@ def _restamped(current: Item | None, item: Item, now: int) -> Item:
         The item to store.
     """
     base = current if current is not None and current.kind is item.kind else _DEFAULTS
-    stamps = dict(base.stamps)
-    stamps.update({name: now for name in VALUE_FIELDS if getattr(item, name) != getattr(base, name)})
+    changed = [name for name in VALUE_FIELDS if getattr(item, name) != getattr(base, name)]
     if item.id != ROOT_ID and (base is _DEFAULTS or (item.parent, item.position) != (base.parent, base.position)):
-        stamps[PLACE] = now
-    return replace(item, stamps=stamps)
+        changed.append(PLACE)
+    return replace(item, stamps=_advanced(base.stamps, changed, now))
 
 
 class Library:
@@ -120,13 +127,26 @@ class Library:
             raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
         return self._items[item_id]
 
+    def chain(self, item_id: str) -> list[Item]:
+        """Return an item and the folders above it, root included, even in the trash.
+
+        Raises:
+            AddonError: ``ITEM_NOT_FOUND`` if the id is unknown.
+        """
+        if item_id not in self._items:
+            raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
+        result = [self._items[item_id]]
+        while result[-1].id != ROOT_ID:
+            result.append(self._items[result[-1].parent])
+        return result
+
     def is_trashed(self, item_id: str) -> bool:
         """Tell whether an item is in the trash, raising ``ITEM_NOT_FOUND`` for an unknown id."""
-        return any(item.deleted for item in self._chain(item_id))
+        return any(item.deleted for item in self.chain(item_id))
 
     def is_shown(self, item_id: str) -> bool:
         """Tell whether an item is neither hidden nor in the trash, raising ``ITEM_NOT_FOUND`` for an unknown id."""
-        return not any(item.deleted or item.hidden for item in self._chain(item_id))
+        return not any(item.deleted or item.hidden for item in self.chain(item_id))
 
     def children(self, folder_id: str) -> list[Item]:
         """Return the content of a folder in its sort order.
@@ -406,7 +426,7 @@ class Library:
             AddonError: ``ITEM_NOT_FOUND`` if the id is unknown.
         """
         now = self._clock()
-        item = self._chain(item_id)[0]
+        item = self.chain(item_id)[0]
         if item.deleted:
             item = self._store(item, {"deleted": False}, now, "deleted")
         if self.is_trashed(item_id):
@@ -431,6 +451,14 @@ class Library:
         current = self._items
         self._items = {item.id: _restamped(current.get(item.id), item, now) for item in Library(items).items()}
 
+    def adopt(self, items: Iterable[Item]) -> None:
+        """Make the content equal to other items, stamps included: the result of a synchronization.
+
+        Args:
+            items: The new content. Items that cannot be reached from the root are moved under it.
+        """
+        self._items = {item.id: item for item in Library(items).items()}
+
     def add_missing(self, items: Iterable[Item]) -> int:
         """Add the items that are not present and take out of the trash those that are there; the others do not change.
 
@@ -449,15 +477,6 @@ class Library:
             elif self.is_trashed(item.id):
                 self.restore(item.id)
         return len(missing)
-
-    def _chain(self, item_id: str) -> list[Item]:
-        """Return an item and the folders above it, root included, raising ``ITEM_NOT_FOUND`` for an unknown id."""
-        if item_id not in self._items:
-            raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
-        result = [self._items[item_id]]
-        while result[-1].id != ROOT_ID:
-            result.append(self._items[result[-1].parent])
-        return result
 
     def _folder(self, folder_id: str) -> Item:
         """Return a folder, raising ``ITEM_NOT_FOUND`` for unknown ids and favourites."""
@@ -488,8 +507,7 @@ class Library:
 
     def _store(self, item: Item, changes: dict[str, object], now: int, *stamped: str) -> Item:
         """Save new values of an item and record when the stamped keys changed."""
-        stamps = {**item.stamps, **{name: now for name in stamped}}
-        result = replace(item, stamps=stamps, **changes)  # type: ignore[arg-type]
+        result = replace(item, stamps=_advanced(item.stamps, stamped, now), **changes)  # type: ignore[arg-type]
         self._items[result.id] = result
         return result
 

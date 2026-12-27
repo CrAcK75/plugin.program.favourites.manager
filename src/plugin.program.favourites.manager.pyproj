@@ -65,6 +65,7 @@
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
+    <Compile Include="resources\lib\favmanager\model\merge.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
     <Compile Include="resources\lib\favmanager\model\section.py" />
     <Compile Include="resources\lib\favmanager\remote\ftp_folder.py" />
