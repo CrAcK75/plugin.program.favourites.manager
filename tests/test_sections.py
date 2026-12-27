@@ -103,7 +103,7 @@ def test_renamed_and_moved_section_is_still_found(kodi: FakeKodi) -> None:
 def with_subfolder(kodi: FakeKodi) -> str:
     """Create the section with the shown subfolder "Sub" and a hidden one; return the id of the first."""
     with library_store().edit() as library:
-        library.ensure_section(SECTION, "First TV", "")
+        library.ensure_folder(SECTION, "First TV", "")
         library.move(SECTION, library.add_folder(ROOT_ID, "TV").id)
         sub = library.add_folder(SECTION, "Sub")
         library.update(library.add_folder(SECTION, "hidden").id, hidden=True)
@@ -240,7 +240,7 @@ def test_two_devices_create_the_same_section() -> None:
     """The libraries can be joined without duplicates."""
     first, second = Library(), Library()
     for library in (first, second):
-        library.ensure_section(SECTION, "First TV", "")
+        library.ensure_folder(SECTION, "First TV", "")
 
     assert first.add_missing(second.items()) == 0
 

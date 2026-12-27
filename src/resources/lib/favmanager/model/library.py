@@ -247,22 +247,24 @@ class Library:
         )
         return self.add(item)
 
-    def ensure_section(self, item_id: str, name: str, icon: str) -> Item:
-        """Return the section of an addon ready to receive a favourite: created if missing, and shown.
+    def ensure_folder(self, item_id: str, name: str, icon: str = "", parent: str = ROOT_ID) -> Item:
+        """Return a folder with a known id ready to receive a favourite: created if missing, and shown.
 
-        A section that comes back from the trash is empty: its content stays there. A section inside a folder that is
-        hidden or in the trash moves to the root.
+        A folder that comes back from the trash is empty: its content stays there. A folder inside another one that is
+        hidden or in the trash moves to ``parent``.
 
         Args:
-            item_id: Id of the section.
-            name: Name of a new section.
-            icon: Icon of a new section.
+            item_id: Id of the folder: a section, or a folder proposed by an addon.
+            name: Name of a new folder.
+            icon: Icon of a new folder.
+            parent: The shown folder that receives a new folder.
 
         Returns:
-            The stored section.
+            The stored folder.
         """
         if not self.contains(item_id):
-            return self.add(Item(item_id, Kind.FOLDER, name=name, icon=icon))
+            return self.add(Item(item_id, Kind.FOLDER, parent=parent, name=name, icon=icon))
+        stays = self.is_shown(self._items[item_id].parent)
         if self.is_trashed(item_id):
             now = self._clock()
             for member in self._members(item_id):
@@ -270,7 +272,7 @@ class Library:
                     self._store(member, {"deleted": True}, now, "deleted")
             self.restore(item_id)
         self.update(item_id, hidden=False)
-        return self.get(item_id) if self.is_shown(item_id) else self.move(item_id, ROOT_ID)
+        return self.get(item_id) if stays else self.move(item_id, parent)
 
     def update(self, item_id: str, **changes: object) -> Item:
         """Change the values of an item, stamping only the fields that really change.

@@ -67,7 +67,7 @@ def add_candidate(candidate: Candidate) -> bool:
     is_new_section = folder_id == section and not store.load().contains(section)
     name, icon = section_look(origin) if is_new_section else ("", "")
     with store.edit() as library:
-        folder = library.ensure_section(section, name, icon) if folder_id == section else library.get(folder_id)
+        folder = library.ensure_folder(section, name, icon) if folder_id == section else library.get(folder_id)
         present = library.find_command(folder_id, candidate.command)
         if present is None:
             library.add_favourite(folder_id, candidate.name, candidate.command, candidate.icon, candidate.fanart)

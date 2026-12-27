@@ -402,3 +402,31 @@ def test_adopt_keeps_the_stamps() -> None:
     library.adopt([item])
 
     assert library.items() == [library.get(ROOT_ID), replace(item, parent=ROOT_ID)]
+
+
+def test_ensure_folder_creates_a_folder_and_leaves_a_shown_one_in_its_place() -> None:
+    """The name and the parent are used only to create it."""
+    library = Library()
+    outer = library.add_folder(ROOT_ID, "outer").id
+    library.ensure_folder("known", "Known", "icon.png", outer)
+    other = library.add_folder(ROOT_ID, "other").id
+
+    folder = library.ensure_folder("known", "New name", parent=other)
+
+    assert (folder.name, folder.icon, folder.parent) == ("Known", "icon.png", outer)
+
+
+@pytest.mark.parametrize("field", ["hidden", "deleted"])
+def test_ensure_folder_leaves_a_folder_that_is_not_shown(field: str) -> None:
+    """The folder moves to the given parent, empty when it was in the trash."""
+    library = Library()
+    outer, home = library.add_folder(ROOT_ID, "outer").id, library.add_folder(ROOT_ID, "home").id
+    library.ensure_folder("known", "Known", parent=outer)
+    library.add_favourite("known", "old", "old")
+    library.update(outer, **{field: True})
+
+    folder = library.ensure_folder("known", "Known", parent=home)
+
+    assert folder.parent == home
+    assert library.is_shown("known")
+    assert len(library.children("known")) == (1 if field == "hidden" else 0)
