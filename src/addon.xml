@@ -33,7 +33,6 @@ v2.0.0~beta1
 - Folders and subfolders for the favourites, with icon, background, colour, description and sort order
 - "Add to Favourites Manager" in the context menu of Kodi
 - Copy or move the Kodi favourites into the folders
-- Import of the Super Favourites data
     </news>
   </extension>
 </addon>

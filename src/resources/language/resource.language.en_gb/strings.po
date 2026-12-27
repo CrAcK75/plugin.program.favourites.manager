@@ -157,44 +157,6 @@ msgctxt "#30052"
 msgid "Copied, but not removed from the Kodi favourites: remove it there"
 msgstr ""
 
-# Import from Super Favourites
-
-msgctxt "#30060"
-msgid "Import from Super Favourites..."
-msgstr ""
-
-msgctxt "#30061"
-msgid "Default folder"
-msgstr ""
-
-msgctxt "#30062"
-msgid "Another folder..."
-msgstr ""
-
-msgctxt "#30063"
-msgid "Choose the \"Super Favourites\" folder"
-msgstr ""
-
-msgctxt "#30064"
-msgid "Folders found: {}, favourites found: {}. The old data is not changed. Import them?"
-msgstr ""
-
-msgctxt "#30065"
-msgid "Folders with a password: {}. After the import they are no longer protected. Continue?"
-msgstr ""
-
-msgctxt "#30066"
-msgid "Folders added: {}, favourites added: {}"
-msgstr ""
-
-msgctxt "#30067"
-msgid "Not imported"
-msgstr ""
-
-msgctxt "#30068"
-msgid "No favourites found in this folder"
-msgstr ""
-
 # Settings
 
 msgctxt "#30080"
@@ -207,10 +169,6 @@ msgstr ""
 
 msgctxt "#30082"
 msgid "New folder, Kodi favourites and Settings. They never appear in the widgets of the skin."
-msgstr ""
-
-msgctxt "#30083"
-msgid "Import"
 msgstr ""
 
 # Errors
@@ -241,8 +199,4 @@ msgstr ""
 
 msgctxt "#30096"
 msgid "The Kodi favourites cannot be read"
-msgstr ""
-
-msgctxt "#30097"
-msgid "This folder cannot be read"
 msgstr ""

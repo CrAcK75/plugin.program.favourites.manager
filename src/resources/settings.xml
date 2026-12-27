@@ -10,16 +10,5 @@
         </setting>
       </group>
     </category>
-    <category id="import" label="30083">
-      <group id="legacy">
-        <setting id="import_legacy" type="action" label="30060">
-          <level>0</level>
-          <data>RunPlugin(plugin://plugin.program.favourites.manager/import)</data>
-          <control type="button" format="action">
-            <close>true</close>
-          </control>
-        </setting>
-      </group>
-    </category>
   </section>
 </settings>

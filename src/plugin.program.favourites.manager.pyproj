@@ -34,12 +34,9 @@
     <Compile Include="resources\lib\favmanager\features\browse.py" />
     <Compile Include="resources\lib\favmanager\features\folder_picker.py" />
     <Compile Include="resources\lib\favmanager\features\kodi_page.py" />
-    <Compile Include="resources\lib\favmanager\features\legacy_page.py" />
     <Compile Include="resources\lib\favmanager\features\manage.py" />
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
-    <Compile Include="resources\lib\favmanager\formats\legacy_command.py" />
-    <Compile Include="resources\lib\favmanager\formats\legacy_import.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
     <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />
     <Compile Include="resources\lib\favmanager\kodi\images.py" />

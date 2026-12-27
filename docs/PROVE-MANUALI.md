@@ -24,7 +24,6 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 18 | Copia da Preferiti di Kodi, poi riavvio | La voce è in entrambi i posti | | |
 | 19 | Spostamento da Preferiti di Kodi, poi riavvio | La voce è solo nell'add-on | | |
 | 20 | Apertura di un preferito di un add-on disinstallato | Compare la notifica che indica l'add-on mancante | | |
-| 21 | Importazione dei vecchi dati, ripetuta due volte | La prima importa, la seconda non aggiunge nulla; i vecchi dati non cambiano | | |
-| 22 | Lingua inglese e italiana | Tutti i testi sono tradotti | | |
-| 23 | Comandi in fondo agli elenchi disattivati | Restano solo cartelle e preferiti | | |
-| 24 | Chiusura di Kodi durante l'uso | Al riavvio i dati sono intatti | | |
+| 21 | Lingua inglese e italiana | Tutti i testi sono tradotti | | |
+| 22 | Comandi in fondo agli elenchi disattivati | Restano solo cartelle e preferiti | | |
+| 23 | Chiusura di Kodi durante l'uso | Al riavvio i dati sono intatti | | |
