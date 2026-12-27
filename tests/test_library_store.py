@@ -11,6 +11,7 @@ import pytest
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.model.item import ROOT_ID, SortMode
 from resources.lib.favmanager.storage.file_lock import exclusive_lock
+from resources.lib.favmanager.storage.library_json import SCHEMA_VERSION
 from resources.lib.favmanager.storage.library_store import (
     BACKUP_FILE,
     DAMAGED_FILE,
@@ -56,6 +57,8 @@ def test_edit_round_trip_keeps_folders_favourites_texts_and_stamps(tmp_path: Pat
         folder = library.add_folder(ROOT_ID, "Città è")
         library.update(folder.id, sort=SortMode.NAME, colour="ff00ff00", description="però")
         library.add_favourite(folder.id, "Film", 'PlayMedia("x")', "icon.png", "fanart.jpg")
+        library.update(library.add_folder(ROOT_ID, "hidden").id, hidden=True)
+        library.delete(library.add_folder(ROOT_ID, "deleted").id)
         written = library.items()
 
     assert store.load().items() == written
@@ -85,6 +88,8 @@ ITEM = {"id": "a", "kind": "folder", "parent": "root", "stamps": {}}
         document({**ITEM, "kind": "other"}),
         document({**ITEM, "sort": "other"}),
         document({**ITEM, "name": 3}),
+        document({**ITEM, "hidden": 1}),
+        document({**ITEM, "deleted": "true"}),
         document({**ITEM, "stamps": {"name": "x"}}),
         document(ITEM, ITEM),
     ],
@@ -96,9 +101,22 @@ def test_load_with_invalid_content_raises_unreadable(tmp_path: Path, data: bytes
     assert_error(ErrorCode.LIBRARY_UNREADABLE, make_store(tmp_path).load)
 
 
+def test_version_1_is_read_and_becomes_the_current_one_at_the_first_change(tmp_path: Path) -> None:
+    """Files written before the trash existed have no hidden nor deleted items."""
+    (tmp_path / LIBRARY_FILE).write_bytes(document({**ITEM, "name": "old"}, schema=1))
+    store = make_store(tmp_path)
+
+    assert names(store) == ["old"]
+    assert store.load().is_shown("a")
+    add_folder(store, "new")
+
+    assert names(store) == ["old", "new"]
+    assert json.loads((tmp_path / LIBRARY_FILE).read_bytes())["schema"] == SCHEMA_VERSION
+
+
 def test_newer_version_is_never_overwritten(tmp_path: Path) -> None:
     """A newer format stops both reading and changing."""
-    data = document(schema=2)
+    data = document(schema=SCHEMA_VERSION + 1)
     (tmp_path / LIBRARY_FILE).write_bytes(data)
     (tmp_path / BACKUP_FILE).write_bytes(document())
     store = make_store(tmp_path)

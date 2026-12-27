@@ -233,16 +233,112 @@ def test_step_moves_by_one_and_stops_at_the_edges() -> None:
     assert names(library.children(ROOT_ID)) == ["b", "c", "a"]
 
 
-def test_delete_a_full_folder_removes_everything_and_counts_it() -> None:
-    """The content goes with the folder; the root stays."""
+def test_delete_a_full_folder_hides_everything_and_counts_it() -> None:
+    """The content goes with the folder, without changing; the root stays."""
     library = make_library()
     folder = library.add_folder(ROOT_ID, "f")
     sub = library.add_folder(folder.id, "s")
-    library.add_favourite(sub.id, "a", "cmd")
+    leaf = library.add_favourite(sub.id, "a", "cmd")
 
     assert library.delete(folder.id) == 3
-    assert [item.id for item in library.items()] == [ROOT_ID]
+    assert library.descendants(ROOT_ID) == []
+    assert names(library.trash()) == ["f"]
+    assert library.contains(leaf.id) and library.is_trashed(leaf.id)
+    for item_id in (folder.id, sub.id, leaf.id):
+        assert_error(ErrorCode.ITEM_NOT_FOUND, lambda wanted=item_id: library.get(wanted))
     assert_error(ErrorCode.INVALID_MOVE, lambda: library.delete(ROOT_ID))
+
+
+def test_restore_brings_back_a_folder_with_its_content_in_the_same_place() -> None:
+    """What was deleted before the folder stays in the trash."""
+    library = make_library()
+    folder = library.add_folder(ROOT_ID, "f")
+    inside = library.add_favourite(folder.id, "a", "cmd")
+    early = library.add_favourite(folder.id, "early", "cmd")
+    library.add_favourite(ROOT_ID, "b", "cmd")
+    library.delete(early.id)
+    library.delete(folder.id)
+    assert names(library.trash()) == ["f", "early"]
+
+    restored = library.restore(folder.id)
+
+    assert restored.stamps["deleted"] > library.get(inside.id).stamps["name"]
+    assert names(library.descendants(ROOT_ID)) == ["f", "a", "b"]
+    assert names(library.trash()) == ["early"]
+    assert_error(ErrorCode.ITEM_NOT_FOUND, lambda: library.restore("nope"))
+
+
+def test_restore_from_a_folder_still_in_the_trash_goes_to_the_root() -> None:
+    """An item restored alone must be reachable, whether it or only its folder was deleted."""
+    library = make_library()
+    folder = library.add_folder(ROOT_ID, "f")
+    deleted = library.add_favourite(folder.id, "deleted", "cmd")
+    inside = library.add_favourite(folder.id, "inside", "cmd")
+    library.delete(deleted.id)
+    library.delete(folder.id)
+
+    library.restore(deleted.id)
+    library.restore(inside.id)
+
+    assert names(library.children(ROOT_ID)) == ["deleted", "inside"]
+
+
+def test_purge_removes_the_whole_folder_and_only_from_the_trash() -> None:
+    """Items deleted before the folder go with it; the ids of the other items are ignored."""
+    library = make_library()
+    folder = library.add_folder(ROOT_ID, "f")
+    early = library.add_favourite(folder.id, "early", "cmd")
+    library.add_favourite(library.add_folder(folder.id, "sub").id, "leaf", "cmd")
+    kept = library.add_favourite(ROOT_ID, "kept", "cmd")
+    library.delete(early.id)
+    library.delete(folder.id)
+
+    library.purge([early.id, folder.id, kept.id, "nope"])
+
+    assert names(library.items()) == names([library.get(kept.id), library.get(ROOT_ID)])
+
+
+def test_hidden_folder_hides_its_content_without_changing_it() -> None:
+    """The items keep their own state and come back with the folder."""
+    library = make_library()
+    folder = library.add_folder(ROOT_ID, "f")
+    shown = library.add_folder(folder.id, "shown")
+    hidden = library.add_favourite(folder.id, "hidden", "cmd")
+    library.update(hidden.id, hidden=True)
+    library.update(folder.id, hidden=True)
+
+    assert library.shown_children(ROOT_ID) == []
+    assert library.shown_children(folder.id) == []
+    assert library.folders() == []
+    assert not library.is_shown(shown.id)
+    assert library.get(shown.id) == shown
+    assert names(library.children(ROOT_ID)) == ["f"]
+
+    library.update(folder.id, hidden=False)
+
+    assert names(library.shown_children(folder.id)) == ["shown"]
+    assert names(library.children(folder.id)) == ["shown", "hidden"]
+
+
+def test_step_skips_the_items_that_are_not_shown() -> None:
+    """One step is always visible to the user."""
+    library = make_library()
+    first, second, last = three_favourites(library)
+    library.update(second.id, hidden=True)
+
+    assert library.step(last.id, -1) is True
+    assert names(library.shown_children(ROOT_ID)) == ["c", "a"]
+    assert library.step(last.id, 1) is True
+    assert names(library.shown_children(ROOT_ID)) == ["a", "c"]
+    library.delete(first.id)
+    assert library.step(last.id, -1) is False
+
+
+def test_init_always_shows_the_root() -> None:
+    """A wrong file cannot make everything unreachable."""
+    library = make_library(Item(ROOT_ID, Kind.FOLDER, parent="", hidden=True, deleted=True))
+
+    assert library.is_shown(ROOT_ID)
 
 
 def test_replace_all_stamps_only_the_fields_that_change() -> None:
@@ -272,3 +368,19 @@ def test_add_missing_leaves_the_present_items() -> None:
     library.update(folder.id, name="renamed")
     assert library.add_missing(source.items()) == 0
     assert [item.name for item in library.descendants(ROOT_ID)] == ["renamed", "a"]
+
+
+def test_add_missing_takes_items_out_of_the_trash() -> None:
+    """What the user deleted is missing; what the source had in its own trash is not wanted."""
+    source = Library()
+    folder = source.add_folder(ROOT_ID, "f")
+    source.add_favourite(folder.id, "a", "cmd")
+    unwanted = source.add_favourite(ROOT_ID, "unwanted", "cmd")
+    library = Library(source.items())
+    library.delete(folder.id)
+    library.delete(unwanted.id)
+    source.delete(unwanted.id)
+
+    assert library.add_missing(source.items()) == 2
+    assert names(library.descendants(ROOT_ID)) == ["f", "a"]
+    assert names(library.trash()) == ["unwanted"]

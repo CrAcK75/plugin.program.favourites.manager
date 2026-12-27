@@ -9,10 +9,12 @@ from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.model.item import Item, Kind, SortMode
 from resources.lib.favmanager.model.library import Library
 
-SCHEMA_VERSION = 1
+# Version 2 added the hidden items and the trash. The files of version 1 are still read.
+SCHEMA_VERSION = 2
 
 _ALWAYS = ("id", "kind", "parent", "stamps")
 _TEXT_FIELDS = ("parent", "position", "name", "command", "icon", "fanart", "colour", "description")
+_FLAGS = ("hidden", "deleted")
 _DEFAULTS = Item(id="", kind=Kind.FOLDER)
 
 
@@ -86,6 +88,9 @@ def _load_item(entry: object) -> Item:
     values = {name: entry[name] for name in _TEXT_FIELDS if name in entry}
     if not all(isinstance(value, str) for value in values.values()):
         raise _unreadable(f"text field of {item_id} is not a text")
+    flags = {name: entry[name] for name in _FLAGS if name in entry}
+    if not all(isinstance(value, bool) for value in flags.values()):
+        raise _unreadable(f"flag of {item_id} is not true or false")
     stamps = entry.get("stamps", {})
     if not isinstance(stamps, dict) or not all(_is_int(value) for value in stamps.values()):
         raise _unreadable(f"invalid stamps of {item_id}")
@@ -94,7 +99,7 @@ def _load_item(entry: object) -> Item:
         sort = SortMode(entry.get("sort", SortMode.MANUAL.value))
     except ValueError as error:
         raise _unreadable(f"{item_id}: {error}") from error
-    return Item(id=item_id, kind=kind, sort=sort, stamps=stamps, **values)
+    return Item(id=item_id, kind=kind, sort=sort, stamps=stamps, **values, **flags)
 
 
 def _is_int(value: object) -> bool:

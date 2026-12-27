@@ -39,12 +39,21 @@ def test_round_trip_keeps_the_items_and_the_images_in_use(tmp_path: Path) -> Non
     library = Library()
     folder = library.add_folder(ROOT_ID, "Città")
     library.update(folder.id, icon=used, fanart="image:" + "0" * 64 + ".png")
-    library.add_favourite(folder.id, "Film", "PlayMedia(x)", icon="https://host/x.png")
+    film = library.add_favourite(folder.id, "Film", "PlayMedia(x)", icon="https://host/x.png")
+    library.update(film.id, hidden=True)
+    library.delete(folder.id)
 
     archive = BackupArchive(create_backup(library, images))
 
     assert archive.items == library.items()
     assert list(archive.images()) == [(IMAGE, "png")]
+
+
+def test_backup_of_version_1_is_still_valid() -> None:
+    """The backups made before the trash existed can be restored."""
+    old = json.dumps({"schema": 1, "items": [{"id": "a", "kind": "folder", "parent": "root", "stamps": {}}]}).encode()
+
+    assert [item.id for item in BackupArchive(make_zip((LIBRARY_ENTRY, old))).items] == ["a"]
 
 
 def test_valid_zip() -> None:

@@ -135,7 +135,7 @@ def test_delete_asks_with_the_number_of_items(kodi: FakeKodi, ids: dict[str, str
     manage.delete(REQUEST, ids[key])
 
     assert kodi.questions == [question]
-    assert not library_store().load().contains(ids[key])
+    assert library_store().load().is_trashed(ids[key])
     assert kodi.builtins == REFRESH
 
 
