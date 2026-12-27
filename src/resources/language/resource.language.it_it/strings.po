@@ -1,0 +1,248 @@
+# Kodi Media Center language file
+# Addon Name: Favourites Manager
+# Addon id: plugin.program.favourites.manager
+msgid ""
+msgstr ""
+"Language: it_it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# Lists and commands
+
+msgctxt "#30000"
+msgid "Add to Favourites Manager"
+msgstr "Aggiungi a Favourites Manager"
+
+msgctxt "#30001"
+msgid "New folder..."
+msgstr "Nuova cartella..."
+
+msgctxt "#30002"
+msgid "Kodi favourites"
+msgstr "Preferiti di Kodi"
+
+msgctxt "#30003"
+msgid "Settings"
+msgstr "Impostazioni"
+
+# Context menu of folders and favourites
+
+msgctxt "#30010"
+msgid "Rename..."
+msgstr "Rinomina..."
+
+msgctxt "#30011"
+msgid "Move to..."
+msgstr "Sposta in..."
+
+msgctxt "#30012"
+msgid "Copy to..."
+msgstr "Copia in..."
+
+msgctxt "#30013"
+msgid "Move up"
+msgstr "Sposta su"
+
+msgctxt "#30014"
+msgid "Move down"
+msgstr "Sposta giù"
+
+msgctxt "#30015"
+msgid "Change position..."
+msgstr "Cambia posizione..."
+
+msgctxt "#30016"
+msgid "Change appearance..."
+msgstr "Cambia aspetto..."
+
+msgctxt "#30017"
+msgid "Change sort order..."
+msgstr "Cambia ordinamento..."
+
+msgctxt "#30018"
+msgid "Delete"
+msgstr "Elimina"
+
+# Dialogs
+
+msgctxt "#30020"
+msgid "Choose the folder"
+msgstr "Scegli la cartella"
+
+msgctxt "#30021"
+msgid "Folder name"
+msgstr "Nome della cartella"
+
+msgctxt "#30022"
+msgid "Favourite name"
+msgstr "Nome del preferito"
+
+msgctxt "#30023"
+msgid "Manual"
+msgstr "Manuale"
+
+msgctxt "#30024"
+msgid "Alphabetical"
+msgstr "Alfabetico"
+
+msgctxt "#30025"
+msgid "Place it before..."
+msgstr "Mettilo prima di..."
+
+msgctxt "#30026"
+msgid "At the end"
+msgstr "Alla fine"
+
+msgctxt "#30030"
+msgid "Icon"
+msgstr "Icona"
+
+msgctxt "#30031"
+msgid "Background"
+msgstr "Sfondo"
+
+msgctxt "#30032"
+msgid "Colour"
+msgstr "Colore"
+
+msgctxt "#30033"
+msgid "Description"
+msgstr "Descrizione"
+
+msgctxt "#30034"
+msgid "Choose..."
+msgstr "Scegli..."
+
+msgctxt "#30035"
+msgid "Remove"
+msgstr "Rimuovi"
+
+msgctxt "#30040"
+msgid "Delete \"{}\"?"
+msgstr "Eliminare \"{}\"?"
+
+msgctxt "#30041"
+msgid "Delete the folder \"{}\" and everything inside it (items: {})?"
+msgstr "Eliminare la cartella \"{}\" e tutto il suo contenuto (elementi: {})?"
+
+msgctxt "#30042"
+msgid "Added to \"{}\""
+msgstr "Aggiunto a \"{}\""
+
+msgctxt "#30043"
+msgid "Already in \"{}\""
+msgstr "Già presente in \"{}\""
+
+msgctxt "#30044"
+msgid "This item cannot be added to the favourites"
+msgstr "Questo elemento non si può aggiungere ai preferiti"
+
+msgctxt "#30045"
+msgid "The add-on {} is not installed on this device"
+msgstr "L'add-on {} non è installato su questo dispositivo"
+
+# Kodi favourites
+
+msgctxt "#30050"
+msgid "Copy to Favourites Manager..."
+msgstr "Copia in Favourites Manager..."
+
+msgctxt "#30051"
+msgid "Move to Favourites Manager..."
+msgstr "Sposta in Favourites Manager..."
+
+msgctxt "#30052"
+msgid "Copied, but not removed from the Kodi favourites: remove it there"
+msgstr "Copiato, ma non tolto dai preferiti di Kodi: eliminalo da lì"
+
+# Import from Super Favourites
+
+msgctxt "#30060"
+msgid "Import from Super Favourites..."
+msgstr "Importa da Super Favourites..."
+
+msgctxt "#30061"
+msgid "Default folder"
+msgstr "Cartella predefinita"
+
+msgctxt "#30062"
+msgid "Another folder..."
+msgstr "Un'altra cartella..."
+
+msgctxt "#30063"
+msgid "Choose the \"Super Favourites\" folder"
+msgstr "Scegli la cartella \"Super Favourites\""
+
+msgctxt "#30064"
+msgid "Folders found: {}, favourites found: {}. The old data is not changed. Import them?"
+msgstr "Cartelle trovate: {}, preferiti trovati: {}. I vecchi dati non vengono modificati. Importarli?"
+
+msgctxt "#30065"
+msgid "Folders with a password: {}. After the import they are no longer protected. Continue?"
+msgstr "Cartelle con password: {}. Dopo l'importazione non saranno più protette. Continuare?"
+
+msgctxt "#30066"
+msgid "Folders added: {}, favourites added: {}"
+msgstr "Cartelle aggiunte: {}, preferiti aggiunti: {}"
+
+msgctxt "#30067"
+msgid "Not imported"
+msgstr "Non importati"
+
+msgctxt "#30068"
+msgid "No favourites found in this folder"
+msgstr "Nessun preferito trovato in questa cartella"
+
+# Settings
+
+msgctxt "#30080"
+msgid "General"
+msgstr "Generale"
+
+msgctxt "#30081"
+msgid "Show the commands at the end of the lists"
+msgstr "Mostra i comandi in fondo agli elenchi"
+
+msgctxt "#30082"
+msgid "New folder, Kodi favourites and Settings. They never appear in the widgets of the skin."
+msgstr "Nuova cartella, Preferiti di Kodi e Impostazioni. Non compaiono mai nei widget della skin."
+
+msgctxt "#30083"
+msgid "Import"
+msgstr "Importazione"
+
+# Errors
+
+msgctxt "#30090"
+msgid "The favourites are in use: try again in a few seconds"
+msgstr "I preferiti sono in uso: riprova fra qualche secondo"
+
+msgctxt "#30091"
+msgid "The favourites file is damaged and was not changed"
+msgstr "Il file dei preferiti è danneggiato e non è stato modificato"
+
+msgctxt "#30092"
+msgid "The favourites were saved by a newer version: update Favourites Manager"
+msgstr "I preferiti sono stati salvati da una versione più recente: aggiorna Favourites Manager"
+
+msgctxt "#30093"
+msgid "This item no longer exists"
+msgstr "Questo elemento non esiste più"
+
+msgctxt "#30094"
+msgid "A folder cannot be placed inside itself"
+msgstr "Una cartella non può stare dentro se stessa"
+
+msgctxt "#30095"
+msgid "This image cannot be used"
+msgstr "Questa immagine non si può usare"
+
+msgctxt "#30096"
+msgid "The Kodi favourites cannot be read"
+msgstr "I preferiti di Kodi non si possono leggere"
+
+msgctxt "#30097"
+msgid "This folder cannot be read"
+msgstr "Questa cartella non si può leggere"
