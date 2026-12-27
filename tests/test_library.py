@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import itertools
+from dataclasses import replace
 
 import pytest
 
@@ -242,3 +243,32 @@ def test_delete_a_full_folder_removes_everything_and_counts_it() -> None:
     assert library.delete(folder.id) == 3
     assert [item.id for item in library.items()] == [ROOT_ID]
     assert_error(ErrorCode.INVALID_MOVE, lambda: library.delete(ROOT_ID))
+
+
+def test_replace_all_stamps_only_the_fields_that_change() -> None:
+    """The synchronization sees a restore as a change made now."""
+    times = iter([1, 2, 3, 100])
+    library = Library(clock=lambda: next(times))
+    same, changed = library.add_folder(ROOT_ID, "same"), library.add_folder(ROOT_ID, "old")
+    removed = library.add_folder(ROOT_ID, "removed")
+    new = Item("new", Kind.FAVOURITE, name="n", command="c", position="z", stamps={"name": 5})
+
+    library.replace_all([same, replace(changed, name="new name", stamps={}), new])
+
+    assert not library.contains(removed.id)
+    assert library.get(same.id) == same
+    assert library.get(changed.id).stamps == {**changed.stamps, "name": 100}
+    assert library.get("new").stamps == {"name": 100, "command": 100, PLACE: 100}
+
+
+def test_add_missing_leaves_the_present_items() -> None:
+    """Folders are added before their content, and nothing twice."""
+    source = Library()
+    folder = source.add_folder(ROOT_ID, "f")
+    source.add_favourite(folder.id, "a", "cmd")
+    library = Library()
+
+    assert library.add_missing(source.items()) == 2
+    library.update(folder.id, name="renamed")
+    assert library.add_missing(source.items()) == 0
+    assert [item.name for item in library.descendants(ROOT_ID)] == ["renamed", "a"]

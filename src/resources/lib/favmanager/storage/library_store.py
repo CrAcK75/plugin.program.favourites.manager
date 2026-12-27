@@ -61,17 +61,19 @@ class LibraryStore:
         return Library()
 
     @contextlib.contextmanager
-    def edit(self) -> Iterator[Library]:
+    def edit(self, recover: bool = False) -> Iterator[Library]:
         """Lock the library, yield it and save it if it changed.
 
         An exception raised inside the ``with`` block leaves the files unchanged.
+
+        Args:
+            recover: True to start from an empty library when the files cannot be read; the damaged file is kept.
 
         Raises:
             AddonError: ``LIBRARY_BUSY`` if the lock is taken or the files cannot be written.
         """
         with self._locked():
-            library = self.load()
-            before = dump_library(library)
+            library, before = self._load_for_edit(recover)
             yield library
             after = dump_library(library)
             if after != before:
@@ -79,6 +81,16 @@ class LibraryStore:
                     self._save(after)
                 except OSError as error:
                     raise AddonError(ErrorCode.LIBRARY_BUSY, str(error)) from error
+
+    def _load_for_edit(self, recover: bool) -> tuple[Library, bytes]:
+        """Return the library to change and its saved content, empty when the files are damaged and to be replaced."""
+        try:
+            library = self.load()
+        except AddonError as error:
+            if not recover or error.code is not ErrorCode.LIBRARY_UNREADABLE:
+                raise
+            return Library(), b""
+        return library, dump_library(library)
 
     @contextlib.contextmanager
     def _locked(self) -> Iterator[None]:

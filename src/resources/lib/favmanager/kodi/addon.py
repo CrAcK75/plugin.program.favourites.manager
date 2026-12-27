@@ -11,6 +11,9 @@ import xbmc
 import xbmcaddon
 import xbmcvfs
 
+from resources.lib.favmanager.remote.ftp_folder import FtpServer
+from resources.lib.favmanager.remote.remote_settings import RemoteKind, RemoteSettings
+
 ADDON_ID = "plugin.program.favourites.manager"
 ADDON_NAME = "Favourites Manager"
 BASE_URL = f"plugin://{ADDON_ID}"
@@ -51,6 +54,33 @@ def profile_dir() -> Path:
 def show_commands() -> bool:
     """Tell whether the commands (new folder, Kodi favourites, settings) are shown at the end of the lists."""
     return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("show_commands")
+
+
+def device_name() -> str:
+    """Return the name that the user gave to this device in Kodi."""
+    return xbmc.getInfoLabel("System.FriendlyName")
+
+
+def remote_settings() -> RemoteSettings:
+    """Return where the backups are kept. The result contains credentials: never write it to the log."""
+    settings = xbmcaddon.Addon(ADDON_ID).getSettings()
+    kind = RemoteKind(settings.getInt("remote_kind"))
+    server = FtpServer(
+        # A pasted address can start with "ftp://" and end with a slash.
+        host=settings.getString("ftp_host").strip().split("://")[-1].strip("/"),
+        port=settings.getInt("ftp_port"),
+        user=settings.getString("ftp_user").strip(),
+        password=settings.getString("ftp_password"),
+        folder=settings.getString("ftp_folder").strip(),
+        secure=kind is RemoteKind.FTPS,
+        verify_certificate=settings.getBool("ftps_verify"),
+    )
+    return RemoteSettings(kind, settings.getString("remote_folder"), server)
+
+
+def save_remote_kind(kind: RemoteKind) -> None:
+    """Change the kind of destination in the settings."""
+    xbmcaddon.Addon(ADDON_ID).getSettings().setInt("remote_kind", int(kind))
 
 
 def open_settings() -> None:

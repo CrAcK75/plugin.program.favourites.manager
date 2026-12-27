@@ -46,6 +46,25 @@ def _manual_key(item: Item) -> tuple[str, str]:
     return item.position, item.id
 
 
+def _restamped(current: Item | None, item: Item, now: int) -> Item:
+    """Return an item with the stamps of the current one, updated for the fields that differ.
+
+    Args:
+        current: The item with the same id, None when there is none.
+        item: The new values.
+        now: The stamp of the changes.
+
+    Returns:
+        The item to store.
+    """
+    base = current if current is not None and current.kind is item.kind else _DEFAULTS
+    stamps = dict(base.stamps)
+    stamps.update({name: now for name in VALUE_FIELDS if getattr(item, name) != getattr(base, name)})
+    if item.id != ROOT_ID and (base is _DEFAULTS or (item.parent, item.position) != (base.parent, base.position)):
+        stamps[PLACE] = now
+    return replace(item, stamps=stamps)
+
+
 class Library:
     """Folders and favourites, with the root folder always present.
 
@@ -323,6 +342,30 @@ class Library:
         for doomed_id in doomed:
             del self._items[doomed_id]
         return len(doomed)
+
+    def replace_all(self, items: Iterable[Item]) -> None:
+        """Make the content equal to other items, stamping now only the fields that really change.
+
+        Args:
+            items: The new content. Items that cannot be reached from the root are moved under it.
+        """
+        now = self._clock()
+        current = self._items
+        self._items = {item.id: _restamped(current.get(item.id), item, now) for item in Library(items).items()}
+
+    def add_missing(self, items: Iterable[Item]) -> int:
+        """Add the items whose id is not present, leaving the others as they are.
+
+        Args:
+            items: The items. The ones that cannot be reached from the root are added under it.
+
+        Returns:
+            How many items were added.
+        """
+        missing = [item for item in Library(items).descendants(ROOT_ID) if not self.contains(item.id)]
+        for item in missing:
+            self.add(replace(item, stamps={}))
+        return len(missing)
 
     def _folder(self, folder_id: str) -> Item:
         """Return a folder, raising ``ITEM_NOT_FOUND`` for unknown ids and favourites."""

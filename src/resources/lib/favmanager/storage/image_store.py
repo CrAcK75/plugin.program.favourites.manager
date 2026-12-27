@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.storage.atomic_file import write_bytes
+from resources.lib.favmanager.storage.atomic_file import read_bytes, write_bytes
 
 PREFIX = "image:"
 EXTENSIONS = ("png", "jpg", "jpeg", "gif", "webp", "bmp")
@@ -46,6 +46,23 @@ class ImageStore:
         if not path.exists():
             write_bytes(path, data)
         return PREFIX + name
+
+    def read(self, reference: str) -> bytes | None:
+        """Return the content of a stored image.
+
+        Args:
+            reference: A reference of the store.
+
+        Returns:
+            The content, None when the reference is not valid or the file cannot be read.
+        """
+        path = self.resolve(reference)
+        if not reference.startswith(PREFIX) or not path:
+            return None
+        try:
+            return read_bytes(Path(path))
+        except OSError:
+            return None
 
     def resolve(self, reference: str) -> str:
         """Turn a reference into the path of the file.

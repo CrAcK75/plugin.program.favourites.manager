@@ -31,11 +31,14 @@
     <Compile Include="resources\lib\favmanager\core\errors.py" />
     <Compile Include="resources\lib\favmanager\features\add_item.py" />
     <Compile Include="resources\lib\favmanager\features\appearance.py" />
+    <Compile Include="resources\lib\favmanager\features\backup.py" />
     <Compile Include="resources\lib\favmanager\features\browse.py" />
+    <Compile Include="resources\lib\favmanager\features\connection_test.py" />
     <Compile Include="resources\lib\favmanager\features\folder_picker.py" />
     <Compile Include="resources\lib\favmanager\features\kodi_page.py" />
     <Compile Include="resources\lib\favmanager\features\manage.py" />
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
+    <Compile Include="resources\lib\favmanager\features\restore.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />
     <Compile Include="resources\lib\favmanager\kodi\dialogs.py" />
@@ -43,18 +46,28 @@
     <Compile Include="resources\lib\favmanager\kodi\kodi_favourites.py" />
     <Compile Include="resources\lib\favmanager\kodi\library_access.py" />
     <Compile Include="resources\lib\favmanager\kodi\listing.py" />
+    <Compile Include="resources\lib\favmanager\kodi\remote_access.py" />
     <Compile Include="resources\lib\favmanager\kodi\router.py" />
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
+    <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
+    <Compile Include="resources\lib\favmanager\remote\ftp_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\remote_folder.py" />
+    <Compile Include="resources\lib\favmanager\remote\remote_settings.py" />
     <Compile Include="resources\lib\favmanager\storage\atomic_file.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_archive.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_name.py" />
+    <Compile Include="resources\lib\favmanager\storage\backup_state.py" />
     <Compile Include="resources\lib\favmanager\storage\file_lock.py" />
     <Compile Include="resources\lib\favmanager\storage\image_store.py" />
     <Compile Include="resources\lib\favmanager\storage\library_json.py" />
     <Compile Include="resources\lib\favmanager\storage\library_store.py" />
+    <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
     <Content Include="resources\settings.xml" />
+    <Compile Include="service.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="resources\" />
@@ -69,6 +82,7 @@
     <Folder Include="resources\lib\favmanager\formats\" />
     <Folder Include="resources\lib\favmanager\kodi\" />
     <Folder Include="resources\lib\favmanager\model\" />
+    <Folder Include="resources\lib\favmanager\remote\" />
     <Folder Include="resources\lib\favmanager\storage\" />
   </ItemGroup>
   <ItemGroup>

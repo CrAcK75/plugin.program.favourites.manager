@@ -200,3 +200,169 @@ msgstr "Questa immagine non si può usare"
 msgctxt "#30096"
 msgid "The Kodi favourites cannot be read"
 msgstr "I preferiti di Kodi non si possono leggere"
+
+# Backup and restore
+
+msgctxt "#30100"
+msgid "Back up now"
+msgstr "Esegui il backup ora"
+
+msgctxt "#30101"
+msgid "Restore a backup..."
+msgstr "Ripristina un backup..."
+
+msgctxt "#30102"
+msgid "Test the connection"
+msgstr "Prova la connessione"
+
+msgctxt "#30103"
+msgid "Backup in progress"
+msgstr "Backup in corso"
+
+msgctxt "#30104"
+msgid "Backup completed"
+msgstr "Backup completato"
+
+msgctxt "#30105"
+msgid "Reading the backups"
+msgstr "Lettura dei backup"
+
+msgctxt "#30106"
+msgid "Backup restored"
+msgstr "Backup ripristinato"
+
+msgctxt "#30107"
+msgid "No backups found"
+msgstr "Nessun backup trovato"
+
+msgctxt "#30108"
+msgid "Before a restore: {}"
+msgstr "Prima di un ripristino: {}"
+
+msgctxt "#30109"
+msgid "Folders: {}, favourites: {}"
+msgstr "Cartelle: {}, preferiti: {}"
+
+msgctxt "#30110"
+msgid "Replace everything with the backup"
+msgstr "Sostituisci tutto con il backup"
+
+msgctxt "#30111"
+msgid "Add only what is missing"
+msgstr "Aggiungi solo ciò che manca"
+
+msgctxt "#30112"
+msgid "Items added: {}"
+msgstr "Elementi aggiunti: {}"
+
+msgctxt "#30113"
+msgid "The connection works"
+msgstr "La connessione funziona"
+
+msgctxt "#30114"
+msgid "Connection test in progress"
+msgstr "Prova di connessione in corso"
+
+msgctxt "#30115"
+msgid "With FTP the password and the favourites travel unencrypted. Use FTPS instead?"
+msgstr "Con FTP la password e i preferiti viaggiano in chiaro. Usare FTPS?"
+
+msgctxt "#30116"
+msgid "The connection works: FTPS is now in use"
+msgstr "La connessione funziona: ora si usa FTPS"
+
+# Backup settings
+
+msgctxt "#30120"
+msgid "Backup"
+msgstr "Backup"
+
+msgctxt "#30121"
+msgid "Keep the backups in"
+msgstr "Conserva i backup in"
+
+msgctxt "#30122"
+msgid "Once the destination is chosen, a backup is made every day when Kodi starts or the addon is used. The last 5 of this device are kept."
+msgstr "Dopo la scelta della destinazione viene fatto un backup al giorno, all'avvio di Kodi o quando si usa l'add-on. Si conservano gli ultimi 5 di questo dispositivo."
+
+msgctxt "#30123"
+msgid "Folder (device, Samba, NFS)"
+msgstr "Cartella (dispositivo, Samba, NFS)"
+
+msgctxt "#30124"
+msgid "FTP (not encrypted)"
+msgstr "FTP (non cifrato)"
+
+msgctxt "#30125"
+msgid "FTPS"
+msgstr "FTPS"
+
+msgctxt "#30126"
+msgid "Folder"
+msgstr "Cartella"
+
+msgctxt "#30127"
+msgid "Server"
+msgstr "Server"
+
+msgctxt "#30128"
+msgid "Port"
+msgstr "Porta"
+
+msgctxt "#30129"
+msgid "User name"
+msgstr "Nome utente"
+
+msgctxt "#30130"
+msgid "Password"
+msgstr "Password"
+
+msgctxt "#30131"
+msgid "Folder on the server"
+msgstr "Cartella sul server"
+
+msgctxt "#30132"
+msgid "Check the certificate of the server"
+msgstr "Controlla il certificato del server"
+
+msgctxt "#30133"
+msgid "Turn it off only for a server of yours with a self-signed certificate."
+msgstr "Disattivalo solo per un tuo server con un certificato autofirmato."
+
+# Backup errors
+
+msgctxt "#30140"
+msgid "Choose where to keep the backups in the settings"
+msgstr "Scegli nelle impostazioni dove conservare i backup"
+
+msgctxt "#30141"
+msgid "The backup folder or server cannot be reached"
+msgstr "La cartella o il server dei backup non è raggiungibile"
+
+msgctxt "#30142"
+msgid "Wrong user name or password"
+msgstr "Nome utente o password errati"
+
+msgctxt "#30143"
+msgid "The certificate of the server is not trusted"
+msgstr "Il certificato del server non è attendibile"
+
+msgctxt "#30144"
+msgid "The server does not support FTPS"
+msgstr "Il server non supporta FTPS"
+
+msgctxt "#30145"
+msgid "The backup folder or server refused the operation"
+msgstr "La cartella o il server dei backup ha rifiutato l'operazione"
+
+msgctxt "#30146"
+msgid "This backup no longer exists"
+msgstr "Questo backup non esiste più"
+
+msgctxt "#30147"
+msgid "This file is not a valid backup: nothing was changed"
+msgstr "Questo file non è un backup valido: nulla è stato modificato"
+
+msgctxt "#30148"
+msgid "The files of the addon cannot be written"
+msgstr "I file dell'add-on non si possono scrivere"
