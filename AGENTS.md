@@ -36,6 +36,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 16. Do not set the video information tag on favourites listed in a widget: Kodi would treat them as videos.
 17. Every module, class and function has an English docstring. Remove dead code instead of commenting it out. Add a test for every new behavior.
 18. `src/resources/__init__.py` is the only `__init__.py`, on purpose: the folders below are found through it.
+19. When a file is added to or removed from `src/`, update the `Compile` (`.py`) or `Content` (other files) items of `src/plugin.program.favourites.manager.pyproj` (`tests/test_pyproj.py` checks it).
 
 ## Commands
 

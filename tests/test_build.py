@@ -12,11 +12,13 @@ import build
 
 @pytest.fixture
 def source_dir(tmp_path: Path) -> Path:
-    """Prepare a small addon source folder with a cache file that must be excluded."""
+    """Prepare a small addon source folder with cache and Visual Studio files that must be excluded."""
     source = tmp_path / "src"
     (source / "lib" / "__pycache__").mkdir(parents=True)
     (source / "addon.xml").write_text('<addon id="x" version="1.2.3~beta1"/>', encoding="utf-8")
     (source / "lib" / "module.py").write_text("", encoding="utf-8")
+    (source / "addon.pyproj").write_text("", encoding="utf-8")
+    (source / "addon.pyproj.user").write_text("", encoding="utf-8")
     (source / "lib" / "__pycache__" / "module.cpython-38.pyc").write_bytes(b"")
     return source
 
