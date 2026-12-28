@@ -15,20 +15,22 @@ class VfsFolder:
 
     Args:
         path: Kodi path of the folder.
+        listing_suffix: What to add to the path only to list the files.
 
     Raises:
         AddonError: ``REMOTE_UNREACHABLE`` if the folder does not exist.
     """
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, listing_suffix: str = "") -> None:
         separator = "\\" if "\\" in path and "/" not in path else "/"
         self._root = path.rstrip("/\\") + separator
+        self._listed = self._root + listing_suffix
         self._check()
 
     def list_files(self) -> list[str]:
         """Return the names of the files."""
         self._check()
-        _, files = xbmcvfs.listdir(self._root)
+        _, files = xbmcvfs.listdir(self._listed)
         if not files:
             # An empty result is also the answer of a share lost in the meantime.
             self._check()
