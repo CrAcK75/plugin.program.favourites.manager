@@ -340,16 +340,16 @@ msgstr "La connessione funziona: ora si usa FTPS"
 # Backup settings
 
 msgctxt "#30120"
-msgid "Backup and synchronization"
-msgstr "Backup e sincronizzazione"
+msgid "Backup and sync"
+msgstr "Backup e sync"
 
 msgctxt "#30121"
-msgid "Destination"
-msgstr "Destinazione"
+msgid "Destination type"
+msgstr "Tipo di destinazione"
 
 msgctxt "#30122"
-msgid "Once the destination is chosen, a backup is made every day when Kodi starts or the addon is used. The last 5 of this device are kept."
-msgstr "Dopo la scelta della destinazione viene fatto un backup al giorno, all'avvio di Kodi o quando si usa l'add-on. Si conservano gli ultimi 5 di questo dispositivo."
+msgid "Backup and sync are off until the destination is complete: the folder, or the server. Then a backup is made every day when Kodi starts or the addon is used, and the last 5 of this device are kept."
+msgstr "Backup e sync restano spenti finché la destinazione non è completa: la cartella, oppure il server. Poi viene fatto un backup al giorno, all'avvio di Kodi o quando si usa l'add-on, e si conservano gli ultimi 5 di questo dispositivo."
 
 msgctxt "#30123"
 msgid "Folder (device, Samba, NFS)"
@@ -364,8 +364,8 @@ msgid "FTPS"
 msgstr "FTPS"
 
 msgctxt "#30126"
-msgid "Folder"
-msgstr "Cartella"
+msgid "Choose the folder..."
+msgstr "Scegli la cartella..."
 
 msgctxt "#30127"
 msgid "Server"
@@ -394,6 +394,30 @@ msgstr "Controlla il certificato del server"
 msgctxt "#30133"
 msgid "Turn it off only for a server of yours with a self-signed certificate."
 msgstr "Disattivalo solo per un tuo server con un certificato autofirmato."
+
+msgctxt "#30134"
+msgid "SFTP"
+msgstr "SFTP"
+
+msgctxt "#30135"
+msgid "Where to save"
+msgstr "Dove salvare"
+
+msgctxt "#30136"
+msgid "Sync between devices"
+msgstr "Sync fra dispositivi"
+
+msgctxt "#30137"
+msgid "Backup"
+msgstr "Backup"
+
+msgctxt "#30138"
+msgid "Choose a folder of the device, or add a Samba or NFS share from the same list."
+msgstr "Scegli una cartella del dispositivo, oppure aggiungi una condivisione Samba o NFS dallo stesso elenco."
+
+msgctxt "#30139"
+msgid "Choose the folder on the server..."
+msgstr "Scegli la cartella sul server..."
 
 # Backup errors
 
@@ -433,6 +457,10 @@ msgctxt "#30148"
 msgid "The files of the addon cannot be written"
 msgstr "I file dell'add-on non si possono scrivere"
 
+msgctxt "#30149"
+msgid "First choose where to save the backups and the shared favourites. Open the settings now?"
+msgstr "Prima scegli dove salvare i backup e i preferiti condivisi. Aprire ora le impostazioni?"
+
 # Synchronization
 
 msgctxt "#30150"
@@ -470,3 +498,35 @@ msgstr "Un altro dispositivo usa una versione più recente: aggiorna Favourites 
 msgctxt "#30158"
 msgid "Another synchronization is in progress: try again in a moment"
 msgstr "È già in corso un'altra sincronizzazione: riprova fra poco"
+
+msgctxt "#30160"
+msgid "Reads the folders of the server with the user name and the password written above."
+msgstr "Legge le cartelle del server con il nome utente e la password scritti sopra."
+
+msgctxt "#30161"
+msgid "Reading the folders of the server"
+msgstr "Lettura delle cartelle del server"
+
+msgctxt "#30162"
+msgid "Use this folder"
+msgstr "Usa questa cartella"
+
+msgctxt "#30163"
+msgid "Go up one level"
+msgstr "Sali di un livello"
+
+msgctxt "#30164"
+msgid "Folder of the user"
+msgstr "Cartella dell'utente"
+
+msgctxt "#30165"
+msgid "SFTP needs the Kodi add-on \"SFTP support\""
+msgstr "SFTP richiede l'add-on di Kodi \"SFTP support\""
+
+msgctxt "#30166"
+msgid "SFTP needs the Kodi add-on \"SFTP support\". Install it now?"
+msgstr "SFTP richiede l'add-on di Kodi \"SFTP support\". Installarlo ora?"
+
+msgctxt "#30167"
+msgid "Access refused: check the user name and the password"
+msgstr "Accesso rifiutato: controlla nome utente e password"
