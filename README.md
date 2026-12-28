@@ -212,9 +212,9 @@ Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i 
 | Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup e dei preferiti condivisi sul server |
 | Scegli la cartella sul server... (`choose_server_folder`) | pulsante | si collega e fa scegliere fra le cartelle del server |
 | Controlla il certificato del server (`ftps_verify`) | attiva | solo FTPS; si disattiva per un proprio server con certificato autofirmato |
+| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
 | Sincronizza i preferiti fra i dispositivi (`sync_enabled`) | spenta | sincronizzazione automatica |
 | Sincronizza ora (`sync_now`) | pulsante | sincronizza subito |
-| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
 | Esegui il backup ora (`backup_now`) | pulsante | crea un backup nuovo |
 | Ripristina un backup... (`restore`) | pulsante | ripristina un backup |
 
