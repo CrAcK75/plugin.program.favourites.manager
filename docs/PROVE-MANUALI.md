@@ -85,3 +85,5 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 79 | SFTP senza l'add-on "SFTP support" | Viene proposta l'installazione; dopo, la prova di connessione funziona | | |
 | 80 | SFTP con una password che contiene `@`, `/`, `#` e `:` | Prova di connessione, backup, ripristino e sincronizzazione funzionano; nessuna password in `kodi.log` | | |
 | 81 | Aggiornamento da `2.0.0~beta2` a `2.0.0~beta3` con una destinazione già scelta | La destinazione resta quella di prima e i backup continuano | | |
+| 82 | Dal pulsante delle impostazioni, "Scegli la cartella sul server...", una cartella, "Usa questa cartella"; poi OK e riapertura delle impostazioni | La cartella scelta compare e resta salvata | | |
+| 83 | "Prova la connessione" con una cartella in cui non si può scrivere, poi con una valida | L'esito compare in una finestra che resta aperta, poi si torna alle impostazioni | | |
