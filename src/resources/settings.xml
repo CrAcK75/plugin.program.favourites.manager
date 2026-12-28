@@ -11,7 +11,7 @@
       </group>
     </category>
     <category id="backup" label="30120">
-      <group id="destination">
+      <group id="destination" label="30135">
         <setting id="remote_kind" type="integer" label="30121" help="30122">
           <level>0</level>
           <default>0</default>
@@ -20,13 +20,14 @@
               <option label="30123">0</option>
               <option label="30124">1</option>
               <option label="30125">2</option>
+              <option label="30134">3</option>
             </options>
           </constraints>
           <control type="list" format="integer">
             <heading>30121</heading>
           </control>
         </setting>
-        <setting id="remote_folder" type="path" label="30126">
+        <setting id="remote_folder" type="path" label="30126" help="30138">
           <level>0</level>
           <default/>
           <constraints>
@@ -64,7 +65,26 @@
             <maximum>65535</maximum>
           </constraints>
           <dependencies>
-            <dependency type="visible" setting="remote_kind" operator="!is">0</dependency>
+            <dependency type="visible">
+              <or>
+                <condition setting="remote_kind" operator="is">1</condition>
+                <condition setting="remote_kind" operator="is">2</condition>
+              </or>
+            </dependency>
+          </dependencies>
+          <control type="edit" format="integer">
+            <heading>30128</heading>
+          </control>
+        </setting>
+        <setting id="sftp_port" type="integer" label="30128">
+          <level>0</level>
+          <default>22</default>
+          <constraints>
+            <minimum>1</minimum>
+            <maximum>65535</maximum>
+          </constraints>
+          <dependencies>
+            <dependency type="visible" setting="remote_kind" operator="is">3</dependency>
           </dependencies>
           <control type="edit" format="integer">
             <heading>30128</heading>
@@ -118,8 +138,40 @@
           </dependencies>
           <control type="toggle"/>
         </setting>
+        <setting id="choose_server_folder" type="action" label="30139" help="30160">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.program.favourites.manager/backup/folder)</data>
+          <dependencies>
+            <dependency type="visible" setting="remote_kind" operator="!is">0</dependency>
+            <dependency type="enable" setting="ftp_host" operator="!is"></dependency>
+          </dependencies>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
+        <setting id="test_connection" type="action" label="30102">
+          <level>0</level>
+          <data>RunPlugin(plugin://plugin.program.favourites.manager/backup/test)</data>
+          <dependencies>
+            <dependency type="enable">
+              <or>
+                <and>
+                  <condition setting="remote_kind" operator="is">0</condition>
+                  <condition setting="remote_folder" operator="!is"></condition>
+                </and>
+                <and>
+                  <condition setting="remote_kind" operator="!is">0</condition>
+                  <condition setting="ftp_host" operator="!is"></condition>
+                </and>
+              </or>
+            </dependency>
+          </dependencies>
+          <control type="button" format="action">
+            <close>true</close>
+          </control>
+        </setting>
       </group>
-      <group id="synchronization">
+      <group id="synchronization" label="30136">
         <setting id="sync_enabled" type="boolean" label="30154" help="30155">
           <level>0</level>
           <default>false</default>
@@ -128,22 +180,43 @@
         <setting id="sync_now" type="action" label="30150">
           <level>0</level>
           <data>RunPlugin(plugin://plugin.program.favourites.manager/sync)</data>
+          <dependencies>
+            <dependency type="enable">
+              <or>
+                <and>
+                  <condition setting="remote_kind" operator="is">0</condition>
+                  <condition setting="remote_folder" operator="!is"></condition>
+                </and>
+                <and>
+                  <condition setting="remote_kind" operator="!is">0</condition>
+                  <condition setting="ftp_host" operator="!is"></condition>
+                </and>
+              </or>
+            </dependency>
+          </dependencies>
           <control type="button" format="action">
             <close>true</close>
           </control>
         </setting>
       </group>
-      <group id="actions">
-        <setting id="test_connection" type="action" label="30102">
-          <level>0</level>
-          <data>RunPlugin(plugin://plugin.program.favourites.manager/backup/test)</data>
-          <control type="button" format="action">
-            <close>true</close>
-          </control>
-        </setting>
+      <group id="actions" label="30137">
         <setting id="backup_now" type="action" label="30100">
           <level>0</level>
           <data>RunPlugin(plugin://plugin.program.favourites.manager/backup)</data>
+          <dependencies>
+            <dependency type="enable">
+              <or>
+                <and>
+                  <condition setting="remote_kind" operator="is">0</condition>
+                  <condition setting="remote_folder" operator="!is"></condition>
+                </and>
+                <and>
+                  <condition setting="remote_kind" operator="!is">0</condition>
+                  <condition setting="ftp_host" operator="!is"></condition>
+                </and>
+              </or>
+            </dependency>
+          </dependencies>
           <control type="button" format="action">
             <close>true</close>
           </control>
