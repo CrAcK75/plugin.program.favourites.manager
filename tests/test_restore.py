@@ -111,6 +111,16 @@ def test_damaged_library_is_replaced(kodi: FakeKodi, share: FakeVfs) -> None:
     assert (addon.profile_dir() / DAMAGED_FILE).read_bytes() == b"damaged"
 
 
+def test_safety_copies_without_a_destination(kodi: FakeKodi, share: FakeVfs) -> None:
+    """They are on this device: nothing is wrong."""
+    restore(kodi, 0, REPLACE_ALL)
+    kodi.notifications.clear()
+    kodi.remote = RemoteSettings(RemoteKind.FOLDER, "", FtpServer(""))
+    restore(kodi, 0, REPLACE_ALL)
+
+    assert kodi.notifications == ["Backup restored"]
+
+
 def test_no_backups(kodi: FakeKodi, vfs: FakeVfs) -> None:
     """Nothing to choose from."""
     kodi.remote = RemoteSettings(RemoteKind.FOLDER, vfs.url, FtpServer(""))

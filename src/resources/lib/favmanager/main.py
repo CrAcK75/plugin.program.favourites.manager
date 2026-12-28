@@ -9,7 +9,7 @@ import xbmc
 import xbmcgui
 import xbmcplugin
 
-from resources.lib.favmanager.core.errors import AddonError
+from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.features import (
     appearance,
     backup,
@@ -20,14 +20,16 @@ from resources.lib.favmanager.features import (
     open_item,
     restore,
     sections,
+    server_folder,
     sync,
     trash,
     visibility,
 )
 from resources.lib.favmanager.features.add_item import add_from_context
-from resources.lib.favmanager.kodi import addon, dialogs
+from resources.lib.favmanager.kodi import addon, dialogs, strings
 from resources.lib.favmanager.kodi.library_access import error_text
 from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
+from resources.lib.favmanager.kodi.sftp_folder import SFTP_ADDON_ID
 
 SERVICE_DELAY_SECONDS = 30.0
 SERVICE_STEP_SECONDS = 5.0
@@ -67,6 +69,7 @@ def build_router() -> Router:
     router.add("/backup", backup.backup_now)
     router.add("/backup/daily", backup.daily_backup)
     router.add("/backup/test", connection_test.check_connection)
+    router.add("/backup/folder", server_folder.choose_server_folder)
     router.add("/restore", restore.restore_backup)
     router.add("/sync", sync.sync_now)
     return router
@@ -84,10 +87,22 @@ def guarded(action: Callable[[], None]) -> bool:
     try:
         action()
     except AddonError as error:
-        addon.log("%s", error, level=xbmc.LOGWARNING)
-        dialogs.notify(error_text(error), error=True)
+        _show_failure(error)
         return False
     return True
+
+
+def _show_failure(error: AddonError) -> None:
+    """Tell an expected failure; when something is only missing, propose to add it instead."""
+    if error.code is ErrorCode.REMOTE_NOT_CONFIGURED:
+        if dialogs.confirm(addon.get_string(strings.ASK_OPEN_SETTINGS)):
+            addon.open_backup_settings()
+    elif error.code is ErrorCode.REMOTE_NO_SFTP:
+        if dialogs.confirm(addon.get_string(strings.ASK_INSTALL_SFTP)):
+            addon.install_addon(SFTP_ADDON_ID)
+    else:
+        addon.log("%s", error, level=xbmc.LOGWARNING)
+        dialogs.notify(error_text(error), error=True)
 
 
 def run(arguments: list[str]) -> None:
