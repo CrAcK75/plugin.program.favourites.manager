@@ -76,3 +76,12 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 70 | Voce di un add-on senza la proprietà o con un valore errato | L'elenco non ha cartelle proposte; nessun errore e nessun valore in `kodi.log` | | |
 | 71 | Copia e spostamento da Preferiti di Kodi di una voce di un add-on | Viene chiesta la cartella della sezione, senza proposte | | |
 | 72 | Stessa cartella proposta scelta su due dispositivi, poi sincronizzazione | Resta una sola cartella con i preferiti di entrambi | | |
+| 73 | Impostazioni *Backup e sync* senza destinazione, in italiano e in inglese | Tre gruppi con titolo; Prova la connessione, Sincronizza ora ed Esegui il backup ora sono disattivati, Ripristina un backup no | | |
+| 74 | Scelta della cartella, poi cancellazione del server o cambio del tipo di destinazione | I pulsanti si attivano e si disattivano subito, senza chiudere le impostazioni | | |
+| 75 | "Sincronizza ora" dalla cartella principale e "Ripristina un backup" senza destinazione né copie di sicurezza | Una domanda propone di aprire le impostazioni sulla pagina *Backup e sync*; nessun errore | | |
+| 76 | Ripristino di una copia di sicurezza senza destinazione | Si ripristina senza messaggi di errore | | |
+| 77 | "Scegli la cartella sul server..." con FTP, FTPS e SFTP | Le cartelle si aprono, si può salire di livello e la scelta compare nelle impostazioni riaperte | | |
+| 78 | Come sopra con password errata, server spento e certificato non attendibile | Un messaggio distinto per ogni caso, poi le impostazioni si riaprono | | |
+| 79 | SFTP senza l'add-on "SFTP support" | Viene proposta l'installazione; dopo, la prova di connessione funziona | | |
+| 80 | SFTP con una password che contiene `@`, `/`, `#` e `:` | Prova di connessione, backup, ripristino e sincronizzazione funzionano; nessuna password in `kodi.log` | | |
+| 81 | Aggiornamento da `2.0.0~beta2` a `2.0.0~beta3` con una destinazione già scelta | La destinazione resta quella di prima e i backup continuano | | |
