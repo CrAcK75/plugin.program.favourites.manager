@@ -2,7 +2,7 @@
 
 **Add-on Kodi in Python che tiene i preferiti in cartelle e sottocartelle.**
 
-Versione 2.0.0~beta3, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1; per le destinazioni SFTP serve anche l'add-on di Kodi "SFTP support" (`vfs.sftp`), facoltativo.
+Versione 2.0.0~beta4, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1; per le destinazioni SFTP serve anche l'add-on di Kodi "SFTP support" (`vfs.sftp`), facoltativo.
 
 ## Funzioni
 
@@ -212,7 +212,7 @@ Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i 
 | Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup e dei preferiti condivisi sul server |
 | Scegli la cartella sul server... (`choose_server_folder`) | pulsante | si collega e fa scegliere fra le cartelle del server |
 | Controlla il certificato del server (`ftps_verify`) | attiva | solo FTPS; si disattiva per un proprio server con certificato autofirmato |
-| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
+| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS; mostra l'esito in una finestra e riapre le impostazioni |
 | Sincronizza i preferiti fra i dispositivi (`sync_enabled`) | spenta | sincronizzazione automatica |
 | Sincronizza ora (`sync_now`) | pulsante | sincronizza subito |
 | Esegui il backup ora (`backup_now`) | pulsante | crea un backup nuovo |
@@ -253,7 +253,7 @@ Favourites Manager si installa e si aggiorna in Kodi dai repository di World Liv
 
 | Versione in `src/addon.xml` | Tag | Cartelle del sito |
 |---|---|---|
-| `2.0.0~beta3` | `v2.0.0-beta3` | `repo_dev/` (canale beta) |
+| `2.0.0~beta4` | `v2.0.0-beta4` | `repo_dev/` (canale beta) |
 | `2.0.0` | `v2.0.0` | `repo/` (canale ufficiale) e `repo_dev/` |
 
 Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza solo nel repository dell'add-on che la richiede: World Live TV 2 beta e WLTV Ext leggono `repo_dev/`. Se `repo_dev/` contiene già una versione più nuova, quel canale resta com'è.
@@ -264,13 +264,13 @@ Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza
 2. Creare il tag sul commit corrente:
 
    ```powershell
-   git tag v2.0.0-beta3
+   git tag v2.0.0-beta4
    ```
 
 3. Fare il push di ramo e tag insieme:
 
    ```powershell
-   git push --atomic origin develop v2.0.0-beta3
+   git push --atomic origin develop v2.0.0-beta4
    ```
 
 4. In *Actions > Publish* attendere l'esito verde, poi controllare che `https://worldlivetv.github.io/repo_dev/addons.xml` (`repo/` per le stabili) contenga la versione. GitHub Pages impiega circa un minuto.
@@ -317,7 +317,7 @@ Serve solo se la Action non è disponibile. Nella stessa cartella di questo repo
    ```
 
    ```powershell
-   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta3"
+   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta4"
    ```
 
    ```powershell

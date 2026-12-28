@@ -99,12 +99,16 @@ def remote_settings() -> RemoteSettings:
 
 def save_remote_kind(kind: RemoteKind) -> None:
     """Change the kind of destination in the settings."""
-    xbmcaddon.Addon(ADDON_ID).getSettings().setInt("remote_kind", int(kind))
+    # Kodi saves only while the Addon object exists: without the variable the value is lost without an error.
+    owner = xbmcaddon.Addon(ADDON_ID)
+    owner.getSettings().setInt("remote_kind", int(kind))
 
 
 def save_server_folder(folder: str) -> None:
     """Change the folder on the server in the settings."""
-    xbmcaddon.Addon(ADDON_ID).getSettings().setString("ftp_folder", folder)
+    # As in save_remote_kind, the variable keeps the Addon object alive until Kodi has saved.
+    owner = xbmcaddon.Addon(ADDON_ID)
+    owner.getSettings().setString("ftp_folder", folder)
 
 
 def open_backup_settings() -> None:

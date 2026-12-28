@@ -530,3 +530,7 @@ msgstr ""
 msgctxt "#30167"
 msgid "Access refused: check the user name and the password"
 msgstr ""
+
+msgctxt "#30168"
+msgid "It is not possible to write in this folder: choose another one"
+msgstr ""

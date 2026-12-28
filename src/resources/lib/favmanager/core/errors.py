@@ -25,6 +25,7 @@ class ErrorCode(Enum):
     REMOTE_NO_TLS = "remote_no_tls"
     REMOTE_NO_SFTP = "remote_no_sftp"
     REMOTE_ACCESS = "remote_access"
+    REMOTE_READ_ONLY = "remote_read_only"
     REMOTE_REFUSED = "remote_refused"
     REMOTE_FILE_MISSING = "remote_file_missing"
     BACKUP_INVALID = "backup_invalid"
