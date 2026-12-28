@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import weakref
+from collections.abc import Callable
+
 import pytest
 import xbmcaddon
 
@@ -14,9 +17,10 @@ from resources.lib.favmanager.remote.remote_settings import RemoteKind, RemoteSe
 
 
 class FakeSettings:
-    """Settings of the addon."""
+    """Settings of the addon: as in Kodi, a change is lost when their ``Addon`` object does not exist any more."""
 
     def __init__(self) -> None:
+        self.owner: Callable[[], xbmcaddon.Addon | None] = lambda: None
         self.values: dict[str, object] = {
             "remote_kind": 2,
             "remote_folder": "smb://nas/share/",
@@ -35,7 +39,8 @@ class FakeSettings:
     getString = getBool = getInt  # noqa: N815 - Kodi API
 
     def setInt(self, key: str, value: object) -> None:  # noqa: N802 - Kodi API
-        self.values[key] = value
+        if self.owner() is not None:
+            self.values[key] = value
 
     setString = setInt  # noqa: N815 - Kodi API
 
@@ -44,7 +49,12 @@ class FakeSettings:
 def settings(monkeypatch: pytest.MonkeyPatch) -> FakeSettings:
     """Replace the settings of Kodi."""
     fake = FakeSettings()
-    monkeypatch.setattr(xbmcaddon.Addon, "getSettings", lambda self: fake)
+
+    def get_settings(self: xbmcaddon.Addon) -> FakeSettings:
+        fake.owner = weakref.ref(self)
+        return fake
+
+    monkeypatch.setattr(xbmcaddon.Addon, "getSettings", get_settings)
     return fake
 
 
