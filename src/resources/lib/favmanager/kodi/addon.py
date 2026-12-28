@@ -18,6 +18,8 @@ ADDON_ID = "plugin.program.favourites.manager"
 ADDON_NAME = "Favourites Manager"
 BASE_URL = f"plugin://{ADDON_ID}"
 PROFILE_URL = f"special://profile/addon_data/{ADDON_ID}/"
+# Kodi numbers the categories of the settings window from -200 upwards: this is the second one.
+BACKUP_CATEGORY_CONTROL = -199
 
 
 def get_string(string_id: int) -> str:
@@ -85,7 +87,7 @@ def remote_settings() -> RemoteSettings:
     server = FtpServer(
         # A pasted address can start with "ftp://" and end with a slash.
         host=settings.getString("ftp_host").strip().split("://")[-1].strip("/"),
-        port=settings.getInt("ftp_port"),
+        port=settings.getInt("sftp_port" if kind is RemoteKind.SFTP else "ftp_port"),
         user=settings.getString("ftp_user").strip(),
         password=settings.getString("ftp_password"),
         folder=settings.getString("ftp_folder").strip(),
@@ -98,6 +100,22 @@ def remote_settings() -> RemoteSettings:
 def save_remote_kind(kind: RemoteKind) -> None:
     """Change the kind of destination in the settings."""
     xbmcaddon.Addon(ADDON_ID).getSettings().setInt("remote_kind", int(kind))
+
+
+def save_server_folder(folder: str) -> None:
+    """Change the folder on the server in the settings."""
+    xbmcaddon.Addon(ADDON_ID).getSettings().setString("ftp_folder", folder)
+
+
+def open_backup_settings() -> None:
+    """Open the settings on the page of the backups, without waiting for the user to close them."""
+    xbmc.executebuiltin(f"Addon.OpenSettings({ADDON_ID})")
+    xbmc.executebuiltin(f"SetFocus({BACKUP_CATEGORY_CONTROL})")
+
+
+def install_addon(addon_id: str) -> None:
+    """Ask Kodi to install an addon; Kodi asks the user to confirm."""
+    xbmc.executebuiltin(f"InstallAddon({addon_id})")
 
 
 def open_settings() -> None:
