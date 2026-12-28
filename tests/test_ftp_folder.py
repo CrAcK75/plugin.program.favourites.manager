@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ftplib
 import socket
 import ssl
 from collections.abc import Iterator
@@ -12,7 +13,7 @@ import pytest
 
 from ftp_server import HOST, PASSWORD, USER, LocalFtpServer, make_certificate
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.remote.ftp_folder import FtpFolder, FtpServer
+from resources.lib.favmanager.remote.ftp_folder import _FOLDER_LINE, FtpFolder, FtpServer
 from resources.lib.favmanager.remote.remote_folder import write_safely
 
 
@@ -155,3 +156,45 @@ def test_unreachable_server() -> None:
 def test_password_is_not_in_the_text_of_the_server() -> None:
     """The settings can be printed by mistake."""
     assert PASSWORD not in repr(FtpServer(HOST, password=PASSWORD))
+
+
+@pytest.mark.parametrize("old_server", [True, False])
+def test_folders_are_listed_and_never_created(
+    server: FtpServer, home: Path, monkeypatch: pytest.MonkeyPatch, old_server: bool
+) -> None:
+    """An old server does not know the command made for programs."""
+    (home / "backups" / "Living room").mkdir(parents=True)
+    (home / "backups" / "file").write_bytes(b"")
+    if old_server:
+
+        def refuse(self: ftplib.FTP) -> None:
+            raise ftplib.error_perm("500 Unknown command")
+
+        monkeypatch.setattr(ftplib.FTP, "mlsd", refuse)
+    folder = FtpFolder(replace(server, folder=""))
+    try:
+        assert folder.list_folders("") == ["backups"]
+        assert folder.list_folders("backups") == ["Living room"]
+        assert folder.list_folders("/") == ["backups"]
+        assert_error(ErrorCode.REMOTE_REFUSED, lambda: folder.list_folders("nope"))
+    finally:
+        folder.close()
+    assert [entry.name for entry in home.iterdir()] == ["backups"]
+
+
+@pytest.mark.parametrize(
+    ("line", "name"),
+    [
+        ("drwxr-xr-x   2 ftp      ftp          4096 Dec 27 18:26 Living room", "Living room"),
+        ("drwxr-xr-x+  2 1000 1000 4096 Jan  1  2025 a", "a"),
+        ("12-27-26  06:26PM       <DIR>          Living room", "Living room"),
+        ("-rw-r--r--   1 ftp      ftp            10 Dec 27 18:26 file", ""),
+        ("12-27-26  06:26PM                   10 file", ""),
+        ("total 8", ""),
+    ],
+)
+def test_lines_of_the_old_servers(line: str, name: str) -> None:
+    """In the form of Unix and of DOS."""
+    match = _FOLDER_LINE.match(line)
+
+    assert (match.group(1) if match else "") == name

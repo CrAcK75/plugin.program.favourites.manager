@@ -340,15 +340,15 @@ msgstr ""
 # Backup settings
 
 msgctxt "#30120"
-msgid "Backup and synchronization"
+msgid "Backup and sync"
 msgstr ""
 
 msgctxt "#30121"
-msgid "Destination"
+msgid "Destination type"
 msgstr ""
 
 msgctxt "#30122"
-msgid "Once the destination is chosen, a backup is made every day when Kodi starts or the addon is used. The last 5 of this device are kept."
+msgid "Backup and sync are off until the destination is complete: the folder, or the server. Then a backup is made every day when Kodi starts or the addon is used, and the last 5 of this device are kept."
 msgstr ""
 
 msgctxt "#30123"
@@ -364,7 +364,7 @@ msgid "FTPS"
 msgstr ""
 
 msgctxt "#30126"
-msgid "Folder"
+msgid "Choose the folder..."
 msgstr ""
 
 msgctxt "#30127"
@@ -393,6 +393,30 @@ msgstr ""
 
 msgctxt "#30133"
 msgid "Turn it off only for a server of yours with a self-signed certificate."
+msgstr ""
+
+msgctxt "#30134"
+msgid "SFTP"
+msgstr ""
+
+msgctxt "#30135"
+msgid "Where to save"
+msgstr ""
+
+msgctxt "#30136"
+msgid "Sync between devices"
+msgstr ""
+
+msgctxt "#30137"
+msgid "Backup"
+msgstr ""
+
+msgctxt "#30138"
+msgid "Choose a folder of the device, or add a Samba or NFS share from the same list."
+msgstr ""
+
+msgctxt "#30139"
+msgid "Choose the folder on the server..."
 msgstr ""
 
 # Backup errors
@@ -433,6 +457,10 @@ msgctxt "#30148"
 msgid "The files of the addon cannot be written"
 msgstr ""
 
+msgctxt "#30149"
+msgid "First choose where to save the backups and the shared favourites. Open the settings now?"
+msgstr ""
+
 # Synchronization
 
 msgctxt "#30150"
@@ -469,4 +497,36 @@ msgstr ""
 
 msgctxt "#30158"
 msgid "Another synchronization is in progress: try again in a moment"
+msgstr ""
+
+msgctxt "#30160"
+msgid "Reads the folders of the server with the user name and the password written above."
+msgstr ""
+
+msgctxt "#30161"
+msgid "Reading the folders of the server"
+msgstr ""
+
+msgctxt "#30162"
+msgid "Use this folder"
+msgstr ""
+
+msgctxt "#30163"
+msgid "Go up one level"
+msgstr ""
+
+msgctxt "#30164"
+msgid "Folder of the user"
+msgstr ""
+
+msgctxt "#30165"
+msgid "SFTP needs the Kodi add-on \"SFTP support\""
+msgstr ""
+
+msgctxt "#30166"
+msgid "SFTP needs the Kodi add-on \"SFTP support\". Install it now?"
+msgstr ""
+
+msgctxt "#30167"
+msgid "Access refused: check the user name and the password"
 msgstr ""

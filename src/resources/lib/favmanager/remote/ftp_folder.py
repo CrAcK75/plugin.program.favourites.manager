@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import ftplib
 import io
+import re
 import socket
 import ssl
 from collections.abc import Iterator
@@ -14,6 +15,7 @@ from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 
 TIMEOUT_SECONDS = 20.0
 DEFAULT_PORT = 21
+_FOLDER_LINE = re.compile(r"(?:d\S*(?:\s+\S+){7}|\d\S*\s+\S+\s+<DIR>)\s+(.+)")
 
 
 @dataclass(frozen=True)
@@ -109,6 +111,23 @@ class FtpFolder:
                 return []
             raise
         return [name for name in (entry.replace("\\", "/").rsplit("/", 1)[-1] for entry in names) if name.strip(".")]
+
+    def list_folders(self, path: str) -> list[str]:
+        """Return the names of the folders inside a folder, which becomes the current one.
+
+        Args:
+            path: The folder, empty for the current one.
+        """
+        with _translated():
+            if path:
+                self._ftp.cwd(path)
+            try:
+                return [name for name, facts in self._ftp.mlsd() if facts.get("type", "").lower() == "dir"]
+            except ftplib.error_perm:
+                # An old server: its list is a text for people, in the form of Unix or of DOS.
+                lines: list[str] = []
+                self._ftp.dir(lines.append)
+        return [match.group(1) for match in map(_FOLDER_LINE.match, lines) if match]
 
     def read(self, name: str) -> bytes:
         """Return the content of a file."""

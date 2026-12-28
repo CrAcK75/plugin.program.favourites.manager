@@ -49,6 +49,7 @@
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
     <Compile Include="resources\lib\favmanager\features\restore.py" />
     <Compile Include="resources\lib\favmanager\features\sections.py" />
+    <Compile Include="resources\lib\favmanager\features\server_folder.py" />
     <Compile Include="resources\lib\favmanager\features\sync.py" />
     <Compile Include="resources\lib\favmanager\features\trash.py" />
     <Compile Include="resources\lib\favmanager\features\visibility.py" />
@@ -63,6 +64,7 @@
     <Compile Include="resources\lib\favmanager\kodi\listing.py" />
     <Compile Include="resources\lib\favmanager\kodi\remote_access.py" />
     <Compile Include="resources\lib\favmanager\kodi\router.py" />
+    <Compile Include="resources\lib\favmanager\kodi\sftp_folder.py" />
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
     <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
     <Compile Include="resources\lib\favmanager\main.py" />

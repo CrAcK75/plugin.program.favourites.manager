@@ -14,6 +14,7 @@ class RemoteKind(IntEnum):
     FOLDER = 0
     FTP = 1
     FTPS = 2
+    SFTP = 3
 
 
 @dataclass(frozen=True)

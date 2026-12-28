@@ -8,6 +8,7 @@ from pathlib import Path
 
 from resources.lib.favmanager.kodi import icons, strings
 from resources.lib.favmanager.kodi.addon import ADDON_ID
+from resources.lib.favmanager.remote.remote_settings import RemoteKind
 
 SOURCE_DIR = Path(__file__).resolve().parent.parent / "src"
 LANGUAGE_DIR = SOURCE_DIR / "resources" / "language"
@@ -102,3 +103,23 @@ def test_settings_labels_are_localized() -> None:
     ids = string_ids()
     for value in values:
         assert value is not None and value.isdigit() and int(value) in ids, value
+
+
+def test_settings_need_a_destination_only_where_it_is_used() -> None:
+    """The commands are off without a destination; a restore can use the safety copies of the device."""
+    root = ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot()
+    actions = {entry.get("id"): entry for entry in root.iter("setting") if entry.get("type") == "action"}
+
+    needing = {
+        key for key, entry in actions.items() if entry.find("dependencies/dependency[@type='enable']") is not None
+    }
+    assert needing == {"sync_now", "test_connection", "backup_now", "choose_server_folder"}
+    assert set(actions) - needing == {"restore"}
+
+
+def test_settings_have_an_option_for_every_kind_of_destination() -> None:
+    """The values are those of ``RemoteKind``."""
+    root = ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot()
+    options = root.findall(".//setting[@id='remote_kind']/constraints/options/option")
+
+    assert [int(option.text or "") for option in options] == [int(kind) for kind in RemoteKind]

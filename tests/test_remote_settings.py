@@ -22,6 +22,7 @@ class FakeSettings:
             "remote_folder": "smb://nas/share/",
             "ftp_host": " ftp://nas.local/ ",
             "ftp_port": 2121,
+            "sftp_port": 2222,
             "ftp_user": "me",
             "ftp_password": " secret ",
             "ftp_folder": "/backup",
@@ -33,8 +34,10 @@ class FakeSettings:
 
     getString = getBool = getInt  # noqa: N815 - Kodi API
 
-    def setInt(self, key: str, value: int) -> None:  # noqa: N802 - Kodi API
+    def setInt(self, key: str, value: object) -> None:  # noqa: N802 - Kodi API
         self.values[key] = value
+
+    setString = setInt  # noqa: N815 - Kodi API
 
 
 @pytest.fixture
@@ -54,6 +57,16 @@ def test_settings_are_read_and_the_kind_is_saved(settings: FakeSettings) -> None
     addon.save_remote_kind(RemoteKind.FTP)
     assert settings.values["remote_kind"] == 1
     assert not addon.remote_settings().server.secure
+
+
+def test_sftp_has_its_own_port_and_the_folder_is_saved(settings: FakeSettings) -> None:
+    """The usual ports are different."""
+    settings.values["remote_kind"] = 3
+    addon.save_server_folder("backups/tv")
+
+    remote = addon.remote_settings()
+    assert remote.kind is RemoteKind.SFTP
+    assert (remote.server.port, remote.server.folder, remote.server.secure) == (2222, "backups/tv", False)
 
 
 @pytest.mark.parametrize("kind", list(RemoteKind))

@@ -37,6 +37,14 @@ class FakeVfs:
             return True
         return False
 
+    def mkdir(self, url: str) -> bool:
+        """Create one folder, not its parents."""
+        path = self.path(url)
+        if not self.online or not self.writable or not path.parent.is_dir():
+            return False
+        path.mkdir()
+        return True
+
     def rename(self, url: str, new_url: str) -> bool:
         """Refuse an existing destination, as Kodi does on Windows."""
         if not self.online or not self.writable or self.path(new_url).exists():
@@ -80,7 +88,7 @@ def vfs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeVfs:
     root = tmp_path / "share"
     root.mkdir()
     fake = FakeVfs(root)
-    for name in ("exists", "listdir", "delete", "rename"):
+    for name in ("exists", "listdir", "delete", "rename", "mkdir"):
         monkeypatch.setattr(xbmcvfs, name, getattr(fake, name))
     monkeypatch.setattr(xbmcvfs, "File", lambda url, mode="r": FakeFile(fake, url, mode))
     return fake

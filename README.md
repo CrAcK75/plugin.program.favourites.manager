@@ -2,7 +2,7 @@
 
 **Add-on Kodi in Python che tiene i preferiti in cartelle e sottocartelle.**
 
-Versione 2.0.0~beta2, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1.
+Versione 2.0.0~beta3, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1; per le destinazioni SFTP serve anche l'add-on di Kodi "SFTP support" (`vfs.sftp`), facoltativo.
 
 ## Funzioni
 
@@ -12,7 +12,7 @@ Versione 2.0.0~beta2, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 - **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, nascondi, elimina, elimina più elementi.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
-- **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP e FTPS, a mano e una volta al giorno.
+- **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP, FTPS e SFTP, a mano e una volta al giorno.
 - **Sezioni per add-on**: ciò che si aggiunge da un add-on entra nella sua cartella, nella sottocartella che si sceglie; gli add-on possono proporne.
 - **Nascosti**: "Nascondi" e "Scegli cosa mostrare...".
 - **Cestino**: gli elementi eliminati restano 30 giorni e si possono ripristinare.
@@ -66,6 +66,7 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quat
 | `/backup` | backup immediato |
 | `/backup/daily` | backup di oggi, se manca |
 | `/backup/test` | prova la connessione |
+| `/backup/folder` | sceglie la cartella sul server |
 | `/restore` | ripristina un backup |
 | `/sync` | sincronizza subito |
 
@@ -142,7 +143,13 @@ Due cartelle con lo stesso nome nello stesso livello compaiono una volta sola ne
 
 ## Backup e ripristino
 
-La destinazione si sceglie nelle impostazioni. Una cartella (del dispositivo, Samba o NFS) deve già esistere: se manca, il disco o la condivisione è considerato non disponibile. La cartella sul server FTP o FTPS si scrive a mano e, se manca, viene creata.
+La destinazione si sceglie nelle impostazioni. Una cartella (del dispositivo, Samba o NFS) deve già esistere: se manca, il disco o la condivisione è considerato non disponibile. La cartella sul server FTP, FTPS o SFTP si scrive a mano o si sceglie con *Scegli la cartella sul server...*; se manca, viene creata al primo uso. Senza `/` iniziale si trova dentro la cartella dell'utente.
+
+**Senza destinazione.** I pulsanti che la richiedono sono disattivati. I comandi avviati da altri punti propongono di aprire le impostazioni, senza mostrare errori. Il ripristino resta disponibile per le copie di sicurezza locali.
+
+**Scelta della cartella sul server.** L'add-on si collega con i dati già scritti: se il collegamento non riesce ne dice il motivo e riapre le impostazioni, altrimenti mostra le cartelle. *Nuova cartella...* aggiunge solo il nome al percorso.
+
+**SFTP.** Python non ha un client SSH: l'add-on usa `vfs.sftp` attraverso Kodi e, se manca, propone di installarlo. Prima controlla che al server risponda SSH, perché Kodi non distingue un server spento da una password errata. La chiave del server viene accettata al primo collegamento; se poi cambia, l'accesso viene rifiutato.
 
 Ogni backup è un file `favourites-manager_<dispositivo>_<id>_<AAAAMMGG-HHMMSS>.zip` con `library.json` e le immagini usate, mai le impostazioni né le credenziali. I backup contengono anche gli elementi nascosti e il cestino.
 
@@ -195,17 +202,19 @@ Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
 | Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Scegli cosa mostrare, Preferiti di Kodi, Sincronizza ora, Cestino e Impostazioni; mai nei widget |
-| Destinazione (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato) o FTPS |
-| Cartella (`remote_folder`) | vuoto | cartella dei backup e dei preferiti condivisi; solo con il tipo Cartella |
-| Server (`ftp_host`) | vuoto | indirizzo del server FTP o FTPS |
-| Porta (`ftp_port`) | 21 | porta del server |
+| Tipo di destinazione (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato), FTPS o SFTP |
+| Scegli la cartella... (`remote_folder`) | vuoto | cartella dei backup e dei preferiti condivisi; solo con il tipo Cartella |
+| Server (`ftp_host`) | vuoto | indirizzo del server FTP, FTPS o SFTP |
+| Porta (`ftp_port`) | 21 | porta del server FTP o FTPS |
+| Porta (`sftp_port`) | 22 | porta del server SFTP |
 | Nome utente (`ftp_user`) | vuoto | utente del server |
 | Password (`ftp_password`) | vuoto | password del server, nascosta nella finestra |
 | Cartella sul server (`ftp_folder`) | vuoto | cartella dei backup e dei preferiti condivisi sul server |
+| Scegli la cartella sul server... (`choose_server_folder`) | pulsante | si collega e fa scegliere fra le cartelle del server |
 | Controlla il certificato del server (`ftps_verify`) | attiva | solo FTPS; si disattiva per un proprio server con certificato autofirmato |
+| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
 | Sincronizza i preferiti fra i dispositivi (`sync_enabled`) | spenta | sincronizzazione automatica |
 | Sincronizza ora (`sync_now`) | pulsante | sincronizza subito |
-| Prova la connessione (`test_connection`) | pulsante | scrive, rilegge ed elimina un piccolo file; con FTP semplice propone prima FTPS |
 | Esegui il backup ora (`backup_now`) | pulsante | crea un backup nuovo |
 | Ripristina un backup... (`restore`) | pulsante | ripristina un backup |
 
@@ -244,7 +253,7 @@ Favourites Manager si installa e si aggiorna in Kodi dai repository di World Liv
 
 | Versione in `src/addon.xml` | Tag | Cartelle del sito |
 |---|---|---|
-| `2.0.0~beta2` | `v2.0.0-beta2` | `repo_dev/` (canale beta) |
+| `2.0.0~beta3` | `v2.0.0-beta3` | `repo_dev/` (canale beta) |
 | `2.0.0` | `v2.0.0` | `repo/` (canale ufficiale) e `repo_dev/` |
 
 Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza solo nel repository dell'add-on che la richiede: World Live TV 2 beta e WLTV Ext leggono `repo_dev/`. Se `repo_dev/` contiene già una versione più nuova, quel canale resta com'è.
@@ -255,13 +264,13 @@ Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza
 2. Creare il tag sul commit corrente:
 
    ```powershell
-   git tag v2.0.0-beta2
+   git tag v2.0.0-beta3
    ```
 
 3. Fare il push di ramo e tag insieme:
 
    ```powershell
-   git push --atomic origin develop v2.0.0-beta2
+   git push --atomic origin develop v2.0.0-beta3
    ```
 
 4. In *Actions > Publish* attendere l'esito verde, poi controllare che `https://worldlivetv.github.io/repo_dev/addons.xml` (`repo/` per le stabili) contenga la versione. GitHub Pages impiega circa un minuto.
@@ -308,7 +317,7 @@ Serve solo se la Action non è disponibile. Nella stessa cartella di questo repo
    ```
 
    ```powershell
-   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta2"
+   git -C ..\WorldLiveTV.github.io commit -m "Publish plugin.program.favourites.manager 2.0.0~beta3"
    ```
 
    ```powershell
@@ -332,5 +341,7 @@ Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.
 - Un dispositivo riceve le modifiche degli altri solo mentre Kodi è in esecuzione.
 - FTPS solo esplicito.
+- SFTP dipende da `vfs.sftp`, che non esiste per ogni sistema, e usa nome utente e password; se sul dispositivo ci sono chiavi SSH, `vfs.sftp` prova prima quelle.
+- Con SFTP una password errata e una chiave del server cambiata danno lo stesso messaggio.
 - L'FTP semplice trasmette la password in chiaro.
 - Kodi salva la password in chiaro nelle impostazioni dell'add-on.

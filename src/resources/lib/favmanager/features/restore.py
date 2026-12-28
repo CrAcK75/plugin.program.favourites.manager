@@ -58,10 +58,14 @@ def _remote_backups(has_local: bool) -> list[BackupFile]:
     """Return the backups of the destination, newest first.
 
     Args:
-        has_local: True when there are safety copies: a failure is then shown without stopping the restore.
+        has_local: True when there are safety copies: a failure is then shown without stopping the restore, and a
+            destination that has not been chosen is not a failure.
     """
+    settings = addon.remote_settings()
+    if has_local and not settings.is_configured:
+        return []
     try:
-        with open_remote(addon.remote_settings()) as folder:
+        with open_remote(settings) as folder:
             return parse_backups(folder.list_files())
     except AddonError as error:
         if not has_local:

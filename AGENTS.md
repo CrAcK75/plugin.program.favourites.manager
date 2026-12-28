@@ -24,8 +24,8 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 3. The name Favourites Manager is not translated.
 4. Python 3.8 is the limit of syntax and library (Kodi 21 on Windows embeds it), and the code also runs on 3.14 and later: keep `from __future__ import annotations` (enforced by ruff); no `match`, `dataclass(slots=True)`, `StrEnum`, `removeprefix`, nor runtime-evaluated `X | Y`, `list[...]` or `collections.abc.Callable[...]`. In annotations, which the future import leaves unevaluated, write `X | None` and `list[...]` (ruff enforces it); outside annotations use `typing.Optional` and `typing.Callable`.
 5. `model`, `formats`, `storage`, `remote` and `core` never import `xbmc*` modules nor the `kodi` and `features` packages.
-6. No dependencies on other addons: only `xbmc.python`.
-7. An expected failure is an `AddonError` with an `ErrorCode`; `main.py` is the only place that shows it. Catch precise exception types only. Never use `eval`.
+6. No dependencies on other addons: only `xbmc.python`. The only optional one, granted by the user, is `vfs.sftp` for the SFTP destinations: never add it to `<requires>`, and name it only in `kodi/sftp_folder.py`.
+7. An expected failure is an `AddonError` with an `ErrorCode`; `main.py` is the only place that shows it; a destination not chosen yet and the missing `vfs.sftp` are not errors for the user, who is asked to add what is missing. Catch precise exception types only. Never use `eval`.
 8. Log only with `addon.log("text %s", value)`, in English and never with f-strings. Never log credentials. The path of a Kodi folder can contain credentials: never log it nor put it in an error.
 9. Every text shown to the user is a localized string: add the id to `kodi/strings.py` and the text to both `strings.po` files.
 10. Use the Kodi dialogs only through `kodi/dialogs.py`; read the settings and the addon data folder only through `kodi/addon.py`.
@@ -39,7 +39,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 18. `src/resources/__init__.py` is the only `__init__.py`, on purpose: the folders below are found through it.
 19. When a file is added to or removed from `src/`, update the `Compile` (`.py`) or `Content` (other files) items of `src/plugin.program.favourites.manager.pyproj` (`tests/test_pyproj.py` checks it).
 20. Reach a remote folder only through `RemoteFolder`, opened by `kodi/remote_access.py`. A folder that cannot be reached is an error, never an empty folder.
-21. Write a remote file only with `write_safely`.
+21. Write a remote file only with `write_safely`. With SFTP never call `xbmcvfs.mkdirs`, which writes the password to the Kodi log, and never list a folder with the same path used for its files (`_LISTING_SUFFIX` of `kodi/sftp_folder.py`): Kodi would then not find them.
 22. A backup and the shared document never contain settings or credentials, and a device deletes only its own backups.
 23. A restore checks the whole zip before the library is changed. A restore, and a synchronization that takes away many items, save a safety copy first.
 24. An item is deleted only by `Library.delete`, which moves it to the trash; only `Library.purge` removes it for good. A page lists `Library.shown_children`, never the hidden items.
@@ -52,7 +52,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 31. `remote/synchronizer.py` writes in this order: images, shared document, library, base. Keep it: an interruption at any point must lose nothing (`tests/test_synchronizer.py`). Read the shared document again just before and just after writing it, and never treat a failed reading as a missing document.
 32. A change of the shared document needs a new `FORMAT` in `storage/shared_document.py`; a newer one is never overwritten. Never change the names of the files in `remote/shared_folder.py`: every device must find them.
 33. Commands and image paths can contain credentials: the synchronization never writes their values to the log.
-34. The synchronization is off until the user turns it on. `AutomaticSync` never opens a dialog, tells nothing during the playback and tells a failure only once.
+34. In `settings.xml` a command that needs the destination is disabled until it is complete, and the restore never is: it can use the safety copies. A button that runs a command keeps `<close>true</close>`, which saves the typed values first. The synchronization is off until the user turns it on. `AutomaticSync` never opens a dialog, tells nothing during the playback and tells a failure only once.
 35. The property `favourites.folders` of a list item is a public API: a JSON list of `{"id": ..., "name": ...}`, the recommended folder first. Never change its name, its format nor the id of the folder, `proposed_folder_id` of `model/section.py`. The value comes from other addons: read it only with `formats/proposed_folders.py`, which ignores what is not valid, and never log it.
 36. An addition from an addon always asks for the folder, with `choose_in_section`, which only reads the library. The section and the chosen folder are created in the same `LibraryStore.edit()` that saves the favourite: a cancelled addition leaves nothing.
 
