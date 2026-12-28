@@ -16,6 +16,8 @@ from resources.lib.favmanager.kodi.vfs_folder import VfsFolder
 from resources.lib.favmanager.remote.ftp_folder import FtpServer
 from resources.lib.favmanager.remote.remote_settings import RemoteKind, RemoteSettings
 
+SETTINGS = ["Addon.OpenSettings(plugin.program.favourites.manager)", "SetFocus(-199)"]
+
 
 def run() -> None:
     """Call the view."""
@@ -27,18 +29,33 @@ def test_folder_that_works(kodi: FakeKodi, vfs: FakeVfs) -> None:
     kodi.remote = RemoteSettings(RemoteKind.FOLDER, vfs.url, FtpServer(""))
     run()
 
-    assert kodi.notifications == ["The connection works"]
+    assert kodi.told == ["The connection works"]
+    assert kodi.builtins == SETTINGS
     assert list(vfs.root.iterdir()) == []
 
 
 def test_read_only_folder(kodi: FakeKodi, vfs: FakeVfs) -> None:
-    """A backup would fail."""
+    """A backup would fail: the user is told what to change, with the settings open."""
     kodi.remote = RemoteSettings(RemoteKind.FOLDER, vfs.url, FtpServer(""))
     vfs.writable = False
-    with pytest.raises(AddonError) as caught:
+    run()
+
+    assert kodi.told == ["It is not possible to write in this folder: choose another one"]
+    assert kodi.builtins == SETTINGS
+
+
+@pytest.mark.parametrize("code", [ErrorCode.REMOTE_NOT_CONFIGURED, ErrorCode.REMOTE_NO_SFTP])
+def test_what_is_missing_is_left_to_the_guide(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch, code: ErrorCode) -> None:
+    """The question of ``main.py`` must not be covered by another window."""
+
+    def refuse(settings: RemoteSettings) -> None:
+        raise AddonError(code)
+
+    monkeypatch.setattr(connection_test, "open_remote", refuse)
+    with pytest.raises(AddonError):
         run()
 
-    assert caught.value.code is ErrorCode.REMOTE_REFUSED
+    assert (kodi.told, kodi.builtins) == ([], [])
 
 
 @pytest.mark.parametrize("answer", [True, False])
@@ -58,7 +75,7 @@ def test_plain_ftp_proposes_ftps(kodi: FakeKodi, vfs: FakeVfs, monkeypatch: pyte
 
     kind = RemoteKind.FTPS if answer else RemoteKind.FTP
     assert (opened[0].kind, opened[0].server.secure, kodi.remote.kind) == (kind, answer, kind)
-    assert kodi.notifications == ["The connection works: FTPS is now in use" if answer else "The connection works"]
+    assert kodi.told == ["The connection works: FTPS is now in use" if answer else "The connection works"]
 
 
 def test_ftps_that_fails_keeps_the_setting(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -70,7 +87,7 @@ def test_ftps_that_fails_keeps_the_setting(kodi: FakeKodi, monkeypatch: pytest.M
     monkeypatch.setattr(connection_test, "open_remote", refuse)
     kodi.remote = RemoteSettings(RemoteKind.FTP, "", FtpServer("host"))
     kodi.confirms.append(True)
-    with pytest.raises(AddonError):
-        run()
+    run()
 
+    assert kodi.told == ["The server does not support FTPS"]
     assert kodi.remote.kind is RemoteKind.FTP

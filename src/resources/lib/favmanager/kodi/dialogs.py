@@ -24,6 +24,15 @@ def notify(text: str, error: bool = False) -> None:
     xbmcgui.Dialog().notification(addon.ADDON_NAME, text, icon)
 
 
+def tell(text: str) -> None:
+    """Show a message in a window that stays open until the user closes it.
+
+    Args:
+        text: The message.
+    """
+    xbmcgui.Dialog().ok(addon.ADDON_NAME, text)
+
+
 @contextlib.contextmanager
 def working(text: str) -> Iterator[None]:
     """Show that a long operation is running, for the duration of the ``with`` block.

@@ -530,3 +530,7 @@ msgstr "SFTP richiede l'add-on di Kodi \"SFTP support\". Installarlo ora?"
 msgctxt "#30167"
 msgid "Access refused: check the user name and the password"
 msgstr "Accesso rifiutato: controlla nome utente e password"
+
+msgctxt "#30168"
+msgid "It is not possible to write in this folder: choose another one"
+msgstr "In questa cartella non si può scrivere: scegline un'altra"
