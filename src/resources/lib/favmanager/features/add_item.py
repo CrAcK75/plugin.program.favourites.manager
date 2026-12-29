@@ -17,6 +17,8 @@ from resources.lib.favmanager.model.item import ROOT_ID, Item
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.model.section import section_id
 
+# Property with which an addon names the image of the favourite, when the thumbnail of its item is only an icon
+IMAGE_PROPERTY = "favourites.image"
 PICTURE_SUFFIXES = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".tif", ".tiff")
 MEDIA_WINDOWS = frozenset({10001, 10002, 10025, 10040, 10502, 10821, *range(10700, 10712)})
 VIDEO_WINDOW = 10025
@@ -48,9 +50,9 @@ def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | N
     if command is None:
         return None
     name = item.getLabel().strip() or kodi_command.command_target(command)
-    icons = (_art(item, key) for key in ("thumb", "icon", "poster"))
-    icon = next((icon for icon in icons if icon), "")
-    return Candidate(name, command, icon, _art(item, "fanart"), _proposed_folders(item))
+    images = (item.getProperty(IMAGE_PROPERTY), *(item.getArt(key) for key in ("thumb", "icon", "poster")))
+    icon = next((image for image in map(_reusable_image, images) if image), "")
+    return Candidate(name, command, icon, _reusable_image(item.getArt("fanart")), _proposed_folders(item))
 
 
 def add_candidate(candidate: Candidate) -> bool:
@@ -180,9 +182,8 @@ def _window(path: str, window_id: int) -> int:
     return next((window for prefix, window in WINDOWS_BY_PREFIX if path.startswith(prefix)), VIDEO_WINDOW)
 
 
-def _art(item: xbmcgui.ListItem, key: str) -> str:
+def _reusable_image(value: str) -> str:
     """Return an image of an item without the ``image://`` wrapper, empty when it cannot be reused."""
-    value = item.getArt(key)
     if not value.startswith("image://"):
         return value
     inner = unquote(value[len("image://") :].rstrip("/"))
