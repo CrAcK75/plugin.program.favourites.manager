@@ -125,6 +125,8 @@ item.setProperty("favourites.folders", '[{"id": "docs", "name": "Documentari"}, 
 | `id` | testo stabile, uguale in ogni lingua; al massimo 64 caratteri |
 | `name` | nome già tradotto, usato solo quando la cartella viene creata; al massimo 100 caratteri |
 
+Con la proprietà `favourites.image` l'add-on indica l'immagine del preferito, quando la miniatura della voce è solo un'icona. Senza, si usa la miniatura.
+
 La prima cartella è quella consigliata. Si leggono al massimo 20 cartelle e 8192 caratteri; ciò che non è valido viene ignorato, senza errori per l'utente e senza scrivere il valore nel log. Favourites Manager non conosce gli add-on né le loro categorie.
 
 L'id della cartella è `uuid5(<id della sezione>, id)`, quindi è la stessa su ogni dispositivo:

@@ -90,6 +90,11 @@ def test_name_and_images_are_taken_from_the_item() -> None:
     assert candidate.name == "smb://a/b.mkv"
     assert (candidate.icon, candidate.fanart) == ("http://h/a.jpg", "special://home/f.jpg")
 
+    item.setProperty("favourites.image", "http://h/poster.jpg")
+    with_image = candidate_from_item(item, HOME)
+    assert with_image is not None
+    assert with_image.icon == "http://h/poster.jpg"
+
 
 def commands() -> list[str]:
     """Return the commands stored in the root."""
