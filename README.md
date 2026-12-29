@@ -243,7 +243,7 @@ Il pacchetto installabile si crea in `dist` con:
 
 Lo stesso strumento pubblica le versioni nel sito di World Live TV (vedi [Pubblicazione](#pubblicazione)).
 
-Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: elenca tutti i file di `src/` e si apre dalla solution `WLTV.Kodi.slnx` della cartella superiore, che raccoglie gli add-on Kodi e non fa parte del repository. Il menu del progetto > Python > *Build addon zip* crea lo stesso pacchetto.
+Il progetto Visual Studio è `src/plugin.program.favourites.manager.pyproj`: elenca tutti i file di `src/` e si apre dalla solution `plugin.kodi.slnx` della cartella superiore, che raccoglie gli add-on Kodi e non fa parte del repository. Il menu del progetto > Python > *Build addon zip* crea lo stesso pacchetto.
 
 `tools\build.py --deploy` sostituisce l'add-on nella cartella di Kodi: va eseguito solo quando serve. Le prove da fare in Kodi sono in [docs/PROVE-MANUALI.md](docs/PROVE-MANUALI.md).
 
