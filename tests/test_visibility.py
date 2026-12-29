@@ -37,9 +37,7 @@ def page(kodi: FakeKodi, item_id: str = ROOT_ID) -> list[str]:
 
 
 @pytest.mark.parametrize("conditions", [set(), {WIDGET}])
-def test_hide_removes_the_item_from_pages_and_widgets(
-    kodi: FakeKodi, ids: dict[str, str], conditions: set[str]
-) -> None:
+def test_hide_removes_the_item_from_pages_and_widgets(kodi: FakeKodi, ids: dict[str, str], conditions: set[str]) -> None:
     """The same list for the page and for the widget."""
     kodi.true_conditions = conditions
 
@@ -80,9 +78,7 @@ def test_choose_shown_can_hide_everything(kodi: FakeKodi, ids: dict[str, str]) -
 
 
 @pytest.mark.parametrize("answer", [None, [0, 1, 2]])
-def test_choose_shown_cancelled_or_unchanged_does_not_write(
-    kodi: FakeKodi, ids: dict[str, str], answer: list[int] | None
-) -> None:
+def test_choose_shown_cancelled_or_unchanged_does_not_write(kodi: FakeKodi, ids: dict[str, str], answer: list[int] | None) -> None:
     """The library stays as it was."""
     before = library_store().load().items()
     kodi.multiple_choices.append(answer)
@@ -93,9 +89,7 @@ def test_choose_shown_cancelled_or_unchanged_does_not_write(
     assert kodi.builtins == []
 
 
-def test_choose_shown_ignores_what_was_deleted_in_the_meantime(
-    kodi: FakeKodi, ids: dict[str, str], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_choose_shown_ignores_what_was_deleted_in_the_meantime(kodi: FakeKodi, ids: dict[str, str], monkeypatch: pytest.MonkeyPatch) -> None:
     """Another script can change the library while the list is open."""
 
     def answer(heading: str, labels: object, selected: object) -> list[int]:

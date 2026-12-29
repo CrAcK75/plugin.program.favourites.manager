@@ -178,9 +178,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(addon, "installed_addon", lambda key: fake.addons.get(key))  # noqa: PLW0108 - a test can replace it
     monkeypatch.setattr(addon, "device_name", lambda: "Living room")
     monkeypatch.setattr(addon, "remote_settings", lambda: fake.remote)
-    monkeypatch.setattr(
-        addon, "save_remote_kind", lambda kind: setattr(fake, "remote", replace(fake.remote, kind=kind))
-    )
+    monkeypatch.setattr(addon, "save_remote_kind", lambda kind: setattr(fake, "remote", replace(fake.remote, kind=kind)))
     monkeypatch.setattr(dialogs, "working", working)
     monkeypatch.setattr(addon, "log", lambda message, *args, **_: fake.log.append(message % args if args else message))
     monkeypatch.setattr(dialogs, "notify", lambda text, error=False: fake.notifications.append(text))

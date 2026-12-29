@@ -71,9 +71,7 @@ def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
         folder = library.add_folder(ROOT_ID, "f")
         favourite = library.add_favourite(ROOT_ID, "a", "cmd")
         library.delete(library.add_favourite(ROOT_ID, "deleted", "cmd").id)
-    (kodi.profile / "favourites.xml").write_text(
-        '<favourites><favourite name="x">PlayMedia(y)</favourite></favourites>', encoding="utf-8"
-    )
+    (kodi.profile / "favourites.xml").write_text('<favourites><favourite name="x">PlayMedia(y)</favourite></favourites>', encoding="utf-8")
     kodi.sync_enabled = True
     library = library_store().load()
     root = library.get(ROOT_ID)
@@ -106,9 +104,7 @@ def test_without_destination_the_commands_propose_the_settings(kodi: FakeKodi, p
     kodi.confirms = [answer]
     main.run([BASE + path, "-1", ""])
 
-    assert kodi.questions == [
-        "First choose where to save the backups and the shared favourites. Open the settings now?"
-    ]
+    assert kodi.questions == ["First choose where to save the backups and the shared favourites. Open the settings now?"]
     assert kodi.notifications == []
     opened = ["Addon.OpenSettings(plugin.program.favourites.manager)", "SetFocus(-199)"]
     assert kodi.builtins == (opened if answer else [])
@@ -124,6 +120,4 @@ def test_without_the_addon_for_sftp_its_installation_is_proposed(kodi: FakeKodi,
 
     assert kodi.questions == ['SFTP needs the Kodi add-on "SFTP support". Install it now?']
     assert kodi.notifications == []
-    assert [entry for entry in kodi.builtins if "RunPlugin" not in entry] == (
-        ["InstallAddon(vfs.sftp)"] if answer else []
-    )
+    assert [entry for entry in kodi.builtins if "RunPlugin" not in entry] == (["InstallAddon(vfs.sftp)"] if answer else [])

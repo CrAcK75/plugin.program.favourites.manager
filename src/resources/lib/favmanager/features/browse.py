@@ -92,13 +92,9 @@ def commands(library: Library, folder: Item) -> list[ListEntry]:
         )
     ]
     if library.children(folder.id):
-        result.append(
-            ListEntry(addon.get_string(strings.CHOOSE_SHOWN), url_for(f"/choose/{folder.id}"), False, icons.CHOOSE)
-        )
+        result.append(ListEntry(addon.get_string(strings.CHOOSE_SHOWN), url_for(f"/choose/{folder.id}"), False, icons.CHOOSE))
     if folder.id == ROOT_ID:
-        result.append(
-            ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, icons.KODI_FAVOURITES)
-        )
+        result.append(ListEntry(addon.get_string(strings.KODI_FAVOURITES), url_for("/kodi"), True, icons.KODI_FAVOURITES))
         if addon.sync_enabled():
             result.append(ListEntry(addon.get_string(strings.SYNC_NOW), url_for("/sync"), False, icons.SYNC))
         if library.trash():

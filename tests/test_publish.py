@@ -60,9 +60,7 @@ def wltv(tmp_path: Path) -> Any:
     repo.write("src/resources/icon.png", b"icon")
     repo.write("src/resources/lib/wltv/core/constants.py", f'SITE_URL = "{SITE_URL}"\n')
     for repository_id in ("repository.wltv", "repository.wltv.dev"):
-        repo.write(
-            f"kodi-repository/{repository_id}/addon.xml", f'<addon id="{repository_id}" version="1.0.0">\n</addon>\n'
-        )
+        repo.write(f"kodi-repository/{repository_id}/addon.xml", f'<addon id="{repository_id}" version="1.0.0">\n</addon>\n')
     return repo
 
 
@@ -72,10 +70,7 @@ def site(tmp_path: Path) -> Path:
     folder = tmp_path / "site"
     for channel in ("repo", "repo_dev"):
         (folder / channel).mkdir(parents=True)
-        (folder / channel / "addons.xml").write_bytes(
-            b'\xef\xbb\xbf<?xml version="1.0" encoding="utf-8"?>\r\n<addons>\r\n'
-            b'  <addon id="plugin.video.other" version="1.0.0">\r\n  </addon>\r\n</addons>'
-        )
+        (folder / channel / "addons.xml").write_bytes(b'\xef\xbb\xbf<?xml version="1.0" encoding="utf-8"?>\r\n<addons>\r\n  <addon id="plugin.video.other" version="1.0.0">\r\n  </addon>\r\n</addons>')
     return folder
 
 
@@ -285,9 +280,7 @@ def test_command_line_publishes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path)
     assert build.main(["publish", "--pages-dir", str(tmp_path)]) == 1
 
 
-@pytest.mark.parametrize(
-    "arguments", [["publish"], ["publish", "--pages-dir", "x", "--zip"], ["--dry-run"], ["--zip", "--pages-dir", "x"]]
-)
+@pytest.mark.parametrize("arguments", [["publish"], ["publish", "--pages-dir", "x", "--zip"], ["--dry-run"], ["--zip", "--pages-dir", "x"]])
 def test_wrong_command_line_is_refused(arguments: list[str]) -> None:
     """The options of the publication go only with it."""
     with pytest.raises(SystemExit) as raised:

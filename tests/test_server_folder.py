@@ -56,9 +56,7 @@ def run() -> None:
         ("gone", [USE], [HOME]),
     ],
 )
-def test_walk_through_the_folders(
-    kodi: FakeKodi, saved: list[str], start: str, choices: list[str], headings: list[str]
-) -> None:
+def test_walk_through_the_folders(kodi: FakeKodi, saved: list[str], start: str, choices: list[str], headings: list[str]) -> None:
     """It starts from the folder of the settings, or from that of the user when it does not exist."""
     use_folder(kodi, start)
     kodi.choices = list(choices)
@@ -113,9 +111,7 @@ def test_refused_folder_leaves_the_user_where_they_were(kodi: FakeKodi, saved: l
         (ErrorCode.REMOTE_UNREACHABLE, "The folder or the server cannot be reached"),
     ],
 )
-def test_failed_connection_is_told_before_any_list(
-    kodi: FakeKodi, saved: list[str], monkeypatch: pytest.MonkeyPatch, code: ErrorCode, text: str
-) -> None:
+def test_failed_connection_is_told_before_any_list(kodi: FakeKodi, saved: list[str], monkeypatch: pytest.MonkeyPatch, code: ErrorCode, text: str) -> None:
     """The user finds the settings open to correct them."""
 
     def fail(settings: RemoteSettings, path: str) -> list[str]:

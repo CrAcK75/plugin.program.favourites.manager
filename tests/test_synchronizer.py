@@ -202,9 +202,7 @@ def test_an_emptied_destination_is_filled_again(devices: list[Device], folder: M
         (b'{"format": 9}', ErrorCode.SYNC_TOO_NEW),
     ],
 )
-def test_an_unusable_document_stops_everything(
-    devices: list[Device], folder: MemoryFolder, content: bytes, code: ErrorCode
-) -> None:
+def test_an_unusable_document_stops_everything(devices: list[Device], folder: MemoryFolder, content: bytes, code: ErrorCode) -> None:
     """Nothing is written, neither there nor here."""
     devices[0].add("a")
     settle(devices)
@@ -255,9 +253,7 @@ def test_an_interruption_at_any_point_loses_nothing(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("moment", range(1, 12))
-def test_another_device_writes_during_a_synchronization(
-    devices: list[Device], folder: MemoryFolder, moment: int
-) -> None:
+def test_another_device_writes_during_a_synchronization(devices: list[Device], folder: MemoryFolder, moment: int) -> None:
     """Whatever the moment, no change is lost: also in the last instant, when one version replaces the other."""
     common = devices[0].add("common")
     settle(devices)

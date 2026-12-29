@@ -159,8 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
         nargs="?",
         choices=["publish"],
         help=(
-            "publish: build the zip and update a clone of the site, a beta in repo_dev/, a stable version in repo/ and "
-            "repo_dev/; the version must be tagged; never commits nor pushes (default: none)"
+            "publish: build the zip and update a clone of the site, a beta in repo_dev/, a stable version in repo/ and repo_dev/; the version must be tagged; never commits nor pushes (default: none)"
         ),
     )
     parser.add_argument(

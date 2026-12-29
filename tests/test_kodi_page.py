@@ -77,9 +77,7 @@ def test_copy_leaves_the_entry_in_kodi(kodi: FakeKodi, favourites: None, monkeyp
     assert calls == []
 
 
-def test_copy_of_a_page_of_an_addon_asks_where_to_put_it_in_the_section(
-    kodi: FakeKodi, favourites: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_copy_of_a_page_of_an_addon_asks_where_to_put_it_in_the_section(kodi: FakeKodi, favourites: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """The favourites of Kodi have no proposed folders."""
     path = kodi.profile / "favourites.xml"
     path.write_text(path.read_text("utf-8").replace("a&amp;b+c è", "plugin://plugin.video.first/x"), encoding="utf-8")

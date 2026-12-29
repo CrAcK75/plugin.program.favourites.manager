@@ -19,10 +19,7 @@ def show_kodi_favourites(request: Request) -> None:
             url=url_for("/kodi/open", command=favourite.command),
             is_folder=False,
             icon=favourite.icon or icons.FAVOURITE,
-            menu=[
-                (addon.get_string(label), menu_command(url_for(path, command=favourite.command)))
-                for label, path in ((strings.COPY_TO_ADDON, "/kodi/copy"), (strings.MOVE_TO_ADDON, "/kodi/move"))
-            ],
+            menu=[(addon.get_string(label), menu_command(url_for(path, command=favourite.command))) for label, path in ((strings.COPY_TO_ADDON, "/kodi/copy"), (strings.MOVE_TO_ADDON, "/kodi/move"))],
         )
         for favourite in read_favourites()
     ]

@@ -53,9 +53,7 @@ def choose_folder(store: LibraryStore, excluded: Collection[str] = ()) -> str:
         return edited.add_folder(ids[parent], name).id
 
 
-def choose_in_section(
-    library: Library, section_id: str, section_name: str, proposed: Sequence[ProposedFolder] = ()
-) -> Place | None:
+def choose_in_section(library: Library, section_id: str, section_name: str, proposed: Sequence[ProposedFolder] = ()) -> Place | None:
     """Ask where to put a favourite of an addon: in its section or in a folder below it. Nothing is created.
 
     Args:
@@ -108,9 +106,7 @@ def _new_place(parent: str, places: Iterable[Place]) -> Place | None:
     return next(same, Place("", name, parent))
 
 
-def _proposed_places(
-    library: Library, section_id: str, subfolders: Sequence[Item], proposed: Iterable[ProposedFolder]
-) -> list[Place]:
+def _proposed_places(library: Library, section_id: str, subfolders: Sequence[Item], proposed: Iterable[ProposedFolder]) -> list[Place]:
     """Return the places of the folders proposed by an addon.
 
     A folder that is shown is used where the user put it. Otherwise a subfolder of the section with the same name takes

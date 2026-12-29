@@ -57,10 +57,7 @@ def fake_json_rpc(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch, hidden: str =
 
 def test_parse_reads_entities_and_skips_incomplete_entries() -> None:
     """Only entries with name and command are kept."""
-    data = (
-        b'<favourites><favourite name="A &amp; B" thumb="t.png">PlayMedia(&quot;x&quot;)</favourite>'
-        b'<favourite name="">c</favourite><favourite name="empty"> </favourite></favourites>'
-    )
+    data = b'<favourites><favourite name="A &amp; B" thumb="t.png">PlayMedia(&quot;x&quot;)</favourite><favourite name="">c</favourite><favourite name="empty"> </favourite></favourites>'
 
     assert parse_favourites(data) == [KodiFavourite("A & B", 'PlayMedia("x")', "t.png")]
 
@@ -96,9 +93,7 @@ def test_remove_switches_the_entry_off(kodi: FakeKodi, monkeypatch: pytest.Monke
     assert len(calls) == 1
 
 
-def test_remove_with_two_entries_of_the_same_target_does_not_call_kodi(
-    kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_remove_with_two_entries_of_the_same_target_does_not_call_kodi(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch) -> None:
     """Kodi could remove the wrong one."""
     write(kodi, ("a", 'PlayMedia("x")'), ("b", "ShowPicture(x)"))
     calls = fake_json_rpc(kodi, monkeypatch)
@@ -107,9 +102,7 @@ def test_remove_with_two_entries_of_the_same_target_does_not_call_kodi(
     assert calls == []
 
 
-def test_remove_of_an_entry_kodi_does_not_find_undoes_the_addition(
-    kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_remove_of_an_entry_kodi_does_not_find_undoes_the_addition(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch) -> None:
     """The second call takes the new entry away."""
     write(kodi, ("a", 'PlayMedia("x")'))
     calls = fake_json_rpc(kodi, monkeypatch, hidden="x")

@@ -65,9 +65,7 @@ def test_text_that_is_not_a_list_or_is_too_long_gives_nothing(text: str) -> None
 )
 def test_invalid_entries_are_skipped(entry: object) -> None:
     """The valid ones stay."""
-    assert parse_proposed_folders(json.dumps([entry, {"id": "two", "name": "Second"}])) == (
-        ProposedFolder("two", "Second"),
-    )
+    assert parse_proposed_folders(json.dumps([entry, {"id": "two", "name": "Second"}])) == (ProposedFolder("two", "Second"),)
 
 
 def test_only_the_first_folders_are_read_and_the_first_of_a_repeated_id_wins() -> None:

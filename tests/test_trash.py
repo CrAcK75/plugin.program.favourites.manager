@@ -173,9 +173,7 @@ def test_purge_expired_removes_only_what_is_older_than_30_days(kodi: FakeKodi, i
     assert kodi.log == ["Old items removed from the trash: 1"]
 
 
-def test_purge_expired_with_a_busy_library_is_only_logged(
-    kodi: FakeKodi, ids: dict[str, str], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_purge_expired_with_a_busy_library_is_only_logged(kodi: FakeKodi, ids: dict[str, str], monkeypatch: pytest.MonkeyPatch) -> None:
     """Nobody asked for it, so nothing is shown."""
     with library_store().edit() as library:
         age(library, ids["film"], days=31)
@@ -218,9 +216,7 @@ def test_delete_unused_images(kodi: FakeKodi, images: dict[str, str]) -> None:
 
 
 @pytest.mark.parametrize("problem", ["lost", "stuck"])
-def test_delete_unused_images_deletes_nothing_when_in_doubt(
-    kodi: FakeKodi, images: dict[str, str], monkeypatch: pytest.MonkeyPatch, problem: str
-) -> None:
+def test_delete_unused_images_deletes_nothing_when_in_doubt(kodi: FakeKodi, images: dict[str, str], monkeypatch: pytest.MonkeyPatch, problem: str) -> None:
     """The library file was lost, or a file cannot be deleted."""
 
     def fail(*args: object) -> int:
