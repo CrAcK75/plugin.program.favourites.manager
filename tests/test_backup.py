@@ -150,9 +150,7 @@ def test_daily_backup_already_running(kodi: FakeKodi, share: FakeVfs) -> None:
     assert files(share) == []
 
 
-def test_failed_cleaning_does_not_fail_the_backup(
-    kodi: FakeKodi, share: FakeVfs, clock: type[Clock], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_failed_cleaning_does_not_fail_the_backup(kodi: FakeKodi, share: FakeVfs, clock: type[Clock], monkeypatch: pytest.MonkeyPatch) -> None:
     """The backup is already there."""
     monkeypatch.setattr(backup, "KEPT_BACKUPS", 0)
     monkeypatch.setattr("xbmcvfs.delete", lambda url: False)
@@ -180,9 +178,7 @@ def test_without_destination_nothing_starts(kodi: FakeKodi) -> None:
 
 
 @pytest.mark.parametrize(("waits", "expected"), [([False, True], [START_DAILY]), ([True], [])])
-def test_service_starts_the_daily_backup(
-    kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, waits: list[bool], expected: list[str]
-) -> None:
+def test_service_starts_the_daily_backup(kodi: FakeKodi, share: FakeVfs, monkeypatch: pytest.MonkeyPatch, waits: list[bool], expected: list[str]) -> None:
     """Unless Kodi closes in the meantime."""
     cleaned: list[bool] = []
     monkeypatch.setattr("xbmc.Monitor.waitForAbort", lambda self, timeout: waits.pop(0))

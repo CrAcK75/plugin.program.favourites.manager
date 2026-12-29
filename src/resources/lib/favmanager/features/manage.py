@@ -112,10 +112,7 @@ def delete(request: Request, item_id: str) -> None:
     library = library_store().load()
     item = library.get(item_id)
     count = len(library.descendants(item_id))
-    if count:
-        question = addon.get_string(strings.CONFIRM_DELETE_FOLDER).format(item.name, count)
-    else:
-        question = addon.get_string(strings.CONFIRM_DELETE).format(item.name)
+    question = addon.get_string(strings.CONFIRM_DELETE_FOLDER).format(item.name, count) if count else addon.get_string(strings.CONFIRM_DELETE).format(item.name)
     if not dialogs.confirm(question):
         return
     with library_store().edit() as edited:

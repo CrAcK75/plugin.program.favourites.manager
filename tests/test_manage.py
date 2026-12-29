@@ -79,9 +79,7 @@ def test_choose_folder_can_create_a_new_folder(kodi: FakeKodi, ids: dict[str, st
 
 
 @pytest.mark.parametrize("answers", [(-1, "", 0), (3, "", 0), (3, "name", -1)])
-def test_choose_folder_cancelled_creates_nothing(
-    kodi: FakeKodi, ids: dict[str, str], answers: tuple[int, str, int]
-) -> None:
+def test_choose_folder_cancelled_creates_nothing(kodi: FakeKodi, ids: dict[str, str], answers: tuple[int, str, int]) -> None:
     """Cancelling at any step returns an empty id."""
     first, text, parent = answers
     kodi.choices.extend([first, parent])
@@ -176,9 +174,7 @@ def test_delete_many_cancelled_changes_nothing(kodi: FakeKodi, ids: dict[str, st
         manage.delete,
     ],
 )
-def test_cancelled_views_change_nothing(
-    kodi: FakeKodi, ids: dict[str, str], view: Callable[[Request, str], None]
-) -> None:
+def test_cancelled_views_change_nothing(kodi: FakeKodi, ids: dict[str, str], view: Callable[[Request, str], None]) -> None:
     """No change and no refresh."""
     kodi.texts.append("")
     kodi.choices.append(-1)

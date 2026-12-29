@@ -93,9 +93,7 @@ class SharedFolder:
         """
         used = {_image_name(reference) for reference in references}
         names = [name for name in self._folder.list_files() if name.startswith(PREFIX)]
-        unused = [
-            name for name in names if name.endswith(PARTIAL_SUFFIX) or (_IMAGE.fullmatch(name) and name not in used)
-        ]
+        unused = [name for name in names if name.endswith(PARTIAL_SUFFIX) or (_IMAGE.fullmatch(name) and name not in used)]
         abandoned = state.abandoned(unused, now)
         for name in abandoned:
             self._folder.delete(name)

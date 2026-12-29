@@ -110,9 +110,7 @@ def test_settings_need_a_destination_only_where_it_is_used() -> None:
     root = ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot()
     actions = {entry.get("id"): entry for entry in root.iter("setting") if entry.get("type") == "action"}
 
-    needing = {
-        key for key, entry in actions.items() if entry.find("dependencies/dependency[@type='enable']") is not None
-    }
+    needing = {key for key, entry in actions.items() if entry.find("dependencies/dependency[@type='enable']") is not None}
     assert needing == {"sync_now", "test_connection", "backup_now", "choose_server_folder"}
     assert set(actions) - needing == {"restore"}
 

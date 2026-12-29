@@ -238,9 +238,7 @@ def test_proposed_folder_moved_elsewhere_is_still_used_there(kodi: FakeKodi, sec
 
 
 @pytest.mark.parametrize("trashed", [False, True])
-def test_proposed_folder_inside_a_folder_that_is_not_shown_returns_to_the_section(
-    kodi: FakeKodi, section: None, trashed: bool
-) -> None:
+def test_proposed_folder_inside_a_folder_that_is_not_shown_returns_to_the_section(kodi: FakeKodi, section: None, trashed: bool) -> None:
     """The folder that the user hid or deleted stays so."""
     with library_store().edit() as library:
         outside = library.add_folder(ROOT_ID, "Cinema").id
@@ -266,9 +264,7 @@ def test_subfolders_of_a_hidden_section_are_offered(kodi: FakeKodi, section: Non
     assert tree() == {"First": {"Mine": {"Title": None}}}
 
 
-def test_folder_deleted_during_the_choice_changes_nothing(
-    kodi: FakeKodi, section: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_folder_deleted_during_the_choice_changes_nothing(kodi: FakeKodi, section: None, monkeypatch: pytest.MonkeyPatch) -> None:
     """The library is open only after the dialogs; the failure is an expected one."""
     mine = folder_id("Mine")
 

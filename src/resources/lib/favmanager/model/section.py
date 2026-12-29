@@ -7,9 +7,7 @@ import uuid
 
 # Never change it: every device must give the same id to the section of the same addon.
 _NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "plugin://plugin.program.favourites.manager/addon/")
-_KINDS = frozenset(
-    {"plugin", "script", "module", "service", "context", "resource", "video", "audio", "image", "program", "game"}
-)
+_KINDS = frozenset({"plugin", "script", "module", "service", "context", "resource", "video", "audio", "image", "program", "game"})
 
 
 def section_id(addon_id: str) -> str:

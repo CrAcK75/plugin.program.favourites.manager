@@ -49,11 +49,7 @@ def parse_favourites(data: bytes) -> list[KodiFavourite]:
         raise AddonError(ErrorCode.KODI_FAVOURITES_UNREADABLE, str(error)) from error
     if root.tag != "favourites":
         raise AddonError(ErrorCode.KODI_FAVOURITES_UNREADABLE, f"unexpected element {root.tag}")
-    return [
-        KodiFavourite(entry.get("name", ""), entry.text.strip(), entry.get("thumb", ""))
-        for entry in root.iter("favourite")
-        if entry.get("name") and entry.text and entry.text.strip()
-    ]
+    return [KodiFavourite(entry.get("name", ""), entry.text.strip(), entry.get("thumb", "")) for entry in root.iter("favourite") if entry.get("name") and entry.text and entry.text.strip()]
 
 
 def read_favourites() -> list[KodiFavourite]:

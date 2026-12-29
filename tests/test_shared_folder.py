@@ -145,6 +145,4 @@ def test_clean_deletes_only_what_nobody_uses(folder: MemoryFolder, shared: Share
 
     assert shared.clean({used}, state, 0) == 0
     assert shared.clean({used}, state, DAY_SECONDS) == 2
-    assert sorted(folder.files) == sorted(
-        [DOCUMENT, f"{PREFIX}-{used[6:]}", "favourites-manager_a_0123abcd_20261227-100000.zip.part", "holiday.png"]
-    )
+    assert sorted(folder.files) == sorted([DOCUMENT, f"{PREFIX}-{used[6:]}", "favourites-manager_a_0123abcd_20261227-100000.zip.part", "holiday.png"])

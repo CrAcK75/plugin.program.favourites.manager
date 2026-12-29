@@ -159,9 +159,7 @@ def test_password_is_not_in_the_text_of_the_server() -> None:
 
 
 @pytest.mark.parametrize("old_server", [True, False])
-def test_folders_are_listed_and_never_created(
-    server: FtpServer, home: Path, monkeypatch: pytest.MonkeyPatch, old_server: bool
-) -> None:
+def test_folders_are_listed_and_never_created(server: FtpServer, home: Path, monkeypatch: pytest.MonkeyPatch, old_server: bool) -> None:
     """An old server does not know the command made for programs."""
     (home / "backups" / "Living room").mkdir(parents=True)
     (home / "backups" / "file").write_bytes(b"")

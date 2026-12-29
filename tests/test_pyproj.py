@@ -22,9 +22,7 @@ def project_items() -> list[tuple[str, str]]:
 def tracked_source_files() -> set[str]:
     """Return the files under src/ tracked by git, relative to src/, without the project files."""
     try:
-        result = subprocess.run(
-            ["git", "ls-files", "src"], cwd=build.REPO_ROOT, capture_output=True, text=True, check=True
-        )
+        result = subprocess.run(["git", "ls-files", "src"], cwd=build.REPO_ROOT, capture_output=True, text=True, check=True)
     except (OSError, subprocess.CalledProcessError):
         pytest.skip("git is not available")
     files = {line[len("src/") :] for line in result.stdout.splitlines() if line}

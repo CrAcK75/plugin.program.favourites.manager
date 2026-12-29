@@ -256,9 +256,7 @@ def test_losses(devices: Devices) -> None:
     assert count_losses(devices.there, devices.here) == Losses(4, 4)
 
 
-@pytest.mark.parametrize(
-    ("count", "total", "many"), [(0, 0, False), (0, 5, False), (4, 5, False), (5, 5, True), (10, 90, True)]
-)
+@pytest.mark.parametrize(("count", "total", "many"), [(0, 0, False), (0, 5, False), (4, 5, False), (5, 5, True), (10, 90, True)])
 def test_many_losses(count: int, total: int, many: bool) -> None:
     """From ten items, or all of them."""
     assert Losses(count, total).are_many is many
