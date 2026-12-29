@@ -2,7 +2,7 @@
 
 **Add-on Kodi in Python che tiene i preferiti in cartelle e sottocartelle.**
 
-Versione 2.0.0~beta4, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1; per le destinazioni SFTP serve anche l'add-on di Kodi "SFTP support" (`vfs.sftp`), facoltativo.
+Versione 2.0.0~beta5, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Licenza GPL v3 o successiva ([src/LICENSE](src/LICENSE)). Autore: CrAcK75. Il progetto non è .NET: gli strumenti di sviluppo sono in Python (ruff, pyright, pytest). Dipende solo da `xbmc.python` 3.0.1; per le destinazioni SFTP serve anche l'add-on di Kodi "SFTP support" (`vfs.sftp`), facoltativo.
 
 ## Funzioni
 

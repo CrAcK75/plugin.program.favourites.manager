@@ -1,6 +1,6 @@
 [project]
 name = "plugin-program-favourites-manager"
-version = "2.0.0b4"
+version = "2.0.0b5"
 description = "Favourites Manager Kodi addon (development tooling only, the addon is in src/)"
 authors = [{ name = "CrAcK75" }]
 license = "GPL-3.0-or-later"
