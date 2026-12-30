@@ -8,6 +8,7 @@ from dataclasses import fields
 from enum import Enum
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
+from resources.lib.favmanager.core.json_text import parse_json
 from resources.lib.favmanager.model.item import ContentMode, Item, Kind, MediaKind, SortMode
 from resources.lib.favmanager.model.library import Library
 
@@ -51,8 +52,8 @@ def load_items(data: bytes) -> list[Item]:
         AddonError: ``LIBRARY_TOO_NEW`` for a newer schema, ``LIBRARY_UNREADABLE`` for invalid content.
     """
     try:
-        document = json.loads(data.decode("utf-8"))
-    except (ValueError, RecursionError) as error:
+        document = parse_json(data.decode("utf-8"))
+    except ValueError as error:
         raise _unreadable(f"invalid JSON: {error}") from error
     return parse_items(document)
 

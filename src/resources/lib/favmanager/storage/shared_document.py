@@ -9,6 +9,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
+from resources.lib.favmanager.core.json_text import parse_json
 from resources.lib.favmanager.model.item import Item
 from resources.lib.favmanager.storage.library_json import dump_items, parse_items
 
@@ -75,8 +76,8 @@ def load_document(data: bytes) -> SharedDocument:
         AddonError: ``SYNC_TOO_NEW`` if a newer version of the addon wrote it, ``SYNC_DAMAGED`` for invalid content.
     """
     try:
-        document = json.loads(data.decode("utf-8"))
-    except (ValueError, RecursionError) as error:
+        document = parse_json(data.decode("utf-8"))
+    except ValueError as error:
         raise AddonError(ErrorCode.SYNC_DAMAGED, f"{len(data)} bytes, {type(error).__name__}") from error
     if not isinstance(document, dict) or not _count(document.get("format")):
         raise AddonError(ErrorCode.SYNC_DAMAGED, "not a shared document")

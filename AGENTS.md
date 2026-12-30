@@ -8,7 +8,7 @@ Kodi addon that keeps the favourites in folders and subfolders. One package for 
 
 Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 
-1. `core`: expected errors.
+1. `core`: expected errors and reading of the JSON texts.
 2. `model`: items, folders, their order and the merge of two libraries. Pure.
 3. `formats`: Kodi commands. Pure.
 4. `storage`: files of the library, of the images and of the synchronization. Pure (standard library only).
@@ -63,6 +63,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 41. The menus of the pages (`ListEntry.menu`, `item_menu()`) hold URLs, not Kodi commands: the interface runs them in its own script with `run_url()` of `main.py`, passed as `Commands`, and then reads the library again. Never write a second implementation of a command for the interface, and refresh a page only with `manage.refresh()`, which does nothing over the interface. Every command that a page has below its entries must have a place in the interface too.
 42. Loading the skin again destroys the controls of an open window: never keep a control nor call `getSelectedPosition()`, because Kodi crashes. Read the selected row with `_selected_position()` of `LibraryWindow`, which knows the rows by the number of their filling. Kodi calls `onInit` again after the reload and at every return: everything shown is written there. The mouse selects the rows that it goes over: only a click or a key shows them. Never open two things together: `Opener` and `LATE_CLICK_SECONDS` ignore the second quick click.
 43. Keep a single resolution folder in `resources/skins/Window` (`1080i`): with two Kodi only looks in the one closest to the screen. The control ids of the XML are the constants of `window/library_window.py`. Keep `<defaultcontrol>`: after a click on an empty place the keys would do nothing. The texts use `font13` when a font of Estuary is missing: try every change also with another skin. Slate and the gold of the icon are the colours of this addon; the look must not resemble the one of the YouTube addon.
+44. Decode JSON only with `parse_json()` of `core/json_text.py`, never with `json.loads`: in Kodi 21 an invalid text can raise a `NameError` there, which would escape `except ValueError`.
 
 ## Commands
 
