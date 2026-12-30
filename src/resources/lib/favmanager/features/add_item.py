@@ -13,7 +13,8 @@ from resources.lib.favmanager.formats import kodi_command
 from resources.lib.favmanager.formats.proposed_folders import PROPERTY, ProposedFolder, parse_proposed_folders
 from resources.lib.favmanager.kodi import addon, dialogs, strings
 from resources.lib.favmanager.kodi.library_access import library_store
-from resources.lib.favmanager.model.item import ROOT_ID, Item
+from resources.lib.favmanager.kodi.video_info import NO_VIDEO, VideoInfo, read_video_info
+from resources.lib.favmanager.model.item import ROOT_ID, Item, MediaKind
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.model.section import section_id
 
@@ -27,12 +28,13 @@ WINDOWS_BY_PREFIX = (("musicdb://", 10502), ("library://music", 10502), ("addons
 
 @dataclass(frozen=True)
 class Candidate:
-    """A Kodi item that can become a favourite, with the folders proposed by its addon."""
+    """A Kodi item that can become a favourite, with what Kodi knows of it and the folders proposed by its addon."""
 
     name: str
     command: str
     icon: str = ""
     fanart: str = ""
+    video: VideoInfo = NO_VIDEO
     folders: tuple[ProposedFolder, ...] = ()
 
 
@@ -50,16 +52,19 @@ def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | N
     if command is None:
         return None
     name = item.getLabel().strip() or kodi_command.command_target(command)
-    images = (item.getProperty(IMAGE_PROPERTY), *(item.getArt(key) for key in ("thumb", "icon", "poster")))
+    video = read_video_info(item) if _is_video(item.getPath(), window_id) else NO_VIDEO
+    art = ("thumb", "icon", "poster") if video.media is MediaKind.OTHER else ("poster", "thumb", "icon")
+    images = (item.getProperty(IMAGE_PROPERTY), *(item.getArt(key) for key in art))
     icon = next((image for image in map(_reusable_image, images) if image), "")
-    return Candidate(name, command, icon, _reusable_image(item.getArt("fanart")), _proposed_folders(item))
+    return Candidate(name, command, icon, _reusable_image(item.getArt("fanart")), video, _proposed_folders(item))
 
 
 def add_candidate(candidate: Candidate) -> bool:
     """Ask where to put a candidate and add it there.
 
     What comes from an addon goes into its section or into a folder below it, everything else into any folder. Folders
-    are created only together with the favourite, so nothing remains when the user cancels.
+    are created only together with the favourite, so nothing remains when the user cancels. A favourite already in the
+    folder receives the kind, the year and the description that it does not have.
 
     Args:
         candidate: The favourite to add.
@@ -83,10 +88,8 @@ def add_candidate(candidate: Candidate) -> bool:
     with store.edit() as library:
         folder = _ready_folder(library, place, section, look)
         present = library.find_command(folder.id, candidate.command)
-        if present is None:
-            library.add_favourite(folder.id, candidate.name, candidate.command, candidate.icon, candidate.fanart)
-        else:
-            library.update(present.id, hidden=False)
+        stored = present or library.add_favourite(folder.id, candidate.name, candidate.command, candidate.icon, candidate.fanart)
+        library.update(stored.id, hidden=False, **_missing_details(stored, candidate.video))
     name = addon.ADDON_NAME if folder.id == ROOT_ID else folder.name
     message = strings.ADDED_TO if present is None or present.hidden else strings.ALREADY_IN_FOLDER
     dialogs.notify(addon.get_string(message).format(name))
@@ -114,6 +117,19 @@ def _proposed_folders(item: xbmcgui.ListItem) -> tuple[ProposedFolder, ...]:
     if text and not folders:
         addon.log("No valid folder in the property %s of the item", PROPERTY)
     return folders
+
+
+def _is_video(path: str, window_id: int) -> bool:
+    """Tell whether an item can have video information: its tag cannot be read without creating it."""
+    if window_id == VIDEO_WINDOW:
+        return True
+    return window_id not in MEDIA_WINDOWS and path.startswith(("plugin://", "videodb://"))
+
+
+def _missing_details(item: Item, video: VideoInfo) -> dict[str, object]:
+    """Return the fields of a favourite that are empty, with what is known of its video."""
+    known: dict[str, object] = {"year": item.year or video.year, "description": item.description or video.plot}
+    return {**known, "media": video.media} if item.media is MediaKind.OTHER else known
 
 
 def _is_inside(library: Library, place: Place, section: str) -> bool:

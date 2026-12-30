@@ -67,10 +67,12 @@
     <Compile Include="resources\lib\favmanager\kodi\sftp_folder.py" />
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
     <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
+    <Compile Include="resources\lib\favmanager\kodi\video_info.py" />
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
     <Compile Include="resources\lib\favmanager\model\merge.py" />
+    <Compile Include="resources\lib\favmanager\model\page_content.py" />
     <Compile Include="resources\lib\favmanager\model\position.py" />
     <Compile Include="resources\lib\favmanager\model\section.py" />
     <Compile Include="resources\lib\favmanager\remote\ftp_folder.py" />

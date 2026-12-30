@@ -7,7 +7,7 @@ from resources.lib.favmanager.features import browse
 from resources.lib.favmanager.kodi import icons
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
 from resources.lib.favmanager.kodi.router import Request
-from resources.lib.favmanager.model.item import ROOT_ID, SortMode
+from resources.lib.favmanager.model.item import ROOT_ID, ContentMode, MediaKind, SortMode
 
 BASE = "plugin://plugin.program.favourites.manager"
 WIDGET = "Window.IsActive(home)"
@@ -82,7 +82,7 @@ def test_subfolder_shows_only_the_new_folder_command(kodi: FakeKodi) -> None:
     show(folder_id)
 
     assert kodi.labels() == ["New folder..."]
-    assert kodi.entries[0].item.menu == [("Change sort order...", f"RunPlugin({BASE}/sort/{folder_id})")]
+    assert kodi.entries[0].item.menu == [("Change sort order...", f"RunPlugin({BASE}/sort/{folder_id})"), ("Content type...", f"RunPlugin({BASE}/content/{folder_id})")]
 
 
 def test_commands_are_hidden_in_widgets_and_by_the_setting(kodi: FakeKodi) -> None:
@@ -146,6 +146,7 @@ def test_item_menus_follow_the_kind_and_the_sort_order(kodi: FakeKodi) -> None:
         "position",
         "appearance",
         "sort",
+        "content",
         "choose",
         "hide",
         "delete",
@@ -188,3 +189,76 @@ def test_description_of_a_favourite_in_a_widget_has_no_plot(kodi: FakeKodi) -> N
     assert folder_item.video.plot == "about folder"
     assert film_item.video.plot == ""
     assert film_item.properties["description"] == "about film"
+
+
+POSTER = "https://h/poster.jpg"
+
+
+def add_title(media: MediaKind, icon: str = POSTER, **values: object) -> str:
+    """Add a film, a series or another favourite to the root and return its id."""
+    with library_store().edit() as library:
+        item = library.add_favourite(ROOT_ID, "Title", f"cmd-{len(library.items())}", icon)
+        library.update(item.id, media=media, **values)
+    return item.id
+
+
+def test_page_of_films_has_its_content_and_the_full_card(kodi: FakeKodi) -> None:
+    """The views with the posters need the content of the page and the poster of each film."""
+    add_title(MediaKind.MOVIE, year=1999, description="Plot")
+
+    show()
+
+    item = kodi.entries[0].item
+    assert kodi.contents == ["movies"]
+    assert (item.video.media_type, item.video.title, item.video.year, item.video.plot) == ("movie", "Title", 1999, "Plot")
+    assert item.art["poster"] == item.art["thumb"] == POSTER
+    assert "WatchedEpisodes" not in item.properties
+    assert not any(entry.item.has_video or "poster" in entry.item.art for entry in kodi.entries[1:])
+
+
+def test_a_series_is_not_marked_as_watched(kodi: FakeKodi) -> None:
+    """Without the property Estuary finds equal two numbers that are both missing."""
+    add_title(MediaKind.SERIES)
+
+    show()
+
+    assert kodi.contents == ["tvshows"]
+    assert kodi.entries[0].item.video.media_type == "tvshow"
+    assert kodi.entries[0].item.properties["WatchedEpisodes"]
+
+
+def test_an_icon_is_not_given_as_poster(kodi: FakeKodi) -> None:
+    """The skins write the name of the titles without a poster."""
+    add_title(MediaKind.MOVIE, "special://home/addons/plugin.video.x/resources/images/movie.png")
+
+    show()
+
+    assert "poster" not in kodi.entries[0].item.art
+
+
+def test_a_widget_is_a_plain_list_with_the_posters(kodi: FakeKodi) -> None:
+    """A favourite of a widget never has a video tag, or Kodi would treat it as a video."""
+    add_title(MediaKind.MOVIE, year=1999, description="Plot")
+    kodi.true_conditions.add(WIDGET)
+
+    show()
+
+    assert kodi.contents == []
+    assert not kodi.entries[0].item.has_video
+    assert kodi.entries[0].item.art["poster"] == POSTER
+
+
+def test_content_chosen_by_the_user_completes_the_old_favourites(kodi: FakeKodi) -> None:
+    """The favourites saved without their kind take it from the folder; in a mixed one only their image is a poster."""
+    add_title(MediaKind.OTHER)
+    seen = []
+    for mode in ContentMode:
+        with library_store().edit() as library:
+            library.update(ROOT_ID, content=mode)
+        kodi.entries.clear()
+        show()
+        item = kodi.entries[0].item
+        seen.append((item.video.media_type, item.art.get("poster", "")))
+
+    assert kodi.contents == ["movies", "tvshows", "videos"]
+    assert seen == [("", ""), ("movie", POSTER), ("tvshow", POSTER), ("", POSTER)]

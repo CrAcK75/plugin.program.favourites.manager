@@ -65,6 +65,10 @@ msgctxt "#30018"
 msgid "Delete"
 msgstr ""
 
+msgctxt "#30019"
+msgid "Content type..."
+msgstr ""
+
 # Dialogs
 
 msgctxt "#30020"
@@ -121,6 +125,22 @@ msgstr ""
 
 msgctxt "#30035"
 msgid "Remove"
+msgstr ""
+
+msgctxt "#30036"
+msgid "Automatic"
+msgstr ""
+
+msgctxt "#30037"
+msgid "Films"
+msgstr ""
+
+msgctxt "#30038"
+msgid "Series"
+msgstr ""
+
+msgctxt "#30039"
+msgid "Mixed: films and series"
 msgstr ""
 
 msgctxt "#30040"

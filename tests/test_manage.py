@@ -11,7 +11,7 @@ from resources.lib.favmanager.features import manage
 from resources.lib.favmanager.features.folder_picker import choose_folder
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
-from resources.lib.favmanager.model.item import ROOT_ID, SortMode
+from resources.lib.favmanager.model.item import ROOT_ID, ContentMode, SortMode
 
 REFRESH = ["Container.Refresh"]
 REQUEST = Request("/x")
@@ -185,3 +185,17 @@ def test_cancelled_views_change_nothing(kodi: FakeKodi, ids: dict[str, str], vie
 
     assert library_store().load().items() == before
     assert kodi.builtins == []
+
+
+def test_change_content_shows_and_saves_the_choice(kodi: FakeKodi, ids: dict[str, str]) -> None:
+    """The current value is selected; choosing it again, or nothing, changes nothing."""
+    kodi.choices.extend([1, 1, -1])
+
+    for _ in range(3):
+        manage.change_content(REQUEST, ids["folder"])
+
+    assert kodi.headings[-1] == "Content type..."
+    assert kodi.shown_choices[-1] == ["Automatic", "Films", "Series", "Mixed: films and series"]
+    assert kodi.selected[-3:] == [0, 1, 1]
+    assert library_store().load().get(ids["folder"]).content is ContentMode.MOVIES
+    assert kodi.builtins == REFRESH

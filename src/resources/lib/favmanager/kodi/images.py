@@ -9,6 +9,21 @@ import xbmcvfs
 from resources.lib.favmanager.kodi.library_access import image_store
 
 SHARED_PREFIXES = ("http://", "https://", "resource://", "special://xbmc/", "special://home/addons/", "special://skin/")
+_ICON_PREFIXES = ("resource://", "special://xbmc/", "special://skin/")
+
+
+def is_poster(path: str) -> bool:
+    """Tell whether the image of a film or series can be its poster: not an icon of Kodi, of a skin or of an addon.
+
+    The skins write the name of a title only when it has no poster, so an icon must not be given as one.
+
+    Args:
+        path: The Kodi path, already resolved.
+    """
+    path = path.lower().replace("\\", "/")
+    if path.startswith(("http://", "https://")):
+        return True
+    return "/" in path and "/addons/" not in path and not path.startswith(_ICON_PREFIXES)
 
 
 def stored_image(path: str) -> str:
