@@ -46,6 +46,11 @@ def translate_path(path: str) -> str:
     return xbmcvfs.translatePath(path)
 
 
+def install_dir() -> str:
+    """Return the folder where the addon is installed."""
+    return xbmcaddon.Addon(ADDON_ID).getAddonInfo("path")
+
+
 def profile_dir() -> Path:
     """Return the data folder of the addon, created when missing."""
     folder = Path(translate_path(PROFILE_URL))
@@ -56,6 +61,11 @@ def profile_dir() -> Path:
 def show_commands() -> bool:
     """Tell whether the commands (new folder, Kodi favourites, settings) are shown at the end of the lists."""
     return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("show_commands")
+
+
+def window_enabled() -> bool:
+    """Tell whether the addon opens with the full screen interface."""
+    return xbmcaddon.Addon(ADDON_ID).getSettings().getBool("window_enabled")
 
 
 def sync_enabled() -> bool:
@@ -122,9 +132,15 @@ def install_addon(addon_id: str) -> None:
     xbmc.executebuiltin(f"InstallAddon({addon_id})")
 
 
-def open_settings() -> None:
-    """Open the settings window of the addon."""
+def open_settings() -> bool:
+    """Open the settings window of the addon until the user closes it.
+
+    Returns:
+        True when the user has turned the full screen interface on.
+    """
+    was_enabled = window_enabled()
     xbmcaddon.Addon(ADDON_ID).openSettings()
+    return window_enabled() and not was_enabled
 
 
 def log(message: str, *args: object, level: int = xbmc.LOGINFO) -> None:

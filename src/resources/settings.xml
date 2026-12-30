@@ -3,6 +3,11 @@
   <section id="plugin.program.favourites.manager">
     <category id="general" label="30080">
       <group id="lists">
+        <setting id="window_enabled" type="boolean" label="30170" help="">
+          <level>0</level>
+          <default>false</default>
+          <control type="toggle"/>
+        </setting>
         <setting id="show_commands" type="boolean" label="30081" help="30082">
           <level>0</level>
           <default>true</default>

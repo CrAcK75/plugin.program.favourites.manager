@@ -26,12 +26,16 @@
     <Compile Include="resources\__init__.py" />
     <Content Include="resources\images\addon.png" />
     <Content Include="resources\images\choose.png" />
+    <Content Include="resources\images\closed.png" />
     <Content Include="resources\images\fanart.jpg" />
     <Content Include="resources\images\favourite.png" />
     <Content Include="resources\images\folder.png" />
     <Content Include="resources\images\icon.png" />
     <Content Include="resources\images\kodi-favourites.png" />
     <Content Include="resources\images\new-folder.png" />
+    <Content Include="resources\images\opened.png" />
+    <Content Include="resources\images\screen1.png" />
+    <Content Include="resources\images\screen2.png" />
     <Content Include="resources\images\settings.png" />
     <Content Include="resources\images\sync.png" />
     <Content Include="resources\images\trash.png" />
@@ -68,6 +72,7 @@
     <Compile Include="resources\lib\favmanager\kodi\strings.py" />
     <Compile Include="resources\lib\favmanager\kodi\vfs_folder.py" />
     <Compile Include="resources\lib\favmanager\kodi\video_info.py" />
+    <Compile Include="resources\lib\favmanager\kodi\windows.py" />
     <Compile Include="resources\lib\favmanager\main.py" />
     <Compile Include="resources\lib\favmanager\model\item.py" />
     <Compile Include="resources\lib\favmanager\model\library.py" />
@@ -91,7 +96,13 @@
     <Compile Include="resources\lib\favmanager\storage\safety_copies.py" />
     <Compile Include="resources\lib\favmanager\storage\shared_document.py" />
     <Compile Include="resources\lib\favmanager\storage\sync_state.py" />
+    <Compile Include="resources\lib\favmanager\window\launcher.py" />
+    <Compile Include="resources\lib\favmanager\window\library_window.py" />
+    <Compile Include="resources\lib\favmanager\window\shelf.py" />
     <Content Include="resources\settings.xml" />
+    <Content Include="resources\skins\Window\1080i\WindowLibrary.xml" />
+    <Content Include="resources\skins\Window\media\tile.png" />
+    <Content Include="resources\skins\Window\media\white.png" />
     <Compile Include="service.py" />
   </ItemGroup>
   <ItemGroup>
@@ -109,6 +120,11 @@
     <Folder Include="resources\lib\favmanager\model\" />
     <Folder Include="resources\lib\favmanager\remote\" />
     <Folder Include="resources\lib\favmanager\storage\" />
+    <Folder Include="resources\lib\favmanager\window\" />
+    <Folder Include="resources\skins\" />
+    <Folder Include="resources\skins\Window\" />
+    <Folder Include="resources\skins\Window\1080i\" />
+    <Folder Include="resources\skins\Window\media\" />
   </ItemGroup>
   <ItemGroup>
     <InterpreterReference Include="Global|VisualStudio|Kodi" />

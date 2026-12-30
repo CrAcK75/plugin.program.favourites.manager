@@ -554,3 +554,51 @@ msgstr "Accesso rifiutato: controlla nome utente e password"
 msgctxt "#30168"
 msgid "It is not possible to write in this folder: choose another one"
 msgstr "In questa cartella non si può scrivere: scegline un'altra"
+
+msgctxt "#30170"
+msgid "Open the addon with the full screen interface"
+msgstr "Apri l'addon con l'interfaccia a tutto schermo"
+
+msgctxt "#30171"
+msgid "Without a folder"
+msgstr "Senza cartella"
+
+msgctxt "#30172"
+msgid "Search"
+msgstr "Cerca"
+
+msgctxt "#30173"
+msgid "Results for \"{}\""
+msgstr "Risultati per \"{}\""
+
+msgctxt "#30174"
+msgid "No favourite found"
+msgstr "Nessun preferito trovato"
+
+msgctxt "#30175"
+msgid "Favourites: {}"
+msgstr "Preferiti: {}"
+
+msgctxt "#30176"
+msgid "The favourites are in the subfolders"
+msgstr "I preferiti sono nelle sottocartelle"
+
+msgctxt "#30177"
+msgid "The trash is empty"
+msgstr "Il cestino è vuoto"
+
+msgctxt "#30178"
+msgid "Kodi has no favourites"
+msgstr "Kodi non ha preferiti"
+
+msgctxt "#30179"
+msgid "Film"
+msgstr "Film"
+
+msgctxt "#30180"
+msgid "TV series"
+msgstr "Serie TV"
+
+msgctxt "#30181"
+msgid "Menu key, or OK held down: move, rename, change the image, delete and more"
+msgstr "Tasto Menu, o OK tenuto premuto: sposta, rinomina, cambia immagine, elimina e altro"

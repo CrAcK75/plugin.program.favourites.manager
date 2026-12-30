@@ -8,10 +8,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from enum import Enum
 
-import xbmc
-
 from resources.lib.favmanager.features.folder_picker import choose_folder
-from resources.lib.favmanager.kodi import addon, dialogs, strings
+from resources.lib.favmanager.kodi import addon, dialogs, strings, windows
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ContentMode, SortMode
@@ -27,8 +25,9 @@ _CONTENT_MODES = (
 
 
 def refresh() -> None:
-    """Reload the list shown by Kodi."""
-    xbmc.executebuiltin("Container.Refresh")
+    """Reload the list shown by Kodi; the full screen interface reads the library again by itself."""
+    if not windows.is_interface_shown():
+        windows.refresh_page()
 
 
 def new_folder(request: Request, item_id: str) -> None:

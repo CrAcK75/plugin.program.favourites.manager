@@ -17,7 +17,10 @@ _MEDIA_TYPES = {MediaKind.MOVIE: "movie", MediaKind.SERIES: "tvshow"}
 
 @dataclass(frozen=True)
 class ListEntry:
-    """One entry of a list: what to show and the URL that Kodi opens. ``year`` is 0 when it is not known."""
+    """One entry of a list: what to show and the URL that Kodi opens.
+
+    ``year`` is 0 when it is not known; ``menu`` has the labels of the context menu, each with the URL that it runs.
+    """
 
     label: str
     url: str
@@ -77,7 +80,7 @@ def show(handle: int, title: str, entries: Iterable[ListEntry], content: Content
         art.update({key: image for key, image in (("fanart", entry.fanart), ("poster", entry.poster)) if image})
         item.setArt(art)
         if entry.menu:
-            item.addContextMenuItems(list(entry.menu))
+            item.addContextMenuItems([(label, menu_command(url)) for label, url in entry.menu])
         if entry.description:
             item.setProperty("description", entry.description)
         # A video tag on a favourite of a widget would make Kodi treat it as a video.

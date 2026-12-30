@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!-- Full screen interface: the ids of the controls are those of window/library_window.py -->
+<window>
+	<!-- Where the arrows go after a click on an empty place, which takes the selection away -->
+	<defaultcontrol>201</defaultcontrol>
+	<controls>
+		<control type="image">
+			<description>Background</description>
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<texture colordiffuse="FF12171D">white.png</texture>
+		</control>
+		<control type="image">
+			<description>Icon of the addon</description>
+			<left>90</left>
+			<top>48</top>
+			<width>80</width>
+			<height>80</height>
+			<aspectratio>keep</aspectratio>
+			<texture>$INFO[System.AddonIcon(plugin.program.favourites.manager)]</texture>
+		</control>
+		<control type="label">
+			<description>Path of the folder, or what is shown</description>
+			<left>194</left>
+			<top>48</top>
+			<width>820</width>
+			<height>80</height>
+			<aligny>center</aligny>
+			<font>font32_title</font>
+			<textcolor>FFEDF1F5</textcolor>
+			<scroll>true</scroll>
+			<label>$INFO[Window.Property(heading)]</label>
+		</control>
+		<control type="button" id="101">
+			<description>Search a favourite by name</description>
+			<left>1040</left>
+			<top>56</top>
+			<width>262</width>
+			<height>64</height>
+			<onleft>noop</onleft>
+			<onright>102</onright>
+			<onup>noop</onup>
+			<ondown>201</ondown>
+			<texturefocus colordiffuse="FFD7A03A" border="4">tile.png</texturefocus>
+			<texturenofocus colordiffuse="FF212A33" border="4">tile.png</texturenofocus>
+			<pulseonselect>false</pulseonselect>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font13</font>
+			<textcolor>FFEDF1F5</textcolor>
+			<focusedcolor>FF12171D</focusedcolor>
+			<label>$ADDON[plugin.program.favourites.manager 30172]</label>
+		</control>
+		<control type="button" id="102">
+			<description>Settings</description>
+			<left>1314</left>
+			<top>56</top>
+			<width>262</width>
+			<height>64</height>
+			<onleft>101</onleft>
+			<onright>noop</onright>
+			<onup>noop</onup>
+			<ondown>201</ondown>
+			<texturefocus colordiffuse="FFD7A03A" border="4">tile.png</texturefocus>
+			<texturenofocus colordiffuse="FF212A33" border="4">tile.png</texturenofocus>
+			<pulseonselect>false</pulseonselect>
+			<align>center</align>
+			<aligny>center</aligny>
+			<font>font13</font>
+			<textcolor>FFEDF1F5</textcolor>
+			<focusedcolor>FF12171D</focusedcolor>
+			<label>$ADDON[plugin.program.favourites.manager 30003]</label>
+		</control>
+		<control type="label">
+			<description>Clock</description>
+			<left>1590</left>
+			<top>48</top>
+			<width>240</width>
+			<height>80</height>
+			<align>right</align>
+			<aligny>center</aligny>
+			<font>font45_title</font>
+			<textcolor>FFEDF1F5</textcolor>
+			<label>$INFO[System.Time]</label>
+		</control>
+		<control type="list" id="201">
+			<description>Folders, those inside an open one shifted, then the commands and the trash</description>
+			<left>90</left>
+			<top>180</top>
+			<width>440</width>
+			<height>784</height>
+			<orientation>vertical</orientation>
+			<scrolltime>200</scrolltime>
+			<pagecontrol>211</pagecontrol>
+			<onleft>noop</onleft>
+			<onright condition="Integer.IsGreater(Container(202).NumItems,0)">202</onright>
+			<onright condition="!Integer.IsGreater(Container(202).NumItems,0)">noop</onright>
+			<onup>101</onup>
+			<ondown>noop</ondown>
+			<itemlayout width="440" height="56">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>440</width>
+					<height>50</height>
+					<texture colordiffuse="FF212A33" border="4">tile.png</texture>
+				</control>
+				<control type="image">
+					<left>14</left>
+					<top>11</top>
+					<width>28</width>
+					<height>28</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="FFA8B3BE">$INFO[ListItem.Art(icon)]</texture>
+				</control>
+				<control type="label">
+					<left>54</left>
+					<top>0</top>
+					<width>312</width>
+					<height>50</height>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FFA8B3BE</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+				<control type="label">
+					<left>366</left>
+					<top>0</top>
+					<width>60</width>
+					<height>50</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FFA8B3BE</textcolor>
+					<label>$INFO[ListItem.Property(count)]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="440" height="56">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>440</width>
+					<height>50</height>
+					<texture colordiffuse="FFD7A03A" border="4">tile.png</texture>
+					<visible>Control.HasFocus(201)</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>440</width>
+					<height>50</height>
+					<texture colordiffuse="FF35414D" border="4">tile.png</texture>
+					<visible>!Control.HasFocus(201)</visible>
+				</control>
+				<control type="image">
+					<description>Mark of what is shown</description>
+					<left>0</left>
+					<top>0</top>
+					<width>6</width>
+					<height>50</height>
+					<texture colordiffuse="FFD7A03A">white.png</texture>
+					<visible>!Control.HasFocus(201)</visible>
+				</control>
+				<control type="image">
+					<left>14</left>
+					<top>11</top>
+					<width>28</width>
+					<height>28</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="FF12171D">$INFO[ListItem.Art(icon)]</texture>
+					<visible>Control.HasFocus(201)</visible>
+				</control>
+				<control type="label">
+					<left>54</left>
+					<top>0</top>
+					<width>312</width>
+					<height>50</height>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FF12171D</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>Control.HasFocus(201)</visible>
+				</control>
+				<control type="label">
+					<left>366</left>
+					<top>0</top>
+					<width>60</width>
+					<height>50</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FF12171D</textcolor>
+					<label>$INFO[ListItem.Property(count)]</label>
+					<visible>Control.HasFocus(201)</visible>
+				</control>
+				<control type="image">
+					<left>14</left>
+					<top>11</top>
+					<width>28</width>
+					<height>28</height>
+					<aspectratio>keep</aspectratio>
+					<texture colordiffuse="FFEDF1F5">$INFO[ListItem.Art(icon)]</texture>
+					<visible>!Control.HasFocus(201)</visible>
+				</control>
+				<control type="label">
+					<left>54</left>
+					<top>0</top>
+					<width>312</width>
+					<height>50</height>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FFEDF1F5</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+					<visible>!Control.HasFocus(201)</visible>
+				</control>
+				<control type="label">
+					<left>366</left>
+					<top>0</top>
+					<width>60</width>
+					<height>50</height>
+					<align>right</align>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FFEDF1F5</textcolor>
+					<label>$INFO[ListItem.Property(count)]</label>
+					<visible>!Control.HasFocus(201)</visible>
+				</control>
+			</focusedlayout>
+		</control>
+		<control type="scrollbar" id="211">
+			<description>Tells that there are more folders; the arrows never reach it</description>
+			<left>536</left>
+			<top>180</top>
+			<width>6</width>
+			<height>778</height>
+			<orientation>vertical</orientation>
+			<showonepage>false</showonepage>
+			<texturesliderbackground colordiffuse="FF212A33">white.png</texturesliderbackground>
+			<texturesliderbar colordiffuse="FF6D7985">white.png</texturesliderbar>
+			<texturesliderbarfocus colordiffuse="FF6D7985">white.png</texturesliderbarfocus>
+		</control>
+		<control type="label">
+			<description>Number of favourites, or why there are none</description>
+			<left>566</left>
+			<top>180</top>
+			<width>760</width>
+			<height>60</height>
+			<aligny>center</aligny>
+			<font>font13</font>
+			<textcolor>FFA8B3BE</textcolor>
+			<scroll>true</scroll>
+			<label>$INFO[Window.Property(message)]</label>
+		</control>
+		<control type="panel" id="202">
+			<description>Favourites: a poster for films and series, an icon for the others</description>
+			<left>566</left>
+			<top>256</top>
+			<width>772</width>
+			<height>708</height>
+			<orientation>vertical</orientation>
+			<scrolltime>200</scrolltime>
+			<pagecontrol>212</pagecontrol>
+			<onleft>201</onleft>
+			<onright>noop</onright>
+			<onup>101</onup>
+			<ondown>noop</ondown>
+			<itemlayout width="193" height="354">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>181</width>
+					<height>342</height>
+					<texture colordiffuse="FF212A33" border="4">tile.png</texture>
+				</control>
+				<control type="image">
+					<description>Icon, when there is no poster</description>
+					<left>22</left>
+					<top>67</top>
+					<width>137</width>
+					<height>137</height>
+					<aspectratio>keep</aspectratio>
+					<texture>$INFO[ListItem.Art(thumb)]</texture>
+					<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>181</width>
+					<height>271</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[ListItem.Art(poster)]</texture>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>271</top>
+					<width>157</width>
+					<height>71</height>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FFA8B3BE</textcolor>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</itemlayout>
+			<focusedlayout width="193" height="354">
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>181</width>
+					<height>342</height>
+					<texture colordiffuse="FFD7A03A" border="4">tile.png</texture>
+				</control>
+				<control type="image">
+					<description>Background of the icon, partly of the same gold</description>
+					<left>6</left>
+					<top>6</top>
+					<width>169</width>
+					<height>265</height>
+					<texture colordiffuse="FF212A33" border="4">tile.png</texture>
+					<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+				</control>
+				<control type="image">
+					<description>Icon, when there is no poster</description>
+					<left>22</left>
+					<top>67</top>
+					<width>137</width>
+					<height>137</height>
+					<aspectratio>keep</aspectratio>
+					<texture>$INFO[ListItem.Art(thumb)]</texture>
+					<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>181</width>
+					<height>271</height>
+					<aspectratio>scale</aspectratio>
+					<texture background="true">$INFO[ListItem.Art(poster)]</texture>
+				</control>
+				<control type="label">
+					<left>12</left>
+					<top>271</top>
+					<width>157</width>
+					<height>71</height>
+					<aligny>center</aligny>
+					<font>font13</font>
+					<textcolor>FF12171D</textcolor>
+					<scroll>true</scroll>
+					<label>$INFO[ListItem.Label]</label>
+				</control>
+			</focusedlayout>
+		</control>
+		<control type="scrollbar" id="212">
+			<description>Tells that there are more favourites; the arrows never reach it</description>
+			<left>1334</left>
+			<top>256</top>
+			<width>6</width>
+			<height>696</height>
+			<orientation>vertical</orientation>
+			<showonepage>false</showonepage>
+			<texturesliderbackground colordiffuse="FF212A33">white.png</texturesliderbackground>
+			<texturesliderbar colordiffuse="FF6D7985">white.png</texturesliderbar>
+			<texturesliderbarfocus colordiffuse="FF6D7985">white.png</texturesliderbarfocus>
+		</control>
+		<control type="group">
+			<description>Card of the selected favourite</description>
+			<left>1352</left>
+			<top>180</top>
+			<visible>Integer.IsGreater(Container(202).NumItems,0)</visible>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>478</width>
+				<height>784</height>
+				<texture colordiffuse="FF1A2129" border="4">tile.png</texture>
+			</control>
+			<control type="grouplist">
+				<left>24</left>
+				<top>28</top>
+				<width>430</width>
+				<height>740</height>
+				<orientation>vertical</orientation>
+				<itemgap>16</itemgap>
+				<control type="textbox">
+					<description>Name</description>
+					<width>430</width>
+					<height max="132">auto</height>
+					<font>font32_title</font>
+					<textcolor>FFEDF1F5</textcolor>
+					<label>$INFO[Container(202).ListItem.Label]</label>
+					<visible>!String.IsEmpty(Container(202).ListItem.Label)</visible>
+				</control>
+				<control type="textbox">
+					<description>Film or series, and year</description>
+					<width>430</width>
+					<height max="40">auto</height>
+					<font>font13</font>
+					<textcolor>FFEDF1F5</textcolor>
+					<label>$INFO[Container(202).ListItem.Property(details)]</label>
+					<visible>!String.IsEmpty(Container(202).ListItem.Property(details))</visible>
+				</control>
+				<control type="textbox">
+					<description>Folder, in the results of a search</description>
+					<width>430</width>
+					<height max="82">auto</height>
+					<font>font13</font>
+					<textcolor>FFA8B3BE</textcolor>
+					<label>$INFO[Container(202).ListItem.Property(folder)]</label>
+					<visible>!String.IsEmpty(Container(202).ListItem.Property(folder))</visible>
+				</control>
+				<control type="textbox">
+					<description>Description</description>
+					<width>430</width>
+					<height max="418">auto</height>
+					<font>font13</font>
+					<textcolor>FFEDF1F5</textcolor>
+					<label>$INFO[Container(202).ListItem.Property(plot)]</label>
+					<visible>!String.IsEmpty(Container(202).ListItem.Property(plot))</visible>
+					<autoscroll delay="4000" time="2500" repeat="6000">true</autoscroll>
+				</control>
+			</control>
+		</control>
+		<control type="label">
+			<description>How to open the context menu</description>
+			<left>90</left>
+			<top>984</top>
+			<width>1740</width>
+			<height>40</height>
+			<aligny>center</aligny>
+			<font>font13</font>
+			<textcolor>FF6D7985</textcolor>
+			<label>$ADDON[plugin.program.favourites.manager 30181]</label>
+		</control>
+	</controls>
+</window>

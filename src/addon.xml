@@ -30,6 +30,8 @@
     <assets>
       <icon>resources/images/icon.png</icon>
       <fanart>resources/images/fanart.jpg</fanart>
+      <screenshot>resources/images/screen1.png</screenshot>
+      <screenshot>resources/images/screen2.png</screenshot>
     </assets>
     <news>
 v2.0.0~beta5
