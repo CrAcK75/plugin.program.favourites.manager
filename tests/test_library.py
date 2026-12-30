@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.model.item import PLACE, ROOT_ID, Item, Kind, SortMode
+from resources.lib.favmanager.model.item import PLACE, ROOT_ID, ContentMode, Item, Kind, MediaKind, SortMode
 from resources.lib.favmanager.model.library import Library, name_key
 
 
@@ -172,6 +172,8 @@ def test_copy_of_a_folder_copies_its_whole_content_with_new_ids() -> None:
     outer = library.add_folder(ROOT_ID, "outer")
     inner = library.add_folder(outer.id, "inner")
     leaf = library.add_favourite(inner.id, "leaf", "cmd")
+    library.update(inner.id, content=ContentMode.MOVIES)
+    library.update(leaf.id, media=MediaKind.MOVIE, year=1999)
 
     result = library.copy(outer.id, ROOT_ID)
 
@@ -179,6 +181,7 @@ def test_copy_of_a_folder_copies_its_whole_content_with_new_ids() -> None:
     assert result.id != outer.id
     assert result.position > outer.position
     assert names(copies) == ["inner", "leaf"]
+    assert (copies[0].content, copies[1].media, copies[1].year) == (ContentMode.MOVIES, MediaKind.MOVIE, 1999)
     assert {item.id for item in copies}.isdisjoint({inner.id, leaf.id})
     assert [item.position for item in copies] == [inner.position, leaf.position]
     assert copies[1].stamps[PLACE] > leaf.stamps[PLACE]
@@ -256,11 +259,14 @@ def test_restore_brings_back_a_folder_with_its_content_in_the_same_place() -> No
     inside = library.add_favourite(folder.id, "a", "cmd")
     early = library.add_favourite(folder.id, "early", "cmd")
     library.add_favourite(ROOT_ID, "b", "cmd")
+    library.update(folder.id, content=ContentMode.SERIES)
+    library.update(inside.id, media=MediaKind.SERIES, year=2005)
     library.delete(early.id)
     library.delete(folder.id)
     assert names(library.trash()) == ["f", "early"]
 
     restored = library.restore(folder.id)
+    assert (restored.content, library.get(inside.id).media, library.get(inside.id).year) == (ContentMode.SERIES, MediaKind.SERIES, 2005)
 
     assert restored.stamps["deleted"] > library.get(inside.id).stamps["name"]
     assert names(library.descendants(ROOT_ID)) == ["f", "a", "b"]

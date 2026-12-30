@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import random
 from collections.abc import Iterator
 from datetime import datetime, timedelta
@@ -12,7 +13,7 @@ import pytest
 from ftp_server import HOST, PASSWORD, USER, LocalFtpServer
 from memory_folder import MemoryFolder
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.model.item import ROOT_ID, Item
+from resources.lib.favmanager.model.item import ROOT_ID, Item, MediaKind
 from resources.lib.favmanager.model.section import section_id
 from resources.lib.favmanager.remote.ftp_folder import FtpFolder, FtpServer
 from resources.lib.favmanager.remote.remote_folder import RemoteFolder
@@ -442,3 +443,22 @@ def test_through_an_ftp_server(tmp_path: Path) -> None:
     assert devices[0].names() == ["b"]
     assert devices[1].images.contains(devices[1].store.load().trash()[0].icon)
     assert not [path.name for path in (home / "kodi").iterdir() if path.name.endswith(".part")]
+
+
+def test_the_document_of_the_older_version_is_joined_and_written_again(devices: list[Device], folder: MemoryFolder) -> None:
+    """It stays as it is until something changes; then the devices that were not updated can no longer read it."""
+    first = devices[0].add("a")
+    settle(devices)
+    data = json.loads(folder.files[DOCUMENT])
+    old = json.dumps({**data, "format": 1, "library": {**data["library"], "schema": 2}}).encode()
+    folder.files[DOCUMENT] = old
+    settle(devices)
+    assert folder.files[DOCUMENT] == old
+
+    devices[0].update(first, media=MediaKind.MOVIE, year=1999)
+    devices[1].update(first, name="A")
+    settle(devices)
+
+    item = devices[2].store.load().get(first)
+    assert (item.name, item.media, item.year) == ("A", MediaKind.MOVIE, 1999)
+    assert json.loads(folder.files[DOCUMENT])["format"] == 2

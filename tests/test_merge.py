@@ -11,7 +11,7 @@ from typing import Callable
 import pytest
 
 from resources.lib.favmanager.core.errors import AddonError
-from resources.lib.favmanager.model.item import ROOT_ID, Item, SortMode
+from resources.lib.favmanager.model.item import ROOT_ID, ContentMode, Item, MediaKind, SortMode
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.model.merge import Discarded, Losses, count_losses, merge
 
@@ -54,7 +54,14 @@ def test_changes_of_different_fields_are_merged(devices: Devices) -> None:
     devices.there.update(devices.item, colour="ff112233", hidden=True)
     devices.there.move(devices.item, devices.inner)
     devices.here.update(ROOT_ID, sort=SortMode.NAME)
+    devices.here.update(devices.other, media=MediaKind.MOVIE, year=1999)
+    devices.there.update(devices.other, description="Plot")
+    devices.there.update(devices.folder, content=ContentMode.MOVIES)
     merged = devices.merged()
+
+    other = merged.get(devices.other)
+    assert (other.media, other.year, other.description) == (MediaKind.MOVIE, 1999, "Plot")
+    assert merged.get(devices.folder).content is ContentMode.MOVIES
 
     item = merged.get(devices.item)
     assert (item.name, item.colour, item.hidden, item.parent) == ("New name", "ff112233", True, devices.inner)
