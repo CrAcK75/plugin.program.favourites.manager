@@ -7,6 +7,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from resources.lib.favmanager.core.errors import AddonError
+from resources.lib.favmanager.core.json_text import parse_json
 from resources.lib.favmanager.storage.atomic_file import read_bytes, write_bytes
 from resources.lib.favmanager.storage.shared_document import SharedDocument, dump_document, load_document
 
@@ -98,7 +99,7 @@ class SyncState:
     def _leftovers(self) -> dict[str, float]:
         """Return when each unused file was first seen; the empty name is the time of the last cleaning."""
         try:
-            values = json.loads(read_bytes(self._folder / LEFTOVERS_FILE).decode("utf-8"))
+            values = parse_json(read_bytes(self._folder / LEFTOVERS_FILE).decode("utf-8"))
         except (OSError, ValueError):
             return {}
         if not isinstance(values, dict):

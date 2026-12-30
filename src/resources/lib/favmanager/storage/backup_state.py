@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+from resources.lib.favmanager.core.json_text import parse_json
 from resources.lib.favmanager.storage.atomic_file import read_bytes, write_bytes
 
 STATE_FILE = "backup-state.json"
@@ -25,7 +26,7 @@ class BackupState:
     def __init__(self, folder: Path) -> None:
         self._path = folder / STATE_FILE
         try:
-            values = json.loads(read_bytes(self._path).decode("utf-8"))
+            values = parse_json(read_bytes(self._path).decode("utf-8"))
         except (OSError, ValueError):
             values = {}
         self._values: dict[str, object] = values if isinstance(values, dict) else {}

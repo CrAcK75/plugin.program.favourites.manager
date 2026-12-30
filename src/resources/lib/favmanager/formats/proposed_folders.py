@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-import json
 import unicodedata
 from dataclasses import dataclass
+
+from resources.lib.favmanager.core.json_text import parse_json
 
 PROPERTY = "favourites.folders"
 MAX_TEXT = 8192
@@ -35,8 +36,8 @@ def parse_proposed_folders(text: str) -> tuple[ProposedFolder, ...]:
     if not text or len(text) > MAX_TEXT:
         return ()
     try:
-        entries = json.loads(text)
-    except (ValueError, RecursionError):
+        entries = parse_json(text)
+    except ValueError:
         return ()
     if not isinstance(entries, list):
         return ()

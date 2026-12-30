@@ -42,6 +42,7 @@
     <Content Include="resources\language\resource.language.en_gb\strings.po" />
     <Content Include="resources\language\resource.language.it_it\strings.po" />
     <Compile Include="resources\lib\favmanager\core\errors.py" />
+    <Compile Include="resources\lib\favmanager\core\json_text.py" />
     <Compile Include="resources\lib\favmanager\features\add_item.py" />
     <Compile Include="resources\lib\favmanager\features\appearance.py" />
     <Compile Include="resources\lib\favmanager\features\backup.py" />

@@ -26,7 +26,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 
 | Strato | Contenuto |
 |---|---|
-| `core` | errori previsti |
+| `core` | errori previsti e lettura dei testi JSON |
 | `model` | elementi, cartelle, il loro ordine e l'unione di due librerie (puro) |
 | `formats` | comandi di Kodi (puro) |
 | `storage` | file della libreria, delle immagini e della sincronizzazione (puro, solo libreria standard) |
@@ -346,6 +346,7 @@ Testo per `<news>` della prima versione successiva alla `2.0.0~beta5`. L'avviso 
 - Films and series are recognised when you add them, with their year and plot
 - The folders of films and series offer the views with the posters
 - New command "Content type..." for each folder, useful for the favourites that you already have
+- When the library file is damaged its copy is always used, also with Kodi 21
 - If you synchronize several devices, update all of them: a device with an older version stops synchronizing until you update it
 ```
 
