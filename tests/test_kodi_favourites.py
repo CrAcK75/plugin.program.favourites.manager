@@ -76,6 +76,9 @@ def test_read_without_file_returns_nothing(kodi: FakeKodi) -> None:
     assert read_favourites() == []
     with pytest.raises(AddonError) as caught:
         find_favourite("x")
+    with pytest.raises(AddonError) as raised:
+        find_favourite("PlayMedia(http://user:secret@server)")
+    assert "secret" not in str(raised.value)
     assert caught.value.code is ErrorCode.ITEM_NOT_FOUND
 
 

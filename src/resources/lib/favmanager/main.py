@@ -26,10 +26,12 @@ from resources.lib.favmanager.features import (
     visibility,
 )
 from resources.lib.favmanager.features.add_item import add_from_context
-from resources.lib.favmanager.kodi import addon, dialogs, strings
+from resources.lib.favmanager.kodi import addon, dialogs, strings, windows
 from resources.lib.favmanager.kodi.library_access import error_text
-from resources.lib.favmanager.kodi.router import NO_HANDLE, Router, parse_request
+from resources.lib.favmanager.kodi.router import NO_HANDLE, Request, Router, parse_request, url_for
 from resources.lib.favmanager.kodi.sftp_folder import SFTP_ADDON_ID
+from resources.lib.favmanager.window import launcher
+from resources.lib.favmanager.window.library_window import Commands
 
 SERVICE_DELAY_SECONDS = 30.0
 SERVICE_STEP_SECONDS = 5.0
@@ -38,7 +40,8 @@ SERVICE_STEP_SECONDS = 5.0
 def build_router() -> Router:
     """Return the router with every route of the addon."""
     router = Router()
-    router.add("/", browse.show_root)
+    router.add("/", show_main_page)
+    router.add("/window", open_window)
     router.add("/folder/<item_id>", browse.show_folder)
     router.add("/open/<item_id>", open_item.open_favourite)
     router.add("/addon/<addon_id>", sections.show_section)
@@ -74,6 +77,37 @@ def build_router() -> Router:
     router.add("/restore", restore.restore_backup)
     router.add("/sync", sync.sync_now)
     return router
+
+
+def show_main_page(request: Request) -> None:
+    """Show the main folder and, when the user is entering the addon and has turned it on, the full screen interface.
+
+    A widget or another addon that reads this page always gets its entries, and nothing else.
+    """
+    browse.show_root(request)
+    if addon.window_enabled() and windows.wait_until_shown(url_for("/")):
+        open_window(request)
+
+
+def open_window(request: Request) -> None:
+    """Open the full screen interface, whatever its setting is."""
+    launcher.open_window(Commands(run_url, guarded))
+
+
+def run_url(url: str) -> None:
+    """Run a command of the addon in this script, showing its expected failure.
+
+    Args:
+        url: The URL of the command, one of those built by ``url_for``.
+    """
+    path, _, query = url.partition("?")
+    request = parse_request([path, str(NO_HANDLE), query])
+    guarded(lambda: _dispatch(request))
+
+
+def _dispatch(request: Request) -> None:
+    """Serve a request whose route exists."""
+    build_router().dispatch(request)
 
 
 def guarded(action: Callable[[], None]) -> bool:

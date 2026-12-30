@@ -79,7 +79,8 @@ def find_favourite(command: str) -> KodiFavourite:
     for entry in read_favourites():
         if entry.command == command:
             return entry
-    raise AddonError(ErrorCode.ITEM_NOT_FOUND, command)
+    # The command can contain credentials, and the detail goes to the log.
+    raise AddonError(ErrorCode.ITEM_NOT_FOUND, "Kodi favourite")
 
 
 def remove_favourite(command: str) -> bool:

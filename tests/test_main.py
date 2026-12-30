@@ -11,12 +11,13 @@ import pytest
 from conftest import SOURCE_DIR, FakeKodi
 from resources.lib.favmanager import main
 from resources.lib.favmanager.features import browse, kodi_page, trash
-from resources.lib.favmanager.kodi import addon
+from resources.lib.favmanager.kodi import addon, windows
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
 from resources.lib.favmanager.model.item import ROOT_ID
 from resources.lib.favmanager.remote.ftp_folder import FtpServer
 from resources.lib.favmanager.remote.remote_settings import RemoteKind, RemoteSettings
+from resources.lib.favmanager.window import launcher
 
 BASE = "plugin://plugin.program.favourites.manager"
 
@@ -50,6 +51,40 @@ def test_run_with_an_unknown_route_ends_the_directory(kodi: FakeKodi) -> None:
     assert kodi.ended == [(1, False)]
 
 
+@pytest.mark.parametrize(("enabled", "shown", "opened"), [(True, True, 1), (True, False, 0), (False, True, 0)])
+def test_main_page_opens_the_interface_only_for_the_user_who_wants_it(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch, enabled: bool, shown: bool, opened: int) -> None:
+    """The entries of the page are always there: a widget reads them too."""
+    calls: list[launcher.Commands] = []
+    kodi.window_enabled = enabled
+    monkeypatch.setattr(windows, "wait_until_shown", lambda url: shown and url == f"{BASE}/")
+    monkeypatch.setattr(launcher, "open_window", calls.append)
+    run("/")
+
+    assert len(calls) == opened
+    assert kodi.entries
+    assert kodi.ended == [(1, True)]
+
+
+def test_the_other_pages_never_open_the_interface(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Widgets and other addons open them."""
+    kodi.window_enabled = True
+    monkeypatch.setattr(launcher, "open_window", lambda commands: pytest.fail("opened"))
+
+    for path in ("/folder/root", "/addon/plugin.video.x"):
+        run(path)
+
+    assert kodi.ended == [(1, True)] * 2
+
+
+def test_run_url_serves_a_command_and_shows_its_failure(kodi: FakeKodi) -> None:
+    """The interface runs the same URLs of the classic pages, with their query."""
+    main.run_url(f"{BASE}/kodi/open?command=PlayMedia%28%22a%2C+b.mkv%22%29")
+    main.run_url(f"{BASE}/open/nope")
+
+    assert kodi.builtins == ['PlayMedia("a, b.mkv")']
+    assert kodi.notifications == ["This item no longer exists"]
+
+
 def test_build_router_dispatches_every_route(kodi: FakeKodi, monkeypatch: pytest.MonkeyPatch) -> None:
     """Each registered pattern is matched."""
     with library_store().edit() as library:
@@ -57,12 +92,13 @@ def test_build_router_dispatches_every_route(kodi: FakeKodi, monkeypatch: pytest
         item = library.add_favourite(ROOT_ID, "a", "cmd")
     opened: list[bool] = []
     monkeypatch.setattr(addon, "open_settings", lambda: opened.append(True))
+    monkeypatch.setattr(launcher, "open_window", lambda commands: opened.append(True))
     router = main.build_router()
 
-    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/addon/plugin.video.x", "/settings"):
+    for path in ("/", f"/folder/{folder.id}", f"/open/{item.id}", "/addon/plugin.video.x", "/settings", "/window"):
         assert router.dispatch(Request(path, 1))
 
-    assert opened == [True]
+    assert opened == [True, True]
 
 
 def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
@@ -77,11 +113,12 @@ def test_every_written_url_has_a_route(kodi: FakeKodi) -> None:
     root = library.get(ROOT_ID)
     trash.show_trash(Request("/trash", 1))
     kodi_page.show_kodi_favourites(Request("/kodi", 1))
-    commands = [command for item in (folder, favourite) for _, command in browse.item_menu(item, root)]
+    commands = []
     urls = [entry.url for entry in kodi.entries]
+    urls += [url for item in (folder, favourite) for _, url in browse.item_menu(item, root)]
     for entry in browse.commands(library, root):
         urls.append(entry.url)
-        commands += [command for _, command in entry.menu]
+        urls += [url for _, url in entry.menu]
     for entry in kodi.entries:
         commands += [command for _, command in entry.item.menu]
     settings = ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot()

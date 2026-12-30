@@ -152,6 +152,7 @@ class FakeKodi:
     true_conditions: set[str] = field(default_factory=set)
     show_commands: bool = True
     sync_enabled: bool = False
+    window_enabled: bool = False
     addons: dict[str, tuple[str, str]] = field(default_factory=dict)
     working: list[str] = field(default_factory=list)
     remote: RemoteSettings = field(default_factory=lambda: RemoteSettings(RemoteKind.FOLDER, "", FtpServer("")))
@@ -199,6 +200,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(addon, "get_string", lambda number: strings[number].replace('\\"', '"'))
     monkeypatch.setattr(addon, "translate_path", translate_path)
     monkeypatch.setattr(addon, "show_commands", lambda: fake.show_commands)
+    monkeypatch.setattr(addon, "window_enabled", lambda: fake.window_enabled)
     monkeypatch.setattr(addon, "sync_enabled", lambda: fake.sync_enabled)
     monkeypatch.setattr(addon, "installed_addon", lambda key: fake.addons.get(key))  # noqa: PLW0108 - a test can replace it
     monkeypatch.setattr(addon, "device_name", lambda: "Living room")
@@ -210,6 +212,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(dialogs, "tell", fake.told.append)
     monkeypatch.setattr(dialogs, "confirm", confirm)
     monkeypatch.setattr(dialogs, "choose", choose)
+    monkeypatch.setattr(dialogs, "context_menu", lambda labels: choose("", labels))
     monkeypatch.setattr(dialogs, "choose_many", choose_many)
     monkeypatch.setattr(dialogs, "ask_text", lambda heading, current="": fake.texts.pop(0))
     monkeypatch.setattr(dialogs, "choose_image", lambda heading: fake.paths.pop(0))

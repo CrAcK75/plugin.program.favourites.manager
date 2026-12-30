@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.kodi import addon, icons, listing, strings
+from resources.lib.favmanager.kodi import addon, icons, listing, strings, windows
 from resources.lib.favmanager.kodi.images import is_poster
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
-from resources.lib.favmanager.kodi.listing import ListEntry, menu_command
+from resources.lib.favmanager.kodi.listing import ListEntry
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.model.item import ROOT_ID, ContentMode, Item, MediaKind, SortMode
 from resources.lib.favmanager.model.library import Library
@@ -33,17 +33,17 @@ def show_folder(request: Request, item_id: str) -> None:
     folder = library.get(item_id)
     if not folder.is_folder:
         raise AddonError(ErrorCode.ITEM_NOT_FOUND, item_id)
-    images = image_store()
     shown = library.shown_children(item_id)
     content = page_content(folder, shown)
-    entries = [_item_entry(item, folder, content, images) for item in shown]
+    images = image_store()
+    entries = [item_entry(item, folder, content, images) for item in shown]
     if addon.show_commands() and not listing.is_widget():
         entries.extend(commands(library, folder))
     title = addon.ADDON_NAME if item_id == ROOT_ID else folder.name
     listing.show(request.handle, title, entries, content)
 
 
-def _item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStore) -> ListEntry:
+def item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStore, in_order: bool = True) -> ListEntry:
     """Return the entry of an item.
 
     Args:
@@ -51,6 +51,7 @@ def _item_entry(item: Item, folder: Item, content: ContentMode, images: ImageSto
         folder: The folder that contains it.
         content: The content of the page.
         images: The store of the images.
+        in_order: False when the items are not shown in the order of the folder.
     """
     image = images.resolve(item.icon)
     media = shown_media(item, content)
@@ -65,7 +66,7 @@ def _item_entry(item: Item, folder: Item, content: ContentMode, images: ImageSto
         description=item.description,
         media=media,
         year=item.year,
-        menu=item_menu(item, folder),
+        menu=item_menu(item, folder, in_order),
     )
 
 
@@ -74,18 +75,19 @@ def item_label(item: Item) -> str:
     return f"[COLOR {item.colour}]{item.name}[/COLOR]" if item.colour else item.name
 
 
-def item_menu(item: Item, folder: Item) -> list[tuple[str, str]]:
+def item_menu(item: Item, folder: Item, in_order: bool = True) -> list[tuple[str, str]]:
     """Return the context menu of an item.
 
     Args:
         item: The item.
         folder: The folder that contains it.
+        in_order: False to leave out the commands that change the order, where it is not seen.
 
     Returns:
-        The pairs (label, command).
+        The pairs (label, URL).
     """
     actions = [(strings.RENAME, "rename"), (strings.MOVE_TO, "move"), (strings.COPY_TO, "copy")]
-    if folder.sort is SortMode.MANUAL:
+    if in_order and folder.sort is SortMode.MANUAL:
         actions += [(strings.MOVE_UP, "up"), (strings.MOVE_DOWN, "down"), (strings.CHANGE_POSITION, "position")]
     actions.append((strings.CHANGE_APPEARANCE, "appearance"))
     if item.is_folder:
@@ -95,6 +97,17 @@ def item_menu(item: Item, folder: Item) -> list[tuple[str, str]]:
     return [*menu, _menu_entry(strings.DELETE_MANY, f"/delete-many/{folder.id}")]
 
 
+def folder_menu(folder: Item) -> list[tuple[str, str]]:
+    """Return the context menu entries on the content of a folder, the only ones that the main folder has."""
+    return [_menu_entry(strings.CHANGE_SORT, f"/sort/{folder.id}"), _menu_entry(strings.CHANGE_CONTENT, f"/content/{folder.id}")]
+
+
+def main_folder_menu(library: Library) -> list[tuple[str, str]]:
+    """Return the context menu of the main folder where it is written as a row, which has not the commands of its page."""
+    menu = folder_menu(library.get(ROOT_ID))
+    return [*menu, _menu_entry(strings.CHOOSE_SHOWN, f"/choose/{ROOT_ID}")] if library.children(ROOT_ID) else menu
+
+
 def commands(library: Library, folder: Item) -> list[ListEntry]:
     """Return the command entries shown after the content of a folder.
 
@@ -102,15 +115,8 @@ def commands(library: Library, folder: Item) -> list[ListEntry]:
         library: The library.
         folder: The folder.
     """
-    result = [
-        ListEntry(
-            label=addon.get_string(strings.NEW_FOLDER),
-            url=url_for(f"/new/{folder.id}"),
-            is_folder=False,
-            icon=icons.NEW_FOLDER,
-            menu=[_menu_entry(strings.CHANGE_SORT, f"/sort/{folder.id}"), _menu_entry(strings.CHANGE_CONTENT, f"/content/{folder.id}")],
-        )
-    ]
+    label, url = _menu_entry(strings.NEW_FOLDER, f"/new/{folder.id}")
+    result = [ListEntry(label, url, False, icons.NEW_FOLDER, menu=folder_menu(folder))]
     if library.children(folder.id):
         result.append(ListEntry(addon.get_string(strings.CHOOSE_SHOWN), url_for(f"/choose/{folder.id}"), False, icons.CHOOSE))
     if folder.id == ROOT_ID:
@@ -124,10 +130,14 @@ def commands(library: Library, folder: Item) -> list[ListEntry]:
 
 
 def show_settings(request: Request) -> None:
-    """Open the settings of the addon."""
-    addon.open_settings()
+    """Open the settings; when the full screen interface is turned on from the main page, it opens at once.
+
+    The page is read again: it opens the interface, as when the user enters the addon.
+    """
+    if addon.open_settings() and windows.is_shown(url_for("/")):
+        windows.refresh_page()
 
 
 def _menu_entry(label: int, path: str) -> tuple[str, str]:
     """Return a context menu entry that runs a route."""
-    return addon.get_string(label), menu_command(url_for(path))
+    return addon.get_string(label), url_for(path)

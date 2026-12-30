@@ -87,6 +87,18 @@ def choose(heading: str, labels: Sequence[str], selected: int = -1) -> int:
     return xbmcgui.Dialog().select(heading, list(labels), preselect=selected)
 
 
+def context_menu(labels: Sequence[str]) -> int:
+    """Show some commands as Kodi shows its context menu.
+
+    Args:
+        labels: The commands.
+
+    Returns:
+        The index of the chosen command, -1 when cancelled.
+    """
+    return xbmcgui.Dialog().contextmenu(list(labels))
+
+
 def choose_many(heading: str, labels: Sequence[str], selected: Sequence[int] = ()) -> list[int] | None:
     """Ask to tick some entries of a list.
 

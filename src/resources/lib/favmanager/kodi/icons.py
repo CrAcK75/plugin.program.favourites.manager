@@ -15,3 +15,7 @@ KODI_FAVOURITES = f"{_FOLDER}/kodi-favourites.png"
 TRASH = f"{_FOLDER}/trash.png"
 SYNC = f"{_FOLDER}/sync.png"
 SETTINGS = f"{_FOLDER}/settings.png"
+
+# Marks of the folders with subfolders in the full screen interface
+CLOSED = f"{_FOLDER}/closed.png"
+OPENED = f"{_FOLDER}/opened.png"

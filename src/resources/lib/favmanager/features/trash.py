@@ -11,10 +11,10 @@ from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.features import manage
 from resources.lib.favmanager.kodi import addon, dialogs, icons, listing, strings
 from resources.lib.favmanager.kodi.library_access import image_store, library_store
-from resources.lib.favmanager.kodi.listing import ListEntry, menu_command
+from resources.lib.favmanager.kodi.listing import ListEntry
 from resources.lib.favmanager.kodi.router import Request, url_for
 from resources.lib.favmanager.model.item import ROOT_ID, Item
-from resources.lib.favmanager.model.library import deleted_at, now_ms
+from resources.lib.favmanager.model.library import Library, deleted_at, now_ms
 from resources.lib.favmanager.storage.image_store import image_references
 
 RETENTION_DAYS = 30
@@ -24,9 +24,16 @@ _DAY_MS = 24 * 60 * 60 * 1000
 def show_trash(request: Request) -> None:
     """List the deleted items, the last ones first, and the commands of the trash."""
     purge_expired()
+    entries = trash_entries(library_store().load())
+    if entries and not listing.is_widget():
+        entries += trash_commands()
+    listing.show(request.handle, addon.get_string(strings.TRASH), entries)
+
+
+def trash_entries(library: Library) -> list[ListEntry]:
+    """Return the entries of the deleted items, the last ones first."""
     images = image_store()
-    items = library_store().load().trash()
-    entries = [
+    return [
         ListEntry(
             label=item.name,
             url=url_for(f"/trash/open/{item.id}"),
@@ -35,18 +42,20 @@ def show_trash(request: Request) -> None:
             fanart=images.resolve(item.fanart),
             description=_description(item),
             menu=[
-                (addon.get_string(strings.RESTORE_ITEM), menu_command(url_for(f"/trash/restore/{item.id}"))),
-                (addon.get_string(strings.DELETE_FOR_GOOD), menu_command(url_for(f"/trash/purge/{item.id}"))),
+                (addon.get_string(strings.RESTORE_ITEM), url_for(f"/trash/restore/{item.id}")),
+                (addon.get_string(strings.DELETE_FOR_GOOD), url_for(f"/trash/purge/{item.id}")),
             ],
         )
-        for item in items
+        for item in library.trash()
     ]
-    if items and not listing.is_widget():
-        entries += [
-            ListEntry(addon.get_string(strings.RESTORE_MANY), url_for("/trash/restore"), False, icons.CHOOSE),
-            ListEntry(addon.get_string(strings.EMPTY_TRASH), url_for("/trash/empty"), False, icons.TRASH),
-        ]
-    listing.show(request.handle, addon.get_string(strings.TRASH), entries)
+
+
+def trash_commands() -> list[ListEntry]:
+    """Return the commands for more than one deleted item."""
+    return [
+        ListEntry(addon.get_string(strings.RESTORE_MANY), url_for("/trash/restore"), False, icons.CHOOSE),
+        ListEntry(addon.get_string(strings.EMPTY_TRASH), url_for("/trash/empty"), False, icons.TRASH),
+    ]
 
 
 def open_trashed(request: Request, item_id: str) -> None:

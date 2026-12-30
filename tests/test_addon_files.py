@@ -121,3 +121,10 @@ def test_settings_have_an_option_for_every_kind_of_destination() -> None:
     options = root.findall(".//setting[@id='remote_kind']/constraints/options/option")
 
     assert [int(option.text or "") for option in options] == [int(kind) for kind in RemoteKind]
+
+
+def test_interface_is_the_first_setting_and_is_off() -> None:
+    """The classic pages are what the user finds until the interface is turned on."""
+    first = next(ET.parse(SOURCE_DIR / "resources" / "settings.xml").getroot().iter("setting"))
+
+    assert (first.get("id"), first.findtext("default")) == ("window_enabled", "false")
