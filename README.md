@@ -363,6 +363,8 @@ La Action usa due deploy key, una coppia di chiavi SSH ciascuna. La parte pubbli
 
 Serve solo se la Action non è disponibile. Nella stessa cartella di questo repository devono esserci `plugin.video.wltv` e `WorldLiveTV.github.io`, e il tag deve essere sul commit corrente.
 
+Anteprima e pubblicazione leggono `repo\` e `repo_dev\` del sito. Se nel clone è attivo lo sparse checkout, che le toglie dal PC, prima si riportano con `git -C ..\WorldLiveTV.github.io sparse-checkout disable`. Il comando per riattivarlo è nel `README.md` del sito.
+
 1. Aggiornare il clone del sito:
 
    ```powershell
