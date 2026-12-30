@@ -65,6 +65,10 @@ msgctxt "#30018"
 msgid "Delete"
 msgstr "Elimina"
 
+msgctxt "#30019"
+msgid "Content type..."
+msgstr "Tipo di contenuto..."
+
 # Dialogs
 
 msgctxt "#30020"
@@ -122,6 +126,22 @@ msgstr "Scegli..."
 msgctxt "#30035"
 msgid "Remove"
 msgstr "Rimuovi"
+
+msgctxt "#30036"
+msgid "Automatic"
+msgstr "Automatico"
+
+msgctxt "#30037"
+msgid "Films"
+msgstr "Film"
+
+msgctxt "#30038"
+msgid "Series"
+msgstr "Serie"
+
+msgctxt "#30039"
+msgid "Mixed: films and series"
+msgstr "Misto: film e serie"
 
 msgctxt "#30040"
 msgid "Move \"{}\" to the trash?"

@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.model.item import ROOT_ID, SortMode
+from resources.lib.favmanager.model.item import ROOT_ID, ContentMode, MediaKind, SortMode
 from resources.lib.favmanager.storage.file_lock import exclusive_lock
 from resources.lib.favmanager.storage.library_json import SCHEMA_VERSION
 from resources.lib.favmanager.storage.library_store import (
@@ -55,8 +55,9 @@ def test_edit_round_trip_keeps_folders_favourites_texts_and_stamps(tmp_path: Pat
     store = make_store(tmp_path)
     with store.edit() as library:
         folder = library.add_folder(ROOT_ID, "Città è")
-        library.update(folder.id, sort=SortMode.NAME, colour="ff00ff00", description="però")
-        library.add_favourite(folder.id, "Film", 'PlayMedia("x")', "icon.png", "fanart.jpg")
+        library.update(folder.id, sort=SortMode.NAME, colour="ff00ff00", description="però", content=ContentMode.MIXED)
+        film = library.add_favourite(folder.id, "Film", 'PlayMedia("x")', "icon.png", "fanart.jpg")
+        library.update(film.id, media=MediaKind.MOVIE, year=1999)
         library.update(library.add_folder(ROOT_ID, "hidden").id, hidden=True)
         library.delete(library.add_folder(ROOT_ID, "deleted").id)
         written = library.items()
@@ -87,6 +88,11 @@ ITEM = {"id": "a", "kind": "folder", "parent": "root", "stamps": {}}
         document({"id": "", "kind": "folder"}),
         document({**ITEM, "kind": "other"}),
         document({**ITEM, "sort": "other"}),
+        document({**ITEM, "content": "other"}),
+        document({**ITEM, "media": 1}),
+        document({**ITEM, "year": "1999"}),
+        document({**ITEM, "year": True}),
+        document({**ITEM, "year": -1}),
         document({**ITEM, "name": 3}),
         document({**ITEM, "hidden": 1}),
         document({**ITEM, "deleted": "true"}),
@@ -101,13 +107,15 @@ def test_load_with_invalid_content_raises_unreadable(tmp_path: Path, data: bytes
     assert_error(ErrorCode.LIBRARY_UNREADABLE, make_store(tmp_path).load)
 
 
-def test_version_1_is_read_and_becomes_the_current_one_at_the_first_change(tmp_path: Path) -> None:
-    """Files written before the trash existed have no hidden nor deleted items."""
-    (tmp_path / LIBRARY_FILE).write_bytes(document({**ITEM, "name": "old"}, schema=1))
+@pytest.mark.parametrize("schema", range(1, SCHEMA_VERSION))
+def test_older_version_is_read_and_becomes_the_current_one_at_the_first_change(tmp_path: Path, schema: int) -> None:
+    """Version 1 had no hidden nor deleted items, version 2 no kind, year and content."""
+    (tmp_path / LIBRARY_FILE).write_bytes(document({**ITEM, "name": "old"}, schema=schema))
     store = make_store(tmp_path)
 
     assert names(store) == ["old"]
     assert store.load().is_shown("a")
+    assert (store.load().get("a").media, store.load().get("a").content) == (MediaKind.OTHER, ContentMode.AUTO)
     add_folder(store, "new")
 
     assert names(store) == ["old", "new"]

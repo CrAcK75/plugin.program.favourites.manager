@@ -11,6 +11,7 @@ from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.model.item import ROOT_ID
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.storage.shared_document import (
+    FORMAT,
     HISTORY_LENGTH,
     SharedDocument,
     dump_document,
@@ -33,6 +34,15 @@ def test_a_document_is_read_back(document: SharedDocument) -> None:
     assert load_document(dump_document(document)) == document
 
 
+def test_a_document_of_the_older_version_is_read(document: SharedDocument) -> None:
+    """Format 1 had the library of version 2, with the same items."""
+    data = json.loads(dump_document(document))
+    assert (data["format"], data["library"]["schema"]) == (2, 3)
+    old = {**data, "format": 1, "library": {**data["library"], "schema": 2}}
+
+    assert load_document(json.dumps(old).encode()) == document
+
+
 def test_every_version_continues_the_history(document: SharedDocument) -> None:
     """Up to a maximum length; every version has its own id."""
     second = next_version(document, document.items)
@@ -47,7 +57,7 @@ def test_every_version_continues_the_history(document: SharedDocument) -> None:
 @pytest.mark.parametrize(
     ("changes", "code"),
     [
-        ({"format": 2}, ErrorCode.SYNC_TOO_NEW),
+        ({"format": FORMAT + 1}, ErrorCode.SYNC_TOO_NEW),
         ({"library": {"schema": 99, "items": []}}, ErrorCode.SYNC_TOO_NEW),
         ({"format": "1"}, ErrorCode.SYNC_DAMAGED),
         ({"revision": 0}, ErrorCode.SYNC_DAMAGED),

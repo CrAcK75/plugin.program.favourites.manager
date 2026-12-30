@@ -87,3 +87,11 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 81 | Aggiornamento da `2.0.0~beta2` a `2.0.0~beta3` con una destinazione già scelta | La destinazione resta quella di prima e i backup continuano | | |
 | 82 | Dal pulsante delle impostazioni, "Scegli la cartella sul server...", una cartella, "Usa questa cartella"; poi OK e riapertura delle impostazioni | La cartella scelta compare e resta salvata | | |
 | 83 | "Prova la connessione" con una cartella in cui non si può scrivere, poi con una valida | L'esito compare in una finestra che resta aperta, poi si torna alle impostazioni | | |
+| 84 | Aggiunta di un film e di una serie da World Live TV 2, WLTV Ext e XPlayer, dai menu e dalle interfacce a tutto schermo | Entrano nella cartella proposta con locandina, anno e trama | | |
+| 85 | Viste di una cartella con soli film, con sole serie, con film e serie, con una sottocartella o altro, aperta da un add-on video | Viste con le locandine nei primi tre casi; nell'ultimo la pagina resta un elenco semplice | | |
+| 86 | Stesse cartelle aprendo l'add-on dai Programmi | Con Estuary, List, WideList e Wall | | |
+| 87 | "Tipo di contenuto..." su una cartella con preferiti salvati da una versione precedente, poi di nuovo Automatico | Le viste cambiano subito e le locandine si vedono; con Automatico torna l'elenco semplice | | |
+| 88 | Nuova aggiunta di un film già salvato da una versione precedente | Resta un solo preferito, che riceve tipo, anno e trama; nome e descrizione scritti a mano non cambiano | | |
+| 89 | Apertura di un film e di una serie da una cartella con le viste dei film e da un widget | Si aprono come dall'add-on di origine | | |
+| 90 | Aggiunta di un brano musicale, poi apertura dell'originale nella stessa pagina | L'originale si apre ancora come musica | | |
+| 91 | Sincronizzazione fra un dispositivo aggiornato e uno con `2.0.0~beta5` | Dopo una modifica sul primo, il secondo mostra un errore e tiene i suoi preferiti; una volta aggiornato riceve tutto | | |

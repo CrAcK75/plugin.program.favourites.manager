@@ -8,8 +8,11 @@ import pytest
 
 from conftest import FakeKodi, FakeListItem
 from resources.lib.favmanager.features.add_item import add_from_context, candidate_from_item
+from resources.lib.favmanager.features.browse import show_folder
 from resources.lib.favmanager.kodi.library_access import library_store
-from resources.lib.favmanager.model.item import ROOT_ID
+from resources.lib.favmanager.kodi.router import Request
+from resources.lib.favmanager.kodi.video_info import NO_VIDEO, VideoInfo
+from resources.lib.favmanager.model.item import ROOT_ID, MediaKind
 
 HOME = 10000
 MUSIC = 10502
@@ -129,3 +132,83 @@ def test_item_that_cannot_be_added_is_notified(kodi: FakeKodi) -> None:
 
     assert kodi.notifications == ["This item cannot be added to the favourites"]
     assert kodi.shown_choices == []
+
+
+def make_title(path: str = "plugin://plugin.video.x/film/1", media_type: str = "movie", year: int = 1999, plot: str = " Plot ") -> Any:
+    """Create a list item with its video information, as the addons give it."""
+    item = make_item(path)
+    item.video.media_type, item.video.year, item.video.plot = media_type, year, plot
+    return item
+
+
+@pytest.mark.parametrize(
+    ("media_type", "media"),
+    [
+        ("movie", MediaKind.MOVIE),
+        ("tvshow", MediaKind.SERIES),
+        ("season", MediaKind.SERIES),
+        ("episode", MediaKind.SERIES),
+        ("video", MediaKind.OTHER),
+        ("musicvideo", MediaKind.OTHER),
+        ("", MediaKind.OTHER),
+    ],
+)
+def test_kind_year_and_plot_come_from_the_video_information(media_type: str, media: MediaKind) -> None:
+    """Whatever the addon is; a season and an episode are of a series."""
+    candidate = candidate_from_item(make_title(media_type=media_type), HOME)
+
+    assert candidate is not None
+    assert candidate.video == VideoInfo(media, 1999, "Plot")
+
+
+def test_an_item_that_is_not_a_video_has_no_details() -> None:
+    """Kodi gives an empty tag to a song or to an image."""
+    candidate = candidate_from_item(make_item("musicdb://songs/1.mp3"), MUSIC)
+
+    assert candidate is not None
+    assert candidate.video == NO_VIDEO
+
+
+def test_a_new_favourite_is_saved_with_its_details_in_the_proposed_folder(kodi: FakeKodi) -> None:
+    """The folder of the films then offers their views."""
+    item = make_title()
+    item.art = {"thumb": "special://home/addons/plugin.video.x/resources/images/movie.png"}
+    item.setProperty("favourites.image", "http://h/poster.jpg")
+    item.setProperty("favourites.folders", '[{"id": "movies", "name": "Films"}]')
+    kodi.choices.append(0)
+
+    add_from_context(item, HOME)
+
+    library = library_store().load()
+    folder = next(entry for entry in library.folders() if entry.name == "Films")
+    (film,) = library.children(folder.id)
+    assert (film.media, film.year, film.description, film.icon) == (MediaKind.MOVIE, 1999, "Plot", "http://h/poster.jpg")
+    show_folder(Request("/x", 1), folder.id)
+    assert kodi.contents == ["movies"]
+
+
+def test_poster_is_the_first_image_of_a_film() -> None:
+    """The thumbnail of a film can be an icon or a frame; that of the other items is what the user sees."""
+    images = {"thumb": "http://h/thumb.jpg", "poster": "http://h/poster.jpg"}
+    film, other = make_title(), make_title(media_type="video")
+    film.art, other.art = dict(images), dict(images)
+
+    assert candidate_from_item(film, HOME).icon == "http://h/poster.jpg"  # type: ignore[union-attr]
+    assert candidate_from_item(other, HOME).icon == "http://h/thumb.jpg"  # type: ignore[union-attr]
+
+
+def test_added_again_an_old_favourite_receives_only_what_it_misses(kodi: FakeKodi) -> None:
+    """What the user has written stays."""
+    item = make_title("smb://a/film.mkv")
+    with library_store().edit() as library:
+        old = library.add_favourite(ROOT_ID, "Mine", 'PlayMedia("smb://a/film.mkv")')
+        library.update(old.id, description="My text")
+    kodi.choices.extend([0, 0])
+
+    add_from_context(item, 10025)
+    first = library_store().load().get(old.id)
+    item.video.media_type, item.video.year = "tvshow", 2005
+    add_from_context(item, 10025)
+
+    assert (first.name, first.media, first.year, first.description) == ("Mine", MediaKind.MOVIE, 1999, "My text")
+    assert library_store().load().get(old.id) == first

@@ -12,7 +12,8 @@ from resources.lib.favmanager.core.errors import AddonError, ErrorCode
 from resources.lib.favmanager.model.item import Item
 from resources.lib.favmanager.storage.library_json import dump_items, parse_items
 
-FORMAT = 1
+# Format 2 came with version 3 of the library. The documents of format 1 are still read.
+FORMAT = 2
 # A device that missed more versions than these joins its favourites with the shared ones, without removing any.
 HISTORY_LENGTH = 500
 _VERSION_ID = re.compile(r"[0-9a-f]{12}")

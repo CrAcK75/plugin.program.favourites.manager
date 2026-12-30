@@ -34,7 +34,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 13. The library file is written only by `LibraryStore`. A change of the format needs a new `SCHEMA_VERSION`; a file with a newer version is never overwritten. Every version keeps reading the older schemas.
 14. Every change of an item goes through `Library`, which records when each field changed: the synchronization between devices needs it. Only `Library.adopt` keeps the stamps that it receives, for the result of a merge.
 15. Never write `favourites.xml` of Kodi: Kodi keeps the favourites in memory and overwrites the file. Remove an entry only with `kodi/kodi_favourites.py`.
-16. Do not set the video information tag on favourites listed in a widget: Kodi would treat them as videos.
+16. Do not set the video information tag on favourites listed in a widget: Kodi would treat them as videos. Reading the tag is safe only on the item of the context menu, which is a copy (`kodi/video_info.py`).
 17. Every module, class and function has an English docstring. Remove dead code instead of commenting it out. Add a test for every new behavior.
 18. `src/resources/__init__.py` is the only `__init__.py`, on purpose: the folders below are found through it.
 19. When a file is added to or removed from `src/`, update the `Compile` (`.py`) or `Content` (other files) items of `src/plugin.program.favourites.manager.pyproj` (`tests/test_pyproj.py` checks it).
@@ -55,6 +55,9 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 34. In `settings.xml` a command that needs the destination is disabled until it is complete, and the restore never is: it can use the safety copies. A button that runs a command keeps `<close>true</close>`, which saves the typed values first. In Python change a setting only through a variable that keeps the `Addon` object: Kodi loses the values written by `Addon(...).getSettings().setString(...)`, without an error. The synchronization is off until the user turns it on. `AutomaticSync` never opens a dialog, tells nothing during the playback and tells a failure only once.
 35. The property `favourites.folders` of a list item is a public API: a JSON list of `{"id": ..., "name": ...}`, the recommended folder first. Never change its name, its format nor the id of the folder, `proposed_folder_id` of `model/section.py`. The value comes from other addons: read it only with `formats/proposed_folders.py`, which ignores what is not valid, and never log it. The property `favourites.image` is also a public API: the image of the favourite, which wins over the images of the item (`features/add_item.py`).
 36. An addition from an addon always asks for the folder, with `choose_in_section`, which only reads the library. The section and the chosen folder are created in the same `LibraryStore.edit()` that saves the favourite: a cancelled addition leaves nothing.
+37. The kind, the year and the plot of a favourite come only from the video tag of its item, read by `kodi/video_info.py`; a season and an episode count as a series. Adding again a favourite fills only its empty fields.
+38. The content of a page is decided only by `model/page_content.py`: the choice of the user wins, and a subfolder counts as something else. Give an image to Kodi as `poster` only when `is_poster` of `kodi/images.py` accepts it: the skins write the name of a title only when it has no poster, so an icon must never be one. Keep the property `WatchedEpisodes` of the series: without it Estuary marks them all as watched.
+39. When a new `FORMAT` or `SCHEMA_VERSION` stops the devices that are not updated yet, tell it in the README and in the news of the version.
 
 ## Commands
 

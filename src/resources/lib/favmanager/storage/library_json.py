@@ -5,13 +5,15 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable
 from dataclasses import fields
+from enum import Enum
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.model.item import Item, Kind, SortMode
+from resources.lib.favmanager.model.item import ContentMode, Item, Kind, MediaKind, SortMode
 from resources.lib.favmanager.model.library import Library
 
-# Version 2 added the hidden items and the trash. The files of version 1 are still read.
-SCHEMA_VERSION = 2
+# Version 2 added the hidden items and the trash, version 3 the kind and the year of the favourites and the content of the
+# folders. The files of the older versions are still read.
+SCHEMA_VERSION = 3
 
 _ALWAYS = ("id", "kind", "parent", "stamps")
 _TEXT_FIELDS = ("parent", "position", "name", "command", "icon", "fanart", "colour", "description")
@@ -90,7 +92,7 @@ def _dump_item(item: Item) -> dict[str, object]:
         value = getattr(item, field.name)
         if field.name not in _ALWAYS and value == getattr(_DEFAULTS, field.name):
             continue
-        if isinstance(value, (Kind, SortMode)):
+        if isinstance(value, Enum):
             value = value.value
         elif field.name == "stamps":
             value = dict(value)
@@ -111,15 +113,20 @@ def _load_item(entry: object) -> Item:
     flags = {name: entry[name] for name in _FLAGS if name in entry}
     if not all(isinstance(value, bool) for value in flags.values()):
         raise _unreadable(f"flag of {item_id} is not true or false")
+    year = entry.get("year", 0)
+    if not _is_int(year) or year < 0:
+        raise _unreadable(f"invalid year of {item_id}")
     stamps = entry.get("stamps", {})
     if not isinstance(stamps, dict) or not all(_is_int(value) for value in stamps.values()):
         raise _unreadable(f"invalid stamps of {item_id}")
     try:
         kind = Kind(entry.get("kind"))
+        media = MediaKind(entry.get("media", MediaKind.OTHER.value))
         sort = SortMode(entry.get("sort", SortMode.MANUAL.value))
+        content = ContentMode(entry.get("content", ContentMode.AUTO.value))
     except ValueError as error:
         raise _unreadable(f"{item_id}: {error}") from error
-    return Item(id=item_id, kind=kind, sort=sort, stamps=stamps, **values, **flags)
+    return Item(id=item_id, kind=kind, media=media, year=year, sort=sort, content=content, stamps=stamps, **values, **flags)
 
 
 def _is_int(value: object) -> bool:

@@ -5,16 +5,25 @@ The answers of the user are always collected before the library is opened for ch
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from enum import Enum
+
 import xbmc
 
 from resources.lib.favmanager.features.folder_picker import choose_folder
 from resources.lib.favmanager.kodi import addon, dialogs, strings
 from resources.lib.favmanager.kodi.library_access import library_store
 from resources.lib.favmanager.kodi.router import Request
-from resources.lib.favmanager.model.item import SortMode
+from resources.lib.favmanager.model.item import ContentMode, SortMode
 from resources.lib.favmanager.model.library import Library
 
-_SORT_MODES = (SortMode.MANUAL, SortMode.NAME)
+_SORT_MODES = ((SortMode.MANUAL, strings.SORT_MANUAL), (SortMode.NAME, strings.SORT_BY_NAME))
+_CONTENT_MODES = (
+    (ContentMode.AUTO, strings.CONTENT_AUTO),
+    (ContentMode.MOVIES, strings.CONTENT_MOVIES),
+    (ContentMode.SERIES, strings.CONTENT_SERIES),
+    (ContentMode.MIXED, strings.CONTENT_MIXED),
+)
 
 
 def refresh() -> None:
@@ -97,14 +106,12 @@ def change_position(request: Request, item_id: str) -> None:
 
 def change_sort(request: Request, item_id: str) -> None:
     """Choose the order of the content of a folder."""
-    current = _SORT_MODES.index(library_store().load().get(item_id).sort)
-    labels = [addon.get_string(strings.SORT_MANUAL), addon.get_string(strings.SORT_BY_NAME)]
-    index = dialogs.choose(addon.get_string(strings.CHANGE_SORT), labels, current)
-    if index < 0 or index == current:
-        return
-    with library_store().edit() as library:
-        library.update(item_id, sort=_SORT_MODES[index])
-    refresh()
+    _choose_mode(item_id, "sort", strings.CHANGE_SORT, _SORT_MODES)
+
+
+def change_content(request: Request, item_id: str) -> None:
+    """Choose what a folder contains, on which the views of its page depend."""
+    _choose_mode(item_id, "content", strings.CHANGE_CONTENT, _CONTENT_MODES)
 
 
 def delete(request: Request, item_id: str) -> None:
@@ -135,6 +142,25 @@ def delete_many(request: Request, item_id: str) -> None:
         for item in edited.children(item_id):
             if item.id in wanted:
                 edited.delete(item.id)
+    refresh()
+
+
+def _choose_mode(item_id: str, field: str, heading: int, modes: Sequence[tuple[Enum, int]]) -> None:
+    """Ask for the new value of a field of a folder and save it.
+
+    Args:
+        item_id: Id of the folder.
+        field: Name of the field.
+        heading: Id of the title of the list.
+        modes: The values, each one with the id of its name.
+    """
+    values = [value for value, _ in modes]
+    current = values.index(getattr(library_store().load().get(item_id), field))
+    index = dialogs.choose(addon.get_string(heading), [addon.get_string(name) for _, name in modes], current)
+    if index < 0 or index == current:
+        return
+    with library_store().edit() as library:
+        library.update(item_id, **{field: values[index]})
     refresh()
 
 

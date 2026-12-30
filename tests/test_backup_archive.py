@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 
 from resources.lib.favmanager.core.errors import AddonError, ErrorCode
-from resources.lib.favmanager.model.item import ROOT_ID
+from resources.lib.favmanager.model.item import ROOT_ID, MediaKind
 from resources.lib.favmanager.model.library import Library
 from resources.lib.favmanager.storage.backup_archive import LIBRARY_ENTRY, BackupArchive, create_backup
 from resources.lib.favmanager.storage.image_store import ImageStore
-from resources.lib.favmanager.storage.library_json import dump_library
+from resources.lib.favmanager.storage.library_json import SCHEMA_VERSION, dump_library
 
 LIBRARY = dump_library(Library())
 IMAGE = b"picture"
@@ -40,7 +40,7 @@ def test_round_trip_keeps_the_items_and_the_images_in_use(tmp_path: Path) -> Non
     folder = library.add_folder(ROOT_ID, "Città")
     library.update(folder.id, icon=used, fanart="image:" + "0" * 64 + ".png")
     film = library.add_favourite(folder.id, "Film", "PlayMedia(x)", icon="https://host/x.png")
-    library.update(film.id, hidden=True)
+    library.update(film.id, hidden=True, media=MediaKind.MOVIE, year=1999)
     library.delete(folder.id)
 
     archive = BackupArchive(create_backup(library, images))
@@ -49,9 +49,10 @@ def test_round_trip_keeps_the_items_and_the_images_in_use(tmp_path: Path) -> Non
     assert list(archive.images()) == [(IMAGE, "png")]
 
 
-def test_backup_of_version_1_is_still_valid() -> None:
-    """The backups made before the trash existed can be restored."""
-    old = json.dumps({"schema": 1, "items": [{"id": "a", "kind": "folder", "parent": "root", "stamps": {}}]}).encode()
+@pytest.mark.parametrize("schema", range(1, SCHEMA_VERSION))
+def test_backup_of_an_older_version_is_still_valid(schema: int) -> None:
+    """The backups made before the trash, or the kind of the favourites, existed can be restored."""
+    old = json.dumps({"schema": schema, "items": [{"id": "a", "kind": "folder", "parent": "root", "stamps": {}}]}).encode()
 
     assert [item.id for item in BackupArchive(make_zip((LIBRARY_ENTRY, old))).items] == ["a"]
 

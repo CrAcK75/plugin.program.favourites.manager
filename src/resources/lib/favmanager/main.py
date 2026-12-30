@@ -51,6 +51,7 @@ def build_router() -> Router:
     router.add("/down/<item_id>", manage.move_down)
     router.add("/position/<item_id>", manage.change_position)
     router.add("/sort/<item_id>", manage.change_sort)
+    router.add("/content/<item_id>", manage.change_content)
     router.add("/hide/<item_id>", visibility.hide)
     router.add("/choose/<item_id>", visibility.choose_shown)
     router.add("/delete/<item_id>", manage.delete)

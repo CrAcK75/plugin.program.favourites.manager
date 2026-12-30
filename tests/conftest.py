@@ -36,9 +36,30 @@ class FakeInfoTag:
     def __init__(self) -> None:
         self.plot = ""
         self.file = ""
+        self.title = ""
+        self.year = 0
+        self.media_type = ""
 
     def setPlot(self, plot: str) -> None:  # noqa: N802 - Kodi API
         self.plot = plot
+
+    def getPlot(self) -> str:  # noqa: N802 - Kodi API
+        return self.plot
+
+    def setTitle(self, title: str) -> None:  # noqa: N802 - Kodi API
+        self.title = title
+
+    def setYear(self, year: int) -> None:  # noqa: N802 - Kodi API
+        self.year = year
+
+    def getYear(self) -> int:  # noqa: N802 - Kodi API
+        return self.year
+
+    def setMediaType(self, media_type: str) -> None:  # noqa: N802 - Kodi API
+        self.media_type = media_type
+
+    def getMediaType(self) -> str:  # noqa: N802 - Kodi API
+        return self.media_type
 
     def getFilenameAndPath(self) -> str:  # noqa: N802 - Kodi API
         return self.file
@@ -58,6 +79,8 @@ class FakeListItem:
         self.properties: dict[str, str] = {}
         self.menu: list[tuple[str, str]] = []
         self.video = FakeInfoTag()
+        # Kodi creates the tag of an item when it is asked, and from then on the item is a video.
+        self.has_video = False
         self.music = FakeInfoTag()
 
     def getLabel(self) -> str:  # noqa: N802 - Kodi API
@@ -85,6 +108,7 @@ class FakeListItem:
         self.menu = list(items)
 
     def getVideoInfoTag(self) -> FakeInfoTag:  # noqa: N802 - Kodi API
+        self.has_video = True
         return self.video
 
     def getMusicInfoTag(self) -> FakeInfoTag:  # noqa: N802 - Kodi API
@@ -106,6 +130,7 @@ class FakeKodi:
 
     profile: Path
     entries: list[Entry] = field(default_factory=list)
+    contents: list[str] = field(default_factory=list)
     ended: list[tuple[int, bool]] = field(default_factory=list)
     resolved: list[tuple[int, bool, str]] = field(default_factory=list)
     builtins: list[str] = field(default_factory=list)
@@ -193,6 +218,7 @@ def kodi(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> FakeKodi:
     monkeypatch.setattr(xbmc, "getCondVisibility", lambda condition: condition in fake.true_conditions)
     monkeypatch.setattr(xbmcgui, "ListItem", FakeListItem)
     monkeypatch.setattr(xbmcplugin, "addDirectoryItem", add_item)
+    monkeypatch.setattr(xbmcplugin, "setContent", lambda handle, content: fake.contents.append(content))
     monkeypatch.setattr(
         xbmcplugin,
         "endOfDirectory",

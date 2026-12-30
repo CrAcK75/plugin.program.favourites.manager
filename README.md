@@ -8,8 +8,9 @@ Versione 2.0.0~beta5, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 
 - **Cartelle** e sottocartelle, ciascuna con icona, sfondo, colore, descrizione e ordinamento manuale o alfabetico.
 - **Preferiti** di ogni tipo: video, musica, immagini, cartelle di add-on, canali TV, script, app Android.
+- **Film e serie** riconosciuti quando si aggiungono, con anno e trama; le loro cartelle offrono le viste con le locandine.
 - **Menu contestuale** di Kodi "Aggiungi a Favourites Manager", con scelta o creazione della cartella.
-- **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, nascondi, elimina, elimina più elementi.
+- **Menu di cartelle e preferiti**: rinomina, sposta, copia, su, giù, posizione, aspetto, ordinamento, tipo di contenuto, nascondi, elimina, elimina più elementi.
 - **Preferiti di Kodi**: elenco, copia e spostamento nelle cartelle dell'add-on.
 - **Widget**: ogni cartella si può usare come widget della skin.
 - **Backup e ripristino** in zip su cartella del dispositivo, Samba, NFS, FTP, FTPS e SFTP, a mano e una volta al giorno.
@@ -50,6 +51,7 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quat
 | `/up/<item_id>`, `/down/<item_id>` | sposta su o giù di un posto |
 | `/position/<item_id>` | sceglie la posizione |
 | `/sort/<item_id>` | ordinamento del contenuto di una cartella |
+| `/content/<item_id>` | tipo di contenuto di una cartella |
 | `/appearance/<item_id>` | icona, sfondo, colore, descrizione |
 | `/delete/<item_id>` | sposta nel cestino, dopo conferma |
 | `/delete-many/<item_id>` | elimina più elementi di una cartella |
@@ -88,12 +90,39 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 | `sync-leftovers.json` | file inutilizzati visti nella destinazione, con la data |
 | `sync.lock` | blocco della sincronizzazione |
 
-`library.json` è JSON UTF-8: `{"schema": 2, "items": [...]}`; lo schema 1 si legge ancora. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi, fra cui `hidden` e `deleted`, compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
+`library.json` è JSON UTF-8: `{"schema": 3, "items": [...]}`; gli schemi 1 e 2 si leggono ancora e diventano 3 alla prima modifica. Ogni elemento ha `id`, `kind`, `parent` e `stamps` (istante dell'ultima modifica di ogni campo); gli altri campi, fra cui `hidden` e `deleted`, compaiono solo se diversi dal predefinito. La cartella principale ha id `root`.
+
+| Campo dello schema 3 | Elemento | Valori |
+|---|---|---|
+| `media` | preferito | `other` (predefinito), `movie`, `series` |
+| `year` | preferito | anno, 0 se non è noto |
+| `content` | cartella | `auto` (predefinito), `movies`, `series`, `mixed` |
 
 - Ogni scrittura sostituisce il file in un solo passo.
 - Se `library.json` è danneggiato si usa la copia di sicurezza; se sono illeggibili entrambi non si scrive nulla.
 - Un file con `schema` più nuovo non viene mai sovrascritto.
 - Le immagini ammesse sono png, jpg, jpeg, gif, webp e bmp, fino a 10 MiB. Quelle già presenti su ogni dispositivo (rete, add-on, skin, risorse di Kodi) restano riferimenti.
+
+## Film e serie
+
+**Riconoscimento.** All'aggiunta si leggono tipo, anno e trama dalle informazioni video della voce di Kodi (`VideoInfoTag`), di qualunque add-on o della libreria. `movie` è un film; `tvshow`, `season` ed `episode` sono una serie; tutto il resto è altro. La trama diventa la descrizione, che si può cambiare. L'immagine di un film o di una serie è quella indicata dall'add-on, altrimenti la locandina.
+
+Un preferito salvato prima di questa funzione non ha questi dati: aggiungendolo di nuovo nella stessa cartella riceve solo quelli che gli mancano. Nome, immagini e descrizione già presenti non cambiano.
+
+**Viste.** Il tipo della pagina dipende da ciò che la cartella mostra. Fra parentesi, le viste della skin Estuary nella finestra Video:
+
+| Contenuto della cartella | Tipo per Kodi |
+|---|---|
+| solo film | `movies` (List, Poster, Shift, InfoWall, WideList, Wall, Fanart) |
+| solo serie | `tvshows` (le stesse e Banner) |
+| film e serie | `videos` (Shift, InfoWall, WideList, Wall) |
+| vuota, o con altro dentro, sottocartelle comprese | nessuno (IconWall, WideList) |
+
+**Tipo di contenuto...**, nel menu della cartella e in quello di *Nuova cartella...*, sostituisce la scelta automatica con Film, Serie o Misto. In una cartella Film o Serie i preferiti senza tipo vengono mostrati come film o come serie.
+
+**Locandine.** L'immagine di un film o di una serie si dichiara come locandina, tranne le icone di Kodi, delle skin e degli add-on: senza locandina le skin scrivono il nome.
+
+**Widget.** Restano elenchi semplici: i preferiti hanno la locandina ma nessuna informazione video, altrimenti Kodi li tratterebbe come video.
 
 ## Sezioni, nascosti e cestino
 
@@ -125,7 +154,7 @@ item.setProperty("favourites.folders", '[{"id": "docs", "name": "Documentari"}, 
 | `id` | testo stabile, uguale in ogni lingua; al massimo 64 caratteri |
 | `name` | nome già tradotto, usato solo quando la cartella viene creata; al massimo 100 caratteri |
 
-Con la proprietà `favourites.image` l'add-on indica l'immagine del preferito, quando la miniatura della voce è solo un'icona. Senza, si usa la miniatura.
+Con la proprietà `favourites.image` l'add-on indica l'immagine del preferito, quando la miniatura della voce è solo un'icona. Senza, si usa la miniatura; per film e serie, prima la locandina.
 
 La prima cartella è quella consigliata. Si leggono al massimo 20 cartelle e 8192 caratteri; ciò che non è valido viene ignorato, senza errori per l'utente e senza scrivere il valore nel log. Favourites Manager non conosce gli add-on né le loro categorie.
 
@@ -189,13 +218,15 @@ Prima di ogni ripristino viene salvata in `safety/` una copia di sicurezza della
 
 | File | Contenuto |
 |---|---|
-| `favourites-manager-sync.json` | preferiti condivisi: `{"format": 1, "revision": n, "history": [...], "library": {...}}` |
+| `favourites-manager-sync.json` | preferiti condivisi: `{"format": 2, "revision": n, "history": [...], "library": {...}}` |
 | `favourites-manager-sync.previous.json` | versione precedente, usata se una scrittura si interrompe |
 | `favourites-manager-sync-<sha256>.<estensione>` | immagini |
 
 `history` contiene gli id delle ultime 500 versioni. Le destinazioni non hanno blocchi affidabili: il documento si rilegge subito prima e subito dopo la scrittura e, se un altro dispositivo ha scritto nel frattempo, l'unione ricomincia (al massimo 5 volte). Se due dispositivi scrivono nello stesso istante, quello la cui versione è andata persa non la trova in `history` e unisce di nuovo le proprie modifiche alla sincronizzazione successiva.
 
 Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i file incompleti che vede inutilizzati da almeno un giorno.
+
+**Versioni diverse dell'add-on.** Il formato 2 è nato con lo schema 3 della libreria. Il formato 1 si legge ancora e resta com'è finché un dispositivo aggiornato non modifica qualcosa. Da quel momento **un dispositivo con la versione vecchia non legge e non scrive più i preferiti condivisi finché non viene aggiornato**: mostra un errore, conserva i propri preferiti e alla prima sincronizzazione dopo l'aggiornamento unisce le modifiche. Conviene aggiornare tutti i dispositivi insieme. Anche i backup della versione nuova si ripristinano solo con la versione nuova.
 
 **Documento danneggiato.** Se i preferiti condivisi non si leggono, la sincronizzazione si ferma senza cambiare nulla. Per ripartire si elimina `favourites-manager-sync.json` dalla destinazione: si riprende dalla versione precedente. Se è danneggiata anche quella si eliminano entrambi i file e i dispositivi li ricreano con le proprie librerie.
 
@@ -262,7 +293,7 @@ Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza
 
 ### Pubblicare una versione
 
-1. Aggiornare versione e `<news>` in `src/addon.xml` e fare il commit in `develop`.
+1. Aggiornare versione e `<news>` in `src/addon.xml` e fare il commit in `develop`. Usare il testo di [Novità da pubblicare](#novità-da-pubblicare) e togliere quella sezione.
 2. Creare il tag sul commit corrente:
 
    ```powershell
@@ -280,6 +311,17 @@ Le versioni stabili vanno in entrambi i canali perché Kodi cerca una dipendenza
 La Action esegue ruff, la compilazione con Python 3.8 e i test, aggiorna il sito con il commit `Publish plugin.program.favourites.manager <versione>` e crea la Release con lo zip. *Run workflow* su un tag esegue solo i controlli e l'anteprima. Se fallisce prima di *Commit and push the site*, il sito non è cambiato.
 
 **Ordine di uscita.** Prima Favourites Manager, poi la versione di World Live TV 2 che lo richiede: la pubblicazione di World Live TV 2 si ferma se nel canale manca la versione richiesta.
+
+### Novità da pubblicare
+
+Testo per `<news>` della prima versione successiva alla `2.0.0~beta5`. L'avviso sulla sincronizzazione, nell'ultima riga, non va tolto.
+
+```text
+- Films and series are recognised when you add them, with their year and plot
+- The folders of films and series offer the views with the posters
+- New command "Content type..." for each folder, useful for the favourites that you already have
+- If you synchronize several devices, update all of them: a device with an older version stops synchronizing until you update it
+```
 
 ### Preparare GitHub (una volta sola)
 
@@ -340,6 +382,8 @@ Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca
 - I canali della sezione TV di Kodi non hanno un add-on di origine nel comando, quindi si sceglie la cartella.
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
+- Aprendo l'add-on dai Programmi, Estuary offre per film e serie solo List, WideList e Wall: Poster, Shift e InfoWall esistono solo nella finestra Video, quella usata quando la sezione si apre da un add-on video.
+- "Sostituisci tutto" con un backup di una versione precedente toglie tipo, anno e tipo di contenuto, che quel backup non contiene.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.
 - Un dispositivo riceve le modifiche degli altri solo mentre Kodi è in esecuzione.
 - FTPS solo esplicito.
