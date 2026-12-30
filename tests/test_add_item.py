@@ -8,8 +8,10 @@ import pytest
 
 from conftest import FakeKodi, FakeListItem
 from resources.lib.favmanager.features.add_item import add_from_context, candidate_from_item
+from resources.lib.favmanager.features.browse import show_folder
 from resources.lib.favmanager.kodi.library_access import library_store
-from resources.lib.favmanager.kodi.video_info import VideoInfo
+from resources.lib.favmanager.kodi.router import Request
+from resources.lib.favmanager.kodi.video_info import NO_VIDEO, VideoInfo
 from resources.lib.favmanager.model.item import ROOT_ID, MediaKind
 
 HOME = 10000
@@ -159,29 +161,30 @@ def test_kind_year_and_plot_come_from_the_video_information(media_type: str, med
     assert candidate.video == VideoInfo(media, 1999, "Plot")
 
 
-@pytest.mark.parametrize(
-    ("path", "window_id", "read"),
-    [
-        ("smb://a/film.mkv", 10025, True),
-        ("videodb://movies/titles/1", HOME, True),
-        ("plugin://plugin.video.x/film/1", 13001, True),
-        ("plugin://plugin.audio.x/song/1", MUSIC, False),
-        ("musicdb://songs/1.mp3", HOME, False),
-        ("smb://a/b.jpg", 10002, False),
-        ("pvr://channels/tv/a.pvr", 10700, False),
-    ],
-)
-def test_video_information_is_asked_only_to_videos(path: str, window_id: int, read: bool) -> None:
-    """Kodi would treat a song as a video after giving it an empty tag."""
-    item = make_title(path)
-    if path.startswith("videodb://"):
-        item.video.file = "smb://a/film.mkv"
-
-    candidate = candidate_from_item(item, window_id)
+def test_an_item_that_is_not_a_video_has_no_details() -> None:
+    """Kodi gives an empty tag to a song or to an image."""
+    candidate = candidate_from_item(make_item("musicdb://songs/1.mp3"), MUSIC)
 
     assert candidate is not None
-    assert item.has_video is read
-    assert (candidate.video.media is MediaKind.MOVIE) is read
+    assert candidate.video == NO_VIDEO
+
+
+def test_a_new_favourite_is_saved_with_its_details_in_the_proposed_folder(kodi: FakeKodi) -> None:
+    """The folder of the films then offers their views."""
+    item = make_title()
+    item.art = {"thumb": "special://home/addons/plugin.video.x/resources/images/movie.png"}
+    item.setProperty("favourites.image", "http://h/poster.jpg")
+    item.setProperty("favourites.folders", '[{"id": "movies", "name": "Films"}]')
+    kodi.choices.append(0)
+
+    add_from_context(item, HOME)
+
+    library = library_store().load()
+    folder = next(entry for entry in library.folders() if entry.name == "Films")
+    (film,) = library.children(folder.id)
+    assert (film.media, film.year, film.description, film.icon) == (MediaKind.MOVIE, 1999, "Plot", "http://h/poster.jpg")
+    show_folder(Request("/x", 1), folder.id)
+    assert kodi.contents == ["movies"]
 
 
 def test_poster_is_the_first_image_of_a_film() -> None:

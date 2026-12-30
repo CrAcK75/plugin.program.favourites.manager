@@ -26,13 +26,13 @@ NO_VIDEO = VideoInfo()
 def read_video_info(item: xbmcgui.ListItem) -> VideoInfo:
     """Read the video information of an item.
 
-    Call it only for a video: Kodi gives an empty video tag to an item that has none, then treats it as a video.
+    Call it only for the item of the context menu, which is a copy: Kodi gives an empty video tag to an item without one.
 
     Args:
         item: The item, of any addon or of the library of Kodi.
 
     Returns:
-        The information.
+        The information, ``NO_VIDEO`` for what is not a video.
     """
     tag = item.getVideoInfoTag()
     media = _KINDS.get(tag.getMediaType().lower(), MediaKind.OTHER)

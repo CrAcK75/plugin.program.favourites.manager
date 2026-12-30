@@ -52,7 +52,7 @@ def candidate_from_item(item: xbmcgui.ListItem, window_id: int) -> Candidate | N
     if command is None:
         return None
     name = item.getLabel().strip() or kodi_command.command_target(command)
-    video = read_video_info(item) if _is_video(item.getPath(), window_id) else NO_VIDEO
+    video = read_video_info(item)
     art = ("thumb", "icon", "poster") if video.media is MediaKind.OTHER else ("poster", "thumb", "icon")
     images = (item.getProperty(IMAGE_PROPERTY), *(item.getArt(key) for key in art))
     icon = next((image for image in map(_reusable_image, images) if image), "")
@@ -117,13 +117,6 @@ def _proposed_folders(item: xbmcgui.ListItem) -> tuple[ProposedFolder, ...]:
     if text and not folders:
         addon.log("No valid folder in the property %s of the item", PROPERTY)
     return folders
-
-
-def _is_video(path: str, window_id: int) -> bool:
-    """Tell whether an item can have video information: its tag cannot be read without creating it."""
-    if window_id == VIDEO_WINDOW:
-        return True
-    return window_id not in MEDIA_WINDOWS and path.startswith(("plugin://", "videodb://"))
 
 
 def _missing_details(item: Item, video: VideoInfo) -> dict[str, object]:
