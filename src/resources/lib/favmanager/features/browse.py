@@ -43,7 +43,7 @@ def show_folder(request: Request, item_id: str) -> None:
     listing.show(request.handle, title, entries, content)
 
 
-def item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStore) -> ListEntry:
+def item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStore, in_order: bool = True) -> ListEntry:
     """Return the entry of an item.
 
     Args:
@@ -51,6 +51,7 @@ def item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStor
         folder: The folder that contains it.
         content: The content of the page.
         images: The store of the images.
+        in_order: False when the items are not shown in the order of the folder.
     """
     image = images.resolve(item.icon)
     media = shown_media(item, content)
@@ -65,7 +66,7 @@ def item_entry(item: Item, folder: Item, content: ContentMode, images: ImageStor
         description=item.description,
         media=media,
         year=item.year,
-        menu=item_menu(item, folder),
+        menu=item_menu(item, folder, in_order),
     )
 
 
@@ -74,18 +75,19 @@ def item_label(item: Item) -> str:
     return f"[COLOR {item.colour}]{item.name}[/COLOR]" if item.colour else item.name
 
 
-def item_menu(item: Item, folder: Item) -> list[tuple[str, str]]:
+def item_menu(item: Item, folder: Item, in_order: bool = True) -> list[tuple[str, str]]:
     """Return the context menu of an item.
 
     Args:
         item: The item.
         folder: The folder that contains it.
+        in_order: False to leave out the commands that change the order, where it is not seen.
 
     Returns:
         The pairs (label, URL).
     """
     actions = [(strings.RENAME, "rename"), (strings.MOVE_TO, "move"), (strings.COPY_TO, "copy")]
-    if folder.sort is SortMode.MANUAL:
+    if in_order and folder.sort is SortMode.MANUAL:
         actions += [(strings.MOVE_UP, "up"), (strings.MOVE_DOWN, "down"), (strings.CHANGE_POSITION, "position")]
     actions.append((strings.CHANGE_APPEARANCE, "appearance"))
     if item.is_folder:

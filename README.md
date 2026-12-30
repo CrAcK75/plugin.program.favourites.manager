@@ -31,7 +31,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 | `formats` | comandi di Kodi (puro) |
 | `storage` | file della libreria, delle immagini e della sincronizzazione (puro, solo libreria standard) |
 | `remote` | cartelle esterne (interfaccia comune, FTP e FTPS) e sincronizzazione (puro) |
-| `kodi` | l'unico strato, con `features` e i punti d'ingresso, che importa `xbmc*` |
+| `kodi` | l'unico strato, con `features`, `window` e i punti d'ingresso, che importa `xbmc*` |
 | `features` | pagine e comandi dell'add-on |
 | `window` | interfaccia a tutto schermo; `shelf.py`, che decide cosa si vede, è puro |
 | `main.py` | tabella delle rotte; `src/default.py`, `src/context.py` e `src/service.py` sono i punti d'ingresso di Kodi |
@@ -122,6 +122,7 @@ Si attiva con la prima impostazione, *Apri l'addon con l'interfaccia a tutto sch
 - **Tasto Menu** (o OK tenuto premuto, o tasto destro del mouse): gli stessi comandi del menu contestuale delle pagine. *Senza cartella* ha anche *Scegli cosa mostrare...*, per ritrovare le sezioni nascoste; *Cestino* ha *Ripristina più elementi* e *Svuota il cestino*.
 - **Ricerca** per nome fra tutti i preferiti visibili, senza distinguere accenti e maiuscole; la scheda dice in quale cartella sono. Indietro torna alla cartella.
 - **Numeri.** Una cartella conta anche i preferiti delle sue sottocartelle; *Senza cartella* conta solo i propri.
+- **Ordine.** Cartelle e preferiti sono separati, quindi su, giù e posizione valgono fra elementi dello stesso tipo. Nei risultati della ricerca, ordinati per nome, questi comandi non ci sono.
 - **Modifiche dall'esterno**, per esempio dalla sincronizzazione: compaiono al primo tasto premuto.
 
 La pagina `/` risponde sempre con le sue voci e la finestra si apre dopo, solo se è l'utente a guardarla: widget e altri add-on non la aprono mai. I comandi sono le rotte delle pagine classiche, eseguite nello script della finestra. *Sincronizza ora* si trova nelle impostazioni.
@@ -408,6 +409,7 @@ Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
 - Nell'interfaccia a tutto schermo il menu contestuale ha solo i comandi di Favourites Manager, non quelli di Kodi e degli altri add-on.
+- Nell'interfaccia a tutto schermo la colonna mostra il colore delle cartelle, non la loro icona, lo sfondo e la descrizione.
 - Aprendo l'add-on dai Programmi, Estuary offre per film e serie solo List, WideList e Wall: Poster, Shift e InfoWall esistono solo nella finestra Video, quella usata quando la sezione si apre da un add-on video.
 - "Sostituisci tutto" con un backup di una versione precedente toglie tipo, anno e tipo di contenuto, che quel backup non contiene.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.

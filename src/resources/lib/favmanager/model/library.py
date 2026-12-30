@@ -373,17 +373,19 @@ class Library:
             high = others[index].position
         return self._store(item, {"position": key_between(low, high)}, now, PLACE)
 
-    def step(self, item_id: str, offset: int) -> bool:
+    def step(self, item_id: str, offset: int, same_kind: bool = False) -> bool:
         """Move an item by one place among the shown items, in the manual order.
 
         Args:
             item_id: Id of the item.
             offset: -1 to move it up, 1 to move it down.
+            same_kind: True to go past the folders with a favourite, and past the favourites with a folder.
 
         Returns:
             False if the item is already at that edge.
         """
-        siblings = self._manual_order(self.get(item_id).parent)
+        moved = self.get(item_id)
+        siblings = [item for item in self._manual_order(moved.parent) if not same_kind or item.is_folder == moved.is_folder]
         ids = [item.id for item in siblings if item.id == item_id or not (item.hidden or item.deleted)]
         index = ids.index(item_id)
         if not 0 <= index + offset < len(ids):

@@ -54,6 +54,7 @@ class Shelf:
         self.place = Place.FOLDER
         self.folder_id = ROOT_ID
         self.text = ""
+        self._before_search = Place.FOLDER
         self._open: set[str] = set()
         self._set_library(library)
         ids = [ROOT_ID, *(folder.id for folder in library.folders())]
@@ -102,12 +103,18 @@ class Shelf:
 
     def search(self, text: str) -> None:
         """Show the favourites whose name contains a text."""
+        self._before_search = self.column_place
         self.place = Place.SEARCH
         self.text = text
 
     def end_search(self) -> None:
-        """Show again the folder shown before the search."""
-        self.place = Place.FOLDER
+        """Show again what was shown before the search."""
+        self.place = self._before_search
+
+    @property
+    def column_place(self) -> Place:
+        """What the selected row of the column is for: during a search, the one that was shown before."""
+        return self._before_search if self.place is Place.SEARCH else self.place
 
     def favourites(self) -> list[Item]:
         """Return the favourites of the folder shown, or those found, none in the other places."""

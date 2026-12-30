@@ -87,9 +87,10 @@ def move_down(request: Request, item_id: str) -> None:
 def change_position(request: Request, item_id: str) -> None:
     """Place an item before a chosen sibling or at the end."""
     library = library_store().load()
-    parent = library.get(item_id).parent
+    moved = library.get(item_id)
+    same_kind = windows.is_interface_shown()
     siblings = sorted(
-        (item for item in library.shown_children(parent) if item.id != item_id),
+        (item for item in library.shown_children(moved.parent) if item.id != item_id and (not same_kind or item.is_folder == moved.is_folder)),
         key=lambda item: (item.position, item.id),
     )
     labels = [*(item.name for item in siblings), addon.get_string(strings.PLACE_AT_END)]
@@ -171,8 +172,12 @@ def _own_folders(library: Library, item_id: str) -> set[str]:
 
 
 def _step(item_id: str, offset: int) -> None:
-    """Move an item by one place and refresh if it moved."""
+    """Move an item by one place and refresh if it moved.
+
+    The full screen interface shows the folders apart from the favourites: a place between the others would not be seen.
+    """
+    same_kind = windows.is_interface_shown()
     with library_store().edit() as library:
-        changed = library.step(item_id, offset)
+        changed = library.step(item_id, offset, same_kind)
     if changed:
         refresh()

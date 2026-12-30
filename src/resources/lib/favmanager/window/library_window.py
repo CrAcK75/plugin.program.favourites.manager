@@ -137,6 +137,7 @@ class LibraryWindow(xbmcgui.WindowXML):
             self._search()
         elif control_id == SETTINGS_BUTTON:
             addon.open_settings()
+            self.command_ended_at = time.monotonic()
         elif control_id == ROWS_LIST:
             self._follow_row()
             self._click_row(self.rows[self._selected_position(ROWS_LIST)])
@@ -152,6 +153,9 @@ class LibraryWindow(xbmcgui.WindowXML):
         if action.getId() in CLICK_ACTION_IDS or not windows.is_interface_shown():
             return
         self.selected = self.getFocusId() or self.selected
+        if action.getId() == xbmcgui.ACTION_MOUSE_MOVE:
+            self._follow_mouse()
+            return
         if action.getId() in windows.CLOSE_ACTION_IDS:
             self._go_back()
             return
@@ -180,6 +184,14 @@ class LibraryWindow(xbmcgui.WindowXML):
         if self.shelf.show(self.rows[self._selected_position(ROWS_LIST)]):
             self._show_place()
 
+    def _follow_mouse(self) -> None:
+        """Leave what is shown as it is: on its way to the favourites the mouse selects the rows that it goes over.
+
+        Once it has left the column, the row of what is shown is selected again.
+        """
+        if self.selected != ROWS_LIST and self._selected_position(ROWS_LIST) != self._shown_position():
+            self._fill_rows()
+
     def _click_row(self, row: Row) -> None:
         """Create a folder, open or close one with subfolders, or go to what the row shows."""
         if row.place is Place.NEW_FOLDER:
@@ -189,6 +201,8 @@ class LibraryWindow(xbmcgui.WindowXML):
             self._fill_rows()
         elif self.entries:
             self._select(ENTRIES_PANEL)
+            # The second OK of two would open the first favourite.
+            self.command_ended_at = time.monotonic()
 
     def _click_entry(self, entry: ListEntry) -> None:
         """Open a favourite, or ask what to do with an item of the trash."""
@@ -308,10 +322,14 @@ class LibraryWindow(xbmcgui.WindowXML):
             is_new_folder: True to select the command that creates a folder, which has nothing of its own to show.
         """
         self.rows = self.shelf.rows()
-        shown = Place.FOLDER if self.shelf.place is Place.SEARCH else self.shelf.place
-        wanted = (Place.NEW_FOLDER, "") if is_new_folder else (shown, self.shelf.folder_id if shown is Place.FOLDER else "")
-        position = [(row.place, row.folder_id) for row in self.rows].index(wanted)
+        position = self.rows.index(Row(Place.NEW_FOLDER)) if is_new_folder else self._shown_position()
         self._fill(ROWS_LIST, [self._row_item(row) for row in self.rows], position)
+
+    def _shown_position(self) -> int:
+        """Return the position in the column of the row of what is shown."""
+        place = self.shelf.column_place
+        folder_id = self.shelf.folder_id if place is Place.FOLDER else ""
+        return next(index for index, row in enumerate(self.rows) if (row.place, row.folder_id) == (place, folder_id))
 
     def _row_item(self, row: Row) -> xbmcgui.ListItem:
         """Return a row of the column as Kodi shows it."""
@@ -336,11 +354,11 @@ class LibraryWindow(xbmcgui.WindowXML):
         """
         items: list[xbmcgui.ListItem] = []
         self.entries = []
-        self.commands.guard(lambda: items.extend(self._read_entries()))
+        is_read = self.commands.guard(lambda: items.extend(self._read_entries()))
         urls = [entry.url for entry in self.entries]
         self._fill(ENTRIES_PANEL, items, urls.index(url) if url in urls else max(min(position, len(urls) - 1), 0))
         self.setProperty(HEADING_PROPERTY, self._heading())
-        self.setProperty(MESSAGE_PROPERTY, self._message())
+        self.setProperty(MESSAGE_PROPERTY, self._message() if is_read else "")
 
     def _read_entries(self) -> list[xbmcgui.ListItem]:
         """Read the entries of what is shown, and return them as Kodi shows them.
@@ -366,7 +384,7 @@ class LibraryWindow(xbmcgui.WindowXML):
         images = image_store()
         folders = {item.parent: library.get(item.parent) for item in favourites}
         contents = {folder_id: page_content(folder, library.shown_children(folder_id)) for folder_id, folder in folders.items()}
-        return [browse.item_entry(item, folders[item.parent], contents[item.parent], images) for item in favourites]
+        return [browse.item_entry(item, folders[item.parent], contents[item.parent], images, self.shelf.place is not Place.SEARCH) for item in favourites]
 
     def _path(self, folder_id: str) -> str:
         """Return the names of a folder and of those that contain it."""

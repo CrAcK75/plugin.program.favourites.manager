@@ -425,6 +425,98 @@ def test_position_known_is_used_while_kodi_does_not_tell_it(kodi: FakeKodi, show
     show(user)
 
 
+def test_late_click_does_not_open_the_settings_again(show: Show, clock: Clock, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Kodi gives it when the user has closed them."""
+    opened: list[bool] = []
+    monkeypatch.setattr(addon, "open_settings", lambda: opened.append(True))
+
+    def user(window: FakeLibraryWindow) -> None:
+        window.click(SETTINGS_BUTTON)
+        clock.step = 0.01
+        window.click(SETTINGS_BUTTON)
+        assert opened == [True]
+
+    show(user)
+
+
+def test_late_click_on_a_folder_does_not_open_its_first_favourite(kodi: FakeKodi, show: Show, clock: Clock) -> None:
+    """The first of the two has moved the selection there."""
+
+    def user(window: FakeLibraryWindow) -> None:
+        window.click(ROWS_LIST, "Films")
+        clock.step = 0.01
+        window.click(ROWS_LIST, "Old")
+        window.click(ENTRIES_PANEL)
+        assert (window.focus_id, kodi.builtins) == (ENTRIES_PANEL, [])
+
+    show(user)
+
+
+def test_back_from_a_search_shows_the_trash_again(kodi: FakeKodi, show: Show, ids: dict[str, str]) -> None:
+    """The column and what is beside it always agree."""
+    with library_store().edit() as library:
+        library.delete(ids["Harbour"])
+
+    def user(window: FakeLibraryWindow) -> None:
+        window.move_to(ROWS_LIST, "Trash")
+        kodi.texts = ["reef", "silent"]
+        window.click(SEARCH_BUTTON)
+        window.click(SEARCH_BUTTON)
+        window.press(xbmcgui.ACTION_NAV_BACK)
+        assert (window.selected_label(), window.properties["heading"], window.labels()) == ("Trash", "Trash", ["Harbour"])
+
+    show(user)
+
+
+def test_order_changes_among_what_is_seen_together(kodi: FakeKodi, show: Show) -> None:
+    """The folder Old is before the favourites in the page, but not in the interface; the results have another order."""
+
+    def user(window: FakeLibraryWindow) -> None:
+        kodi.choices = ["Move up", "Move up"]
+        window.menu(ENTRIES_PANEL, "The Reef")
+        window.menu(ENTRIES_PANEL, "Harbour")
+        assert window.labels() == ["Harbour", "The Reef"]
+        kodi.choices = [-1]
+        window.menu(ENTRIES_PANEL, "The Reef")
+        kodi.choices, kodi.texts = ["Change position...", -1], ["reef"]
+        window.menu(ENTRIES_PANEL, "The Reef")
+        assert kodi.shown_choices[-1] == ["Harbour", "At the end"]
+        window.click(SEARCH_BUTTON)
+        kodi.choices = [-1]
+        window.menu(ENTRIES_PANEL, "The Reef")
+        assert "Move up" not in kodi.shown_choices[-1]
+
+    show(user)
+    assert [item.name for item in library_store().load().shown_children(ROOT_ID)] == ["Films", "Music"]
+
+
+def test_mouse_going_over_the_column_changes_nothing(show: Show) -> None:
+    """The row of what is shown is selected again when the mouse leaves the column."""
+
+    def user(window: FakeLibraryWindow) -> None:
+        window.focus_id = ROWS_LIST
+        window.lists[ROWS_LIST].position = 2
+        window.press(xbmcgui.ACTION_MOUSE_MOVE)
+        assert window.labels() == ["The Reef", "Harbour"]
+        window.focus_id = ENTRIES_PANEL
+        window.press(xbmcgui.ACTION_MOUSE_MOVE)
+        assert window.labels(ROWS_LIST)[window.lists[ROWS_LIST].position] == "Films"
+        assert window.focus_id == ENTRIES_PANEL
+
+    show(user)
+
+
+def test_unreadable_kodi_favourites_are_not_told_as_missing(kodi: FakeKodi, show: Show) -> None:
+    """The notification tells what happened."""
+    (kodi.profile / "favourites.xml").write_text("<broken", encoding="utf-8")
+
+    def user(window: FakeLibraryWindow) -> None:
+        window.move_to(ROWS_LIST, "Kodi favourites")
+        assert (window.properties["message"], len(kodi.notifications)) == ("", 1)
+
+    show(user)
+
+
 def test_late_click_after_a_command_is_ignored(kodi: FakeKodi, show: Show, clock: Clock) -> None:
     """The second OK of two, given while Kodi was opening the dialog of the first."""
 
