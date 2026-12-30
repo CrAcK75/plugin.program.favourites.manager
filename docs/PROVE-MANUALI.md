@@ -95,3 +95,15 @@ Creare il pacchetto con `tools\build.py --zip` e compilare le due colonne di esi
 | 89 | Apertura di un film e di una serie da una cartella con le viste dei film e da un widget | Si aprono come dall'add-on di origine | | |
 | 90 | Aggiunta di un brano musicale, poi apertura dell'originale nella stessa pagina | L'originale si apre ancora come musica | | |
 | 91 | Sincronizzazione fra un dispositivo aggiornato e uno con `2.0.0~beta5` | Dopo una modifica sul primo, il secondo mostra un errore e tiene i suoi preferiti; una volta aggiornato riceve tutto | | |
+| 92 | Prima impostazione attivata dalla pagina principale, poi disattivata dalla finestra | La finestra si apre subito; disattivandola si torna alla pagina classica, che non riapre la finestra | | |
+| 93 | Ingresso nell'add-on da Programmi, da Video e dai Preferiti di Kodi con l'interfaccia attiva; Indietro | Si apre la finestra; Indietro porta alla home | | |
+| 94 | Widget della cartella principale e di una cartella, sezione aperta da un altro add-on, con l'interfaccia attiva | Mostrano le loro voci e la finestra non si apre | | |
+| 95 | Dalla finestra: apertura, rinomina, spostamento, cambio immagine ed eliminazione di un preferito | Ogni comando funziona e la selezione resta sul preferito, o sul successivo se è stato tolto | | |
+| 96 | Dalla finestra: nuova cartella, anche dentro una sottocartella, e ripristino dal cestino | La cartella nuova viene selezionata; l'elemento torna al suo posto | | |
+| 97 | Dalla finestra: sezione nascosta, poi "Scegli cosa mostrare..." su *Senza cartella* | La sezione sparisce e poi ritorna | | |
+| 98 | Ricerca con risultati, senza risultati e annullata; Indietro | La scheda mostra la cartella; Indietro torna alla cartella di prima, poi chiude | | |
+| 99 | Preferito che apre una pagina e uno che avvia un video, con OK premuto due volte; ritorno | Si apre una volta sola e si torna allo stesso preferito | | |
+| 100 | Finestra con telecomando, tastiera, mouse e tocco, anche con un clic in un punto vuoto | Ogni parte si raggiunge e i tasti rispondono sempre | | |
+| 101 | Finestra con Estuary e con un'altra skin, in italiano e in inglese, a 720p, 1080p e 4K | Testi interi o scorrevoli, nessuna sovrapposizione | | |
+| 102 | Cambio di skin o di lingua e sincronizzazione con la finestra aperta | La finestra resta utilizzabile; le modifiche arrivate compaiono al primo tasto | | |
+| 103 | Chiusura di Kodi con la finestra aperta | Kodi si chiude senza attese | | |

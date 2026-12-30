@@ -18,6 +18,7 @@ Versione 2.0.0~beta5, per Kodi 21 (Omega) e 22 (Piers) con un solo pacchetto. Li
 - **Nascosti**: "Nascondi" e "Scegli cosa mostrare...".
 - **Cestino**: gli elementi eliminati restano 30 giorni e si possono ripristinare.
 - **Sincronizzazione** facoltativa fra dispositivi, attraverso la stessa destinazione dei backup.
+- **Interfaccia a tutto schermo** facoltativa: cartelle in colonna, preferiti con le immagini, scheda, ricerca e gli stessi comandi delle pagine.
 
 ## Architettura
 
@@ -32,6 +33,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 | `remote` | cartelle esterne (interfaccia comune, FTP e FTPS) e sincronizzazione (puro) |
 | `kodi` | l'unico strato, con `features` e i punti d'ingresso, che importa `xbmc*` |
 | `features` | pagine e comandi dell'add-on |
+| `window` | interfaccia a tutto schermo; `shelf.py`, che decide cosa si vede, è puro |
 | `main.py` | tabella delle rotte; `src/default.py`, `src/context.py` e `src/service.py` sono i punti d'ingresso di Kodi |
 
 ## Rotte
@@ -44,6 +46,7 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quat
 | **`/folder/<item_id>`** | **contenuto di una cartella** |
 | **`/open/<item_id>`** | **apre un preferito** |
 | **`/addon/<addon_id>`** | **sezione di un add-on; pagina vuota se non esiste, è nascosta o è nel cestino** |
+| `/window` | interfaccia a tutto schermo, anche se l'impostazione è spenta |
 | `/settings` | apre le impostazioni |
 | `/new/<item_id>` | nuova cartella dentro la cartella |
 | `/rename/<item_id>` | rinomina |
@@ -102,6 +105,26 @@ Cartella: `special://profile/addon_data/plugin.program.favourites.manager/`.
 - Se `library.json` è danneggiato si usa la copia di sicurezza; se sono illeggibili entrambi non si scrive nulla.
 - Un file con `schema` più nuovo non viene mai sovrascritto.
 - Le immagini ammesse sono png, jpg, jpeg, gif, webp e bmp, fino a 10 MiB. Quelle già presenti su ogni dispositivo (rete, add-on, skin, risorse di Kodi) restano riferimenti.
+
+## Interfaccia a tutto schermo
+
+Si attiva con la prima impostazione, *Apri l'addon con l'interfaccia a tutto schermo*: si apre subito se le impostazioni sono state aperte dalla pagina principale dell'add-on, altrimenti al prossimo ingresso. Disattivandola dalla finestra si torna alla pagina classica.
+
+| Parte | Contenuto |
+|---|---|
+| In alto | percorso, *Cerca*, *Impostazioni* |
+| Colonna | *Senza cartella*, sezioni e cartelle con il numero dei preferiti, *Nuova cartella...*, *Preferiti di Kodi*, *Cestino* |
+| Centro | preferiti della riga selezionata: locandina per film e serie, icona per gli altri |
+| Scheda | nome, tipo, anno e descrizione |
+
+- **Apertura.** Si vede la prima cartella che contiene preferiti.
+- **OK sulla colonna** apre o chiude una cartella con sottocartelle; sulle altre righe porta ai preferiti, come sempre fa la freccia destra. *Nuova cartella...* crea la cartella dentro l'ultima selezionata.
+- **Tasto Menu** (o OK tenuto premuto, o tasto destro del mouse): gli stessi comandi del menu contestuale delle pagine. *Senza cartella* ha anche *Scegli cosa mostrare...*, per ritrovare le sezioni nascoste; *Cestino* ha *Ripristina più elementi* e *Svuota il cestino*.
+- **Ricerca** per nome fra tutti i preferiti visibili, senza distinguere accenti e maiuscole; la scheda dice in quale cartella sono. Indietro torna alla cartella.
+- **Numeri.** Una cartella conta anche i preferiti delle sue sottocartelle; *Senza cartella* conta solo i propri.
+- **Modifiche dall'esterno**, per esempio dalla sincronizzazione: compaiono al primo tasto premuto.
+
+La pagina `/` risponde sempre con le sue voci e la finestra si apre dopo, solo se è l'utente a guardarla: widget e altri add-on non la aprono mai. I comandi sono le rotte delle pagine classiche, eseguite nello script della finestra. *Sincronizza ora* si trova nelle impostazioni.
 
 ## Film e serie
 
@@ -234,6 +257,7 @@ Una volta al giorno ogni dispositivo elimina dalla destinazione le immagini e i 
 
 | Impostazione | Predefinito | Effetto |
 |---|---|---|
+| Apri l'addon con l'interfaccia a tutto schermo (`window_enabled`) | spenta | vedi [Interfaccia a tutto schermo](#interfaccia-a-tutto-schermo) |
 | Mostra i comandi in fondo agli elenchi (`show_commands`) | attiva | Nuova cartella, Scegli cosa mostrare, Preferiti di Kodi, Sincronizza ora, Cestino e Impostazioni; mai nei widget |
 | Tipo di destinazione (`remote_kind`) | Cartella (dispositivo, Samba, NFS) | tipo di destinazione: cartella, FTP (non cifrato), FTPS o SFTP |
 | Scegli la cartella... (`remote_folder`) | vuoto | cartella dei backup e dei preferiti condivisi; solo con il tipo Cartella |
@@ -317,6 +341,7 @@ La Action esegue ruff, la compilazione con Python 3.8 e i test, aggiorna il sito
 Testo per `<news>` della prima versione successiva alla `2.0.0~beta5`. L'avviso sulla sincronizzazione, nell'ultima riga, non va tolto.
 
 ```text
+- New full screen interface, off by default: turn it on with the first setting
 - Films and series are recognised when you add them, with their year and plot
 - The folders of films and series offer the views with the posters
 - New command "Content type..." for each folder, useful for the favourites that you already have
@@ -382,6 +407,7 @@ Il comando si ferma prima di scrivere se l'albero non è pulito, se il tag manca
 - I canali della sezione TV di Kodi non hanno un add-on di origine nel comando, quindi si sceglie la cartella.
 - I percorsi locali valgono solo sul dispositivo di origine.
 - I widget si aggiornano quando la skin li ricarica.
+- Nell'interfaccia a tutto schermo il menu contestuale ha solo i comandi di Favourites Manager, non quelli di Kodi e degli altri add-on.
 - Aprendo l'add-on dai Programmi, Estuary offre per film e serie solo List, WideList e Wall: Poster, Shift e InfoWall esistono solo nella finestra Video, quella usata quando la sezione si apre da un add-on video.
 - "Sostituisci tutto" con un backup di una versione precedente toglie tipo, anno e tipo di contenuto, che quel backup non contiene.
 - Due preferiti di Kodi con la stessa destinazione si copiano ma non si tolgono da Kodi.

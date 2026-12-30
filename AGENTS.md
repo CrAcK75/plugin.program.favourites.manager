@@ -13,9 +13,10 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 3. `formats`: Kodi commands. Pure.
 4. `storage`: files of the library, of the images and of the synchronization. Pure (standard library only).
 5. `remote`: folders outside the addon (common interface, FTP and FTPS) and synchronization. Pure.
-6. `kodi`: the only layer, with `features` and the entry points, that imports `xbmc*` modules.
+6. `kodi`: the only layer, with `features`, `window` and the entry points, that imports `xbmc*` modules.
 7. `features`: pages and commands of the addon.
-8. `main.py`: table of the routes. `src/default.py`, `src/context.py` and `src/service.py` are the entry points of Kodi.
+8. `window`: the full screen interface. `window/shelf.py` is pure.
+9. `main.py`: table of the routes. `src/default.py`, `src/context.py` and `src/service.py` are the entry points of Kodi.
 
 ## Rules
 
@@ -23,7 +24,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 2. The project is written from scratch. Never open, copy or translate code, texts, images or skin files of the old Super Favourites addon.
 3. The name Favourites Manager is not translated.
 4. Python 3.8 is the limit of syntax and library (Kodi 21 on Windows embeds it), and the code also runs on 3.14 and later: keep `from __future__ import annotations` (enforced by ruff); no `match`, `dataclass(slots=True)`, `StrEnum`, `removeprefix`, nor runtime-evaluated `X | Y`, `list[...]` or `collections.abc.Callable[...]`. In annotations, which the future import leaves unevaluated, write `X | None` and `list[...]` (ruff enforces it); outside annotations use `typing.Optional` and `typing.Callable`.
-5. `model`, `formats`, `storage`, `remote` and `core` never import `xbmc*` modules nor the `kodi` and `features` packages.
+5. `model`, `formats`, `storage`, `remote` and `core` never import `xbmc*` modules nor the `kodi`, `features` and `window` packages; neither does `window/shelf.py`.
 6. No dependencies on other addons: only `xbmc.python`. The only optional one, granted by the user, is `vfs.sftp` for the SFTP destinations: never add it to `<requires>`, and name it only in `kodi/sftp_folder.py`.
 7. An expected failure is an `AddonError` with an `ErrorCode`; `main.py` is the only place that shows it, except the result of the connection test, which `features/connection_test.py` tells in a window, good or bad; a destination not chosen yet and the missing `vfs.sftp` are not errors for the user, who is asked to add what is missing. Catch precise exception types only. Never use `eval`.
 8. Log only with `addon.log("text %s", value)`, in English and never with f-strings. Never log credentials. The path of a Kodi folder can contain credentials: never log it nor put it in an error.
@@ -58,6 +59,10 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 37. The kind, the year and the plot of a favourite come only from the video tag of its item, read by `kodi/video_info.py`; a season and an episode count as a series. Adding again a favourite fills only its empty fields.
 38. The content of a page is decided only by `model/page_content.py`: the choice of the user wins, and a subfolder counts as something else. Give an image to Kodi as `poster` only when `is_poster` of `kodi/images.py` accepts it: the skins write the name of a title only when it has no poster, so an icon must never be one. Keep the property `WatchedEpisodes` of the series: without it Estuary marks them all as watched.
 39. When a new `FORMAT` or `SCHEMA_VERSION` stops the devices that are not updated yet, tell it in the README and in the news of the version.
+40. Full screen interface (`window/`, setting `window_enabled`, route `/window`): `/` always answers with its entries, and the window opens after them only when `windows.wait_until_shown()` says that the user opened the page. The other public routes never open it. Open it only through `open_window()` of `window/launcher.py`, which activates the home of Kodi first and brings back the one already open.
+41. The menus of the pages (`ListEntry.menu`, `item_menu()`) hold URLs, not Kodi commands: the interface runs them in its own script with `run_url()` of `main.py`, passed as `Commands`, and then reads the library again. Never write a second implementation of a command for the interface, and refresh a page only with `manage.refresh()`, which does nothing over the interface. Every command that a page has below its entries must have a place in the interface too.
+42. Loading the skin again destroys the controls of an open window: never keep a control nor call `getSelectedPosition()`, because Kodi crashes. Read the selected row with `_selected_position()` of `LibraryWindow`, which knows the rows by the number of their filling. Kodi calls `onInit` again after the reload and at every return: everything shown is written there. Never open two things together: `Opener` and `LATE_CLICK_SECONDS` ignore the second quick click.
+43. Keep a single resolution folder in `resources/skins/Window` (`1080i`): with two Kodi only looks in the one closest to the screen. The control ids of the XML are the constants of `window/library_window.py`. Keep `<defaultcontrol>`: after a click on an empty place the keys would do nothing. The texts use `font13` when a font of Estuary is missing: try every change also with another skin. Slate and the gold of the icon are the colours of this addon; the look must not resemble the one of the YouTube addon.
 
 ## Commands
 
