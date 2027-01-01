@@ -31,7 +31,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 9. Every text shown to the user is a localized string: add the id to `kodi/strings.py` and the text to both `strings.po` files.
 10. Use the Kodi dialogs only through `kodi/dialogs.py`; read the settings and the addon data folder only through `kodi/addon.py`.
 11. Never keep `LibraryStore.edit()` open while a dialog waits for the user: ask first, then open the library, change it and close it.
-12. The routes `/`, `/folder/<item_id>`, `/open/<item_id>` and `/addon/<addon_id>` are a public API: the users keep them in the widgets of the skins and other addons open them. Never rename them.
+12. The routes `/`, `/folder/<item_id>`, `/open/<item_id>`, `/addon/<addon_id>` and `/image-folder` are a public API: the users keep them in the widgets of the skins and other addons open them. Never rename them.
 13. The library file is written only by `LibraryStore`. A change of the format needs a new `SCHEMA_VERSION`; a file with a newer version is never overwritten. Every version keeps reading the older schemas.
 14. Every change of an item goes through `Library`, which records when each field changed: the synchronization between devices needs it. Only `Library.adopt` keeps the stamps that it receives, for the result of a merge.
 15. Never write `favourites.xml` of Kodi: Kodi keeps the favourites in memory and overwrites the file. Remove an entry only with `kodi/kodi_favourites.py`.
@@ -64,6 +64,7 @@ Layers of `src/resources/lib/favmanager/`, each one uses only those above it:
 42. Loading the skin again destroys the controls of an open window: never keep a control nor call `getSelectedPosition()`, because Kodi crashes. Read the selected row with `_selected_position()` of `LibraryWindow`, which knows the rows by the number of their filling. Kodi calls `onInit` again after the reload and at every return: everything shown is written there. The mouse selects the rows that it goes over: only a click or a key shows them. Never open two things together: `Opener` and `LATE_CLICK_SECONDS` ignore the second quick click.
 43. Keep a single resolution folder in `resources/skins/Window` (`1080i`): with two Kodi only looks in the one closest to the screen. The control ids of the XML are the constants of `window/library_window.py`. Keep `<defaultcontrol>`: after a click on an empty place the keys would do nothing. The texts use `font13` when a font of Estuary is missing: try every change also with another skin. Slate and the gold of the icon are the colours of this addon; the look must not resemble the one of the YouTube addon.
 44. Decode JSON only with `parse_json()` of `core/json_text.py`, never with `json.loads`: in Kodi 21 an invalid text can raise a `NameError` there, which would escape `except ValueError`.
+45. `/image-folder` (`features/image_folder.py`) is how an addon tells where the images of its favourites are now: never change its parameters `targets` and `folder`, read them only with `formats/image_folder.py` and never log their values. Never find out here that an address changed, nor why: only the addon knows it (rule 26). Keep `sync.bring_up_to_date()` before the change, because a change wins over a deletion, and write nothing when it fails or when no address changes.
 
 ## Commands
 
