@@ -15,6 +15,7 @@ from resources.lib.favmanager.features import (
     backup,
     browse,
     connection_test,
+    image_folder,
     kodi_page,
     manage,
     open_item,
@@ -45,6 +46,7 @@ def build_router() -> Router:
     router.add("/folder/<item_id>", browse.show_folder)
     router.add("/open/<item_id>", open_item.open_favourite)
     router.add("/addon/<addon_id>", sections.show_section)
+    router.add("/image-folder", image_folder.update_image_folder)
     router.add("/settings", browse.show_settings)
     router.add("/new/<item_id>", manage.new_folder)
     router.add("/rename/<item_id>", manage.rename)

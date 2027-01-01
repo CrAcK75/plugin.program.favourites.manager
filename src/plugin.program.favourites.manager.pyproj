@@ -49,6 +49,7 @@
     <Compile Include="resources\lib\favmanager\features\browse.py" />
     <Compile Include="resources\lib\favmanager\features\connection_test.py" />
     <Compile Include="resources\lib\favmanager\features\folder_picker.py" />
+    <Compile Include="resources\lib\favmanager\features\image_folder.py" />
     <Compile Include="resources\lib\favmanager\features\kodi_page.py" />
     <Compile Include="resources\lib\favmanager\features\manage.py" />
     <Compile Include="resources\lib\favmanager\features\open_item.py" />
@@ -58,6 +59,7 @@
     <Compile Include="resources\lib\favmanager\features\sync.py" />
     <Compile Include="resources\lib\favmanager\features\trash.py" />
     <Compile Include="resources\lib\favmanager\features\visibility.py" />
+    <Compile Include="resources\lib\favmanager\formats\image_folder.py" />
     <Compile Include="resources\lib\favmanager\formats\kodi_command.py" />
     <Compile Include="resources\lib\favmanager\formats\proposed_folders.py" />
     <Compile Include="resources\lib\favmanager\kodi\addon.py" />

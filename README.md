@@ -28,7 +28,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 |---|---|
 | `core` | errori previsti e lettura dei testi JSON |
 | `model` | elementi, cartelle, il loro ordine e l'unione di due librerie (puro) |
-| `formats` | comandi di Kodi (puro) |
+| `formats` | comandi di Kodi e dati ricevuti dagli altri add-on (puro) |
 | `storage` | file della libreria, delle immagini e della sincronizzazione (puro, solo libreria standard) |
 | `remote` | cartelle esterne (interfaccia comune, FTP e FTPS) e sincronizzazione (puro) |
 | `kodi` | l'unico strato, con `features`, `window` e i punti d'ingresso, che importa `xbmc*` |
@@ -38,7 +38,7 @@ Il codice è in `src/resources/lib/favmanager/`. Ogni strato usa solo quelli sop
 
 ## Rotte
 
-Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quattro sono **stabili**: le skin degli utenti le salvano nei widget e gli altri add-on usano `/addon/<addon_id>`, quindi non vanno mai rinominate.
+Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime cinque sono **stabili**: le skin degli utenti le salvano nei widget e gli altri add-on usano `/addon/<addon_id>` e `/image-folder`, quindi non vanno mai rinominate.
 
 | Rotta | Scopo |
 |---|---|
@@ -46,6 +46,7 @@ Gli URL iniziano con `plugin://plugin.program.favourites.manager`. Le prime quat
 | **`/folder/<item_id>`** | **contenuto di una cartella** |
 | **`/open/<item_id>`** | **apre un preferito** |
 | **`/addon/<addon_id>`** | **sezione di un add-on; pagina vuota se non esiste, è nascosta o è nel cestino** |
+| **`/image-folder`** | **aggiorna gli indirizzi delle immagini dei preferiti di un add-on (vedi [Immagini che cambiano indirizzo](#immagini-che-cambiano-indirizzo))** |
 | `/window` | interfaccia a tutto schermo, anche se l'impostazione è spenta |
 | `/settings` | apre le impostazioni |
 | `/new/<item_id>` | nuova cartella dentro la cartella |
@@ -195,6 +196,26 @@ L'id della cartella è `uuid5(<id della sezione>, id)`, quindi è la stessa su o
 | non visibile, ma la sezione ha una cartella con lo stesso nome | si usa quella cartella |
 
 Due cartelle con lo stesso nome nello stesso livello compaiono una volta sola nella scelta; quella proposta ha la precedenza.
+
+## Immagini che cambiano indirizzo
+
+Un add-on le cui immagini cambiano indirizzo comunica dove si trovano adesso, con `RunPlugin` e la rotta `/image-folder`. Nome e parametri sono **stabili**. I valori vanno codificati per l'URL.
+
+| Parametro | Contenuto |
+|---|---|
+| `targets` | lista JSON degli inizi degli URL `plugin://` aperti dai preferiti interessati, ognuno con la barra finale; da 1 a 20 |
+| `folder` | indirizzo `http` o `https` attuale della cartella delle immagini, con la barra finale |
+
+```python
+query = urlencode({"targets": '["plugin://plugin.video.esempio/play/"]', "folder": "https://cdn.esempio.it/images/"})
+xbmc.executebuiltin(f'RunPlugin("plugin://plugin.program.favourites.manager/image-folder?{query}")')
+```
+
+- Cambiano icona e sfondo dei soli preferiti interessati, e solo se l'immagine è in rete in una cartella con lo stesso percorso (`/images/`): il nome del file resta uguale. Le altre immagini, come quelle scelte dall'utente, restano.
+- I preferiti nel cestino non cambiano.
+- Se gli indirizzi sono già giusti non si scrive nulla.
+- Con la sincronizzazione automatica accesa la libreria si sincronizza **prima** della modifica, perché una modifica vince su un'eliminazione: altrimenti tornerebbero i preferiti eliminati su un altro dispositivo. Se la sincronizzazione non riesce non cambia nulla. Il risultato arriva agli altri dispositivi con la sincronizzazione successiva.
+- Il comando non chiede nulla; ciò che non è valido viene ignorato e finisce nel log, senza il valore.
 
 ## Backup e ripristino
 

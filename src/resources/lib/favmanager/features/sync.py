@@ -31,6 +31,26 @@ def sync_now(request: Request) -> None:
     _refresh_own_page(outcome)
 
 
+def bring_up_to_date() -> bool:
+    """Synchronize before a change that the user did not ask for, when the automatic synchronization is on.
+
+    Returns:
+        False when the synchronization failed: the library may be old. The failure is only logged.
+    """
+    if not _is_automatic():
+        return True
+    try:
+        outcome = _synchronize(LOCK_WAIT_SECONDS)
+    except AddonError as error:
+        addon.log("Synchronization before a change: %s", error, level=xbmc.LOGWARNING)
+        return False
+    losses = _losses_text(outcome)
+    if losses:
+        dialogs.notify(losses)
+    _refresh_own_page(outcome)
+    return True
+
+
 class AutomaticSync:
     """Synchronizes at the start of Kodi, soon after a change on this device, and from time to time.
 
@@ -62,7 +82,7 @@ class AutomaticSync:
             self._next = now
         if now >= self._next:
             self._next = now + INTERVAL_SECONDS
-            if addon.sync_enabled() and addon.remote_settings().is_configured:
+            if _is_automatic():
                 self._run()
         if self._message and not xbmc.getCondVisibility(_PLAYING):
             dialogs.notify(self._message, error=self._failed)
@@ -83,6 +103,11 @@ class AutomaticSync:
         self._failed = False
         self._message = _losses_text(outcome) or pending
         _refresh_own_page(outcome)
+
+
+def _is_automatic() -> bool:
+    """Tell whether the user turned on the automatic synchronization and chose its destination."""
+    return addon.sync_enabled() and addon.remote_settings().is_configured
 
 
 def _synchronize(lock_seconds: float) -> Outcome:
